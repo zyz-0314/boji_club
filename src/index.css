@@ -1,0 +1,520 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Visual world: a training log built as a departure board (see PRODUCT.md and
+ * the direction contract in .impeccable/surfaces/src-index-css.md). Stone
+ * ground, dark board panels, paper-white passes; one alert orange is spent on
+ * change and race states. Figures run in the system mono face.
+ */
+
+:root {
+  --bg: #e9e8e3;
+  --surface: #f5f4f0;
+  --surface-raised: #ffffff;
+  --surface-hover: #efede7;
+  --surface-2: #e2e0d8;
+  --input-bg: #ffffff;
+
+  --text: #14161a;
+  --text-2: #4f5257;
+  --text-3: #61656b;
+
+  --border: #c9c6bd;
+  --border-soft: #dcd9d1;
+
+  --accent: #14161a;
+  --accent-hover: #2c2f35;
+  --accent-text: #14161a;
+  --accent-muted: #e4e1d9;
+  --accent-soft: rgba(20, 22, 26, 0.08);
+
+  --alert: #e4572e;
+  --alert-hover: #c94823;
+  --alert-text: #a93c19;
+  --alert-muted: #fbe7df;
+
+  --scrim: rgba(10, 12, 16, 0.45);
+  --glass: rgba(245, 244, 240, 0.92);
+
+  --success: #1f6b45;
+  --warning: #8a5a00;
+  --danger: #b3261e;
+
+  --sport-running: #14161a;
+  --sport-football: #2f7d4f;
+  --sport-strength: #6b4fbb;
+  --sport-other: #7c8189;
+
+  --bg-rgb: 233 232 227;
+  --surface-rgb: 245 244 240;
+  --surface-raised-rgb: 255 255 255;
+  --surface-hover-rgb: 239 237 231;
+  --surface-2-rgb: 226 224 216;
+  --input-bg-rgb: 255 255 255;
+  --text-rgb: 20 22 26;
+  --text-2-rgb: 79 82 87;
+  --text-3-rgb: 97 101 107;
+  --border-rgb: 201 198 189;
+  --border-soft-rgb: 220 217 209;
+  --accent-rgb: 20 22 26;
+  --accent-hover-rgb: 44 47 53;
+  --accent-text-rgb: 20 22 26;
+  --accent-muted-rgb: 228 225 217;
+  --alert-rgb: 228 87 46;
+  --alert-hover-rgb: 201 72 35;
+  --alert-text-rgb: 169 60 25;
+  --alert-muted-rgb: 251 231 223;
+  --success-rgb: 31 107 69;
+  --warning-rgb: 138 90 0;
+  --danger-rgb: 179 38 30;
+  --sport-running-rgb: 20 22 26;
+  --sport-football-rgb: 47 125 79;
+  --sport-strength-rgb: 107 79 187;
+  --sport-other-rgb: 124 129 137;
+
+  --heat-1: #b9b5a8;
+  --heat-2: #8a867a;
+  --heat-3: #565b62;
+  --heat-4: #24272c;
+  --heat-5: #14161a;
+
+  --feel-1: #c79a8f;
+  --feel-2: #c9b7ae;
+  --feel-3: #c9c6bd;
+  --feel-4: #9cb3a3;
+  --feel-5: #2f7d4f;
+
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system,
+    'Noto Sans SC', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'Cascadia Mono', 'Cascadia Code', 'Consolas', 'SFMono-Regular',
+    ui-monospace, 'Liberation Mono', monospace;
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #101216;
+  --surface: #181a1f;
+  --surface-raised: #202329;
+  --surface-hover: #23262c;
+  --surface-2: #0c0e11;
+  --input-bg: #181a1f;
+
+  --text: #f2f1ec;
+  --text-2: #b9bcc2;
+  --text-3: #8c9097;
+
+  --border: #34373e;
+  --border-soft: #262930;
+
+  --accent: #f2f1ec;
+  --accent-hover: #ffffff;
+  --accent-text: #f2f1ec;
+  --accent-muted: #2a2d34;
+  --accent-soft: rgba(242, 241, 236, 0.1);
+
+  --alert: #ff6b44;
+  --alert-hover: #ff8a6b;
+  --alert-text: #ff8a6b;
+  --alert-muted: #3a211a;
+
+  --scrim: rgba(0, 0, 0, 0.6);
+  --glass: rgba(16, 18, 22, 0.92);
+
+  --success: #74c394;
+  --warning: #d6a630;
+  --danger: #f14c4c;
+
+  --sport-running: #f2f1ec;
+  --sport-football: #74c394;
+  --sport-strength: #b49cf5;
+  --sport-other: #9ba0a8;
+
+  --bg-rgb: 16 18 22;
+  --surface-rgb: 24 26 31;
+  --surface-raised-rgb: 32 35 41;
+  --surface-hover-rgb: 35 38 44;
+  --surface-2-rgb: 12 14 17;
+  --input-bg-rgb: 24 26 31;
+  --text-rgb: 242 241 236;
+  --text-2-rgb: 185 188 194;
+  --text-3-rgb: 140 144 151;
+  --border-rgb: 52 55 62;
+  --border-soft-rgb: 38 41 48;
+  --accent-rgb: 242 241 236;
+  --accent-hover-rgb: 255 255 255;
+  --accent-text-rgb: 242 241 236;
+  --accent-muted-rgb: 42 45 52;
+  --alert-rgb: 255 107 68;
+  --alert-hover-rgb: 255 138 107;
+  --alert-text-rgb: 255 138 107;
+  --alert-muted-rgb: 58 33 26;
+  --success-rgb: 116 195 148;
+  --warning-rgb: 214 166 48;
+  --danger-rgb: 241 76 76;
+  --sport-running-rgb: 242 241 236;
+  --sport-football-rgb: 116 195 148;
+  --sport-strength-rgb: 180 156 245;
+  --sport-other-rgb: 155 160 168;
+
+  --heat-1: #2a2d34;
+  --heat-2: #4c5059;
+  --heat-3: #7f848c;
+  --heat-4: #b9bcc2;
+  --heat-5: #f2f1ec;
+
+  --feel-1: #6b453d;
+  --feel-2: #5c4b45;
+  --feel-3: #4c5059;
+  --feel-4: #6f8e7c;
+  --feel-5: #74c394;
+
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--alert);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--text-3);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-soft);
+    border: 3px solid transparent;
+    border-radius: 2px;
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--text-3);
+    background-clip: content-box;
+  }
+}
+
+@layer components {
+  .num,
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A panel is a flat sheet: 2px radius, one hairline, no resting shadow. */
+  .panel {
+    @apply rounded-[2px] border border-border bg-surface;
+  }
+
+  .card {
+    @apply rounded-[2px] border border-border bg-surface;
+  }
+
+  .block-head {
+    @apply flex items-center justify-between gap-4 border-b border-border-soft px-4 py-2.5;
+  }
+
+  .block-title {
+    @apply text-[13.5px] font-semibold tracking-[0.01em] text-text;
+  }
+
+  .block-meta {
+    @apply text-[11px] text-text-3 num;
+  }
+
+  .block-body {
+    @apply px-4 py-3;
+  }
+
+  .micro {
+    @apply text-[11px] uppercase tracking-[0.12em] text-text-3;
+    font-family: var(--font-mono);
+  }
+
+  .tile {
+    @apply rounded-[2px] border border-border bg-surface px-4 py-3;
+  }
+
+  .tile-value {
+    @apply text-[30px] font-semibold leading-none tracking-[-0.02em] text-text num;
+  }
+
+  .tile-label {
+    @apply mt-1 block text-[11px] uppercase tracking-[0.12em] text-text-3;
+    font-family: var(--font-mono);
+  }
+
+  .btn {
+    @apply inline-flex h-8 items-center justify-center gap-1.5 rounded-[2px] border border-transparent px-2.5 text-[12.5px] font-semibold transition-colors duration-150 ease-standard disabled:pointer-events-none disabled:opacity-45;
+  }
+
+  .btn-primary {
+    @apply btn bg-accent text-bg hover:bg-accent-hover;
+  }
+
+  .btn-secondary {
+    @apply btn border-border bg-surface-raised text-text hover:border-text-3 hover:bg-surface-hover;
+  }
+
+  .btn-ghost {
+    @apply btn bg-transparent text-text-2 hover:bg-surface-2 hover:text-text;
+  }
+
+  .btn-danger {
+    @apply btn bg-transparent text-danger hover:bg-danger/10;
+  }
+
+  .chip {
+    @apply inline-flex h-7 items-center gap-1 rounded-[2px] border border-border bg-surface-raised px-2 text-[11.5px] text-text-2 transition-colors duration-150 ease-standard hover:border-text-3 hover:text-text;
+  }
+
+  .chip-active {
+    @apply border-text bg-accent-muted font-semibold text-text hover:border-text;
+  }
+
+  .tag {
+    @apply inline-flex items-center rounded-[2px] border border-border bg-surface-raised px-1.5 py-0.5 text-[11px] text-text-2;
+  }
+
+  .field-label {
+    @apply mb-1 block text-[11px] uppercase tracking-[0.12em] text-text-3;
+    font-family: var(--font-mono);
+  }
+
+  .input {
+    @apply h-[38px] w-full rounded-[2px] border border-border bg-input-bg px-2.5 text-[13px] text-text outline-none transition-colors duration-150 ease-standard focus:border-alert;
+  }
+
+  /* Trigger shell for the date and select popovers: no orange border — the open
+     state is an ink rule, the same mark an active chip wears. */
+  .picker-field {
+    @apply h-[38px] w-full rounded-[2px] border border-border bg-input-bg px-2.5 text-left text-[13px] text-text transition-colors duration-150 ease-standard;
+  }
+
+  .picker-field:hover {
+    border-color: var(--text-3);
+  }
+
+  .picker-field[data-open='true'] {
+    border-color: var(--text);
+  }
+
+  /* Popovers (select menu, calendar) hang off a paper sheet with a hard edge. */
+  .pop-panel {
+    @apply absolute z-50 mt-1 rounded-[2px] border border-border bg-surface-raised py-1;
+    box-shadow: 0 16px 40px rgba(10, 12, 16, 0.18);
+  }
+
+  .pop-option {
+    @apply flex h-8 cursor-pointer select-none items-center gap-2 px-2.5 text-[13px] leading-none transition-colors duration-100;
+  }
+
+  .cal-day {
+    @apply flex h-8 items-center justify-center rounded-[2px] border border-transparent font-mono text-[12.5px] leading-none transition-colors duration-100;
+  }
+
+  .section-title {
+    @apply text-[13.5px] font-semibold tracking-[0.01em] text-text;
+  }
+
+  .page-title {
+    @apply text-[26px] font-semibold leading-tight tracking-[-0.01em] text-text;
+  }
+
+  .muted {
+    @apply text-text-2;
+  }
+
+  .hairline {
+    @apply border-t border-border-soft;
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  input[type='range'].range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--range-bg, var(--surface-2));
+    cursor: pointer;
+  }
+
+  input[type='range'].range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background: var(--text);
+    border: 2px solid var(--surface-raised);
+  }
+
+  input[type='range'].range::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background: var(--text);
+    border: 2px solid var(--surface-raised);
+  }
+
+  .stamp-in {
+    animation: stamp-in 220ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  .view-in {
+    animation: view-in 220ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+}
+
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes stamp-in {
+  from {
+    opacity: 0;
+    transform: scale(1.18) rotate(-5deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(-3deg);
+  }
+}
+
+@media (pointer: coarse) {
+  .btn {
+    min-height: 44px;
+    padding-left: 14px;
+    padding-right: 14px;
+    font-size: 13px;
+  }
+
+  .chip {
+    min-height: 44px;
+    padding-left: 12px;
+    padding-right: 12px;
+    font-size: 12.5px;
+  }
+
+  .input {
+    min-height: 44px;
+    height: 44px;
+    font-size: 14px;
+  }
+
+  .picker-field {
+    min-height: 44px;
+    height: 44px;
+    font-size: 14px;
+  }
+
+  .pop-option {
+    height: 44px;
+    font-size: 14px;
+  }
+
+  .cal-day {
+    height: 38px;
+    font-size: 13px;
+  }
+
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .tap-expand {
+    position: relative;
+  }
+
+  .tap-expand::after {
+    content: '';
+    position: absolute;
+    inset: -14px;
+  }
+
+  [role='tablist'] button {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

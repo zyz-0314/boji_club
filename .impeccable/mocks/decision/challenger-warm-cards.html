@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>暖色卡片</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ground:#FAF6EF; --card:#FFFFFF; --ink:#20242B; --muted:#6F7680; --faint:#9AA1AA;
+    --action:#2563EB; --action-soft:#EAF1FF; --line:#EDE8DF; --amber:#B4690E; --amber-soft:#FDF3E3;
+    --green:#0F7B4F;
+  }
+  *{box-sizing:border-box;margin:0}
+  html,body{width:1440px;height:900px;overflow:hidden}
+  body{font-family:'Nunito Sans','Microsoft YaHei',sans-serif;color:var(--ink);background:var(--ground)}
+  .app{display:flex;height:100%}
+  .rail{width:240px;background:var(--card);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column}
+  .brand{font-weight:800;font-size:16px;padding:0 8px}
+  .brand span{color:var(--action)}
+  .record{margin:18px 0 20px;height:42px;border:0;border-radius:14px;background:var(--action);color:#fff;font-family:inherit;font-size:14px;font-weight:700;width:100%}
+  .nav a{display:flex;align-items:center;height:40px;padding:0 12px;font-size:13.5px;font-weight:600;color:var(--muted);text-decoration:none;border-radius:12px;margin-bottom:2px}
+  .nav a.on{background:var(--action-soft);color:var(--action)}
+  .nav a .ic{width:19px;height:19px;margin-right:10px;border:1.8px solid currentColor;border-radius:6px}
+  .rail-foot{margin-top:auto;border-top:1px solid var(--line);padding:12px 8px 0}
+  .coach{background:var(--ground);border-radius:14px;padding:14px}
+  .coach b{font-size:13.5px;display:block;margin-bottom:4px}
+  .coach p{font-size:12px;color:var(--muted);line-height:1.55}
+  .main{flex:1;padding:28px 40px 0}
+  .inner{width:960px;margin:0 auto}
+  .top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--faint)}
+  .badge{border:1px solid var(--line);background:var(--card);padding:4px 10px;border-radius:10px;color:var(--muted)}
+  h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:10px 0 18px}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .tile{background:var(--card);border-radius:18px;padding:18px 20px}
+  .tile label{font-size:13px;color:var(--muted);display:block;margin-bottom:7px}
+  .tile b{font-size:28px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .tile b small{font-size:13px;color:var(--muted);font-weight:600;margin-left:5px}
+  .tile .note{font-size:11.5px;color:var(--green);font-weight:700;margin-top:6px}
+  .tile .note.warn{color:var(--amber)}
+  .card{background:var(--card);border-radius:18px;padding:20px;margin-top:14px}
+  .card-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
+  .card-head h2{font-size:15px;font-weight:800}
+  .card-head span{font-size:12px;color:var(--muted)}
+  .strip{display:grid;grid-template-columns:repeat(16,1fr);gap:5px}
+  .col{display:grid;grid-template-rows:repeat(7,12px);gap:5px}
+  .cell{border-radius:4px}
+  .sums{display:flex;gap:36px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+  .sums div{font-size:12px;color:var(--muted)}
+  .sums b{display:block;font-size:17px;font-weight:800;color:var(--ink);margin-top:3px;font-variant-numeric:tabular-nums}
+  .lower{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+  .plan .k{font-size:12px;font-weight:800;color:var(--action);margin-bottom:8px}
+  .plan h3{font-size:17px;font-weight:800;margin-bottom:5px}
+  .plan p{font-size:12.5px;color:var(--muted);line-height:1.6}
+  .acts{display:flex;gap:8px;margin-top:14px}
+  .acts b{font-size:13px;font-weight:800;padding:9px 16px;border-radius:12px}
+  .a1{background:var(--action);color:#fff}
+  .a2{background:var(--ground);color:var(--muted)}
+  .recent h2{font-size:15px;font-weight:800;margin-bottom:8px}
+  .r{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .r:last-child{border-bottom:0}
+  .sq{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+  .r .t{font-size:13.5px;font-weight:700}
+  .r .m{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .r .v{font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+  .r .v small{display:block;font-size:11px;color:var(--faint);font-weight:600}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">Boji <span>Club</span></div>
+    <button class="record">＋ 记一笔训练</button>
+    <nav class="nav">
+      <a class="on" href="#"><i class="ic"></i>首页</a>
+      <a href="#"><i class="ic"></i>历史</a>
+      <a href="#"><i class="ic"></i>图表</a>
+      <a href="#"><i class="ic"></i>计划</a>
+      <a href="#"><i class="ic"></i>设置</a>
+    </nav>
+    <div class="rail-foot"><div class="coach"><b>教练</b><p>想聊聊这周的训练？我只在你开口时才说话。</p></div></div>
+  </aside>
+  <main class="main">
+    <div class="inner">
+      <div class="top"><span>12月5日 周六 · 第 49 周</span><span class="badge">界面预览 · 示例数据</span></div>
+      <h1>晚上好，阿岚</h1>
+
+      <div class="tiles">
+        <div class="tile"><label>这周练了几次</label><b>4<small>次</small></b><div class="note">比上周多 1 次</div></div>
+        <div class="tile"><label>这周跑了多远</label><b>42.6<small>km</small></b><div class="note">比上周多 3.1 km</div></div>
+        <div class="tile"><label>连着练了多久</label><b>12<small>天</small></b><div class="note warn">负荷有点高</div></div>
+      </div>
+
+      <section class="card">
+        <div class="card-head"><h2>这两个月的训练</h2><span>近 16 周</span></div>
+        <div class="strip">
+          <div class="col"><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#BFD3F7"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div></div>
+          <div class="col"><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#BFD3F7"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#BFD3F7"></div></div>
+          <div class="col"><div class="cell" style="background:#BFD3F7"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#93B4F2"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div></div>
+          <div class="col"><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#BFD3F7"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2F6FE8"></div></div>
+          <div class="col"><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#BFD3F7"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#EDF2FA"></div></div>
+          <div class="col"><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#BFD3F7"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#93B4F2"></div><div class="cell" style="background:#EDF2FA"></div></div>
+          <div class="col"><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#BFD3F7"></div></div>
+          <div class="col"><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#BFD3F7"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#EDF2FA"></div></div>
+          <div class="col"><div class="cell" style="background:#BFD3F7"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#BFD3F7"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div></div>
+          <div class="col"><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#BFD3F7"></div><div class="cell" style="background:#EDF2FA"></div></div>
+          <div class="col"><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#93B4F2"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#BFD3F7"></div></div>
+          <div class="col"><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#BFD3F7"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div></div>
+          <div class="col"><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#BFD3F7"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#93B4F2"></div><div class="cell" style="background:#EDF2FA"></div></div>
+          <div class="col"><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div></div>
+          <div class="col"><div class="cell" style="background:#BFD3F7"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#BFD3F7"></div></div>
+          <div class="col"><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#EDF2FA"></div><div class="cell" style="background:#2563EB"></div><div class="cell" style="background:#93B4F2"></div></div>
+        </div>
+        <div class="sums"><div>训练天数<b>48</b></div><div>总负荷<b>3,120</b></div><div>赛事<b>3</b></div></div>
+      </section>
+
+      <div class="lower">
+        <section class="card plan" style="margin-top:14px">
+          <div class="k">今晚练什么</div>
+          <h3>间歇跑 6×800m</h3>
+          <p>配速 4'05" / km · 大约 42 分钟 · 强度偏高。组间慢跑 2 分钟。</p>
+          <div class="acts"><b class="a1">完成了</b><b class="a2">改天</b><b class="a2">这次跳过</b></div>
+        </section>
+        <section class="card recent" style="margin-top:14px">
+          <h2>最近练了什么</h2>
+          <div class="r"><span class="sq" style="background:#EAF1FF;color:#2563EB">跑</span><div><div class="t">滨江轻松跑</div><div class="m">昨天 · 8.02 km · 配速 6'01"</div></div><div class="v">48:20</div></div>
+          <div class="r"><span class="sq" style="background:#F2EEFF;color:#6B4FBB">力</span><div><div class="t">下肢力量</div><div class="m">12月3日 · 深蹲 5×5 · RPE 8</div></div><div class="v">62:00</div></div>
+          <div class="r"><span class="sq" style="background:#E7F6EE;color:#0F7B4F">球</span><div><div class="t">五人制联赛</div><div class="m">11月30日 · 主观 7/10 · 2 球</div></div><div class="v">50:00</div></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

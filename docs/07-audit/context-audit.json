@@ -1,0 +1,4671 @@
+{
+  "generatedAt": "2026-12-18T16:07:12.026Z",
+  "totals": {
+    "files": 25,
+    "lines": 6612,
+    "tokens": 82645,
+    "code": 24208,
+    "reference": 4176,
+    "prose": 27701,
+    "design": 22345,
+    "prompt": 4215
+  },
+  "rules": [
+    [
+      "durationSec > 0",
+      "src/core/models/activity.ts",
+      "tests/db/repositories.test.ts"
+    ],
+    [
+      "赛事必须有赛事档案与比赛项目",
+      "src/core/models/activity.ts",
+      "tests/db/repositories.test.ts"
+    ],
+    [
+      "足球比赛必填位置/比分/自评分/疲劳",
+      "src/core/models/activity.ts",
+      "tests/db/repositories.test.ts"
+    ],
+    [
+      "训练日记 ≤ 5000 字、待提升 ≤ 10×30 字",
+      "src/core/models/activity.ts",
+      "tests/db/repositories.test.ts"
+    ],
+    [
+      "去重 L1/L2/L3 阈值",
+      "src/core/import/dedupe.ts",
+      "tests/import/dedupe.test.ts"
+    ],
+    [
+      "计划 7–14 天",
+      "src/core/plans/constraints.ts",
+      "tests/plans/constraints.test.ts"
+    ],
+    [
+      "每周至少 1 天休息",
+      "src/core/plans/constraints.ts",
+      "tests/plans/constraints.test.ts"
+    ],
+    [
+      "高强度课间隔 ≥ 48 小时",
+      "src/core/plans/constraints.ts",
+      "tests/plans/constraints.test.ts"
+    ],
+    [
+      "目标赛事前减量",
+      "src/core/plans/constraints.ts",
+      "tests/plans/constraints.test.ts"
+    ],
+    [
+      "比赛项目排序：手动 > 次数 > 最近 > 默认",
+      "src/core/raceTypes/order.ts",
+      "tests/spec/raceOrder.test.ts"
+    ],
+    [
+      "AI 上下文预算（2000 字 / 10 条 / 5 场）",
+      "src/core/ai/budgets.ts",
+      "tests/ai/budgets.test.ts"
+    ],
+    [
+      "工具轮次 ≤ 2、单轮调用 ≤ 6",
+      "src/core/ai/orchestrator.ts",
+      "tests/ai/orchestrator.test.ts"
+    ],
+    [
+      "中英文 i18n key 一致且无空值",
+      "src/core/i18n/*.json",
+      "tests/i18n/parity.test.ts"
+    ],
+    [
+      "文档不再出现已删除的运动/功能",
+      "src/core/models/activity.ts",
+      "tests/spec/docs.test.ts"
+    ],
+    [
+      "内置比赛项目全部有文档",
+      "src/core/models/raceTypes.ts",
+      "tests/spec/docs.test.ts"
+    ],
+    [
+      "运动员档案 v1→v2 迁移",
+      "src/core/profile/normalize.ts",
+      "tests/profile/validation.test.ts"
+    ],
+    [
+      "个人纪录派生与手动覆盖",
+      "src/core/records/personalRecords.ts",
+      "tests/profile/personalRecords.test.ts"
+    ],
+    [
+      "肌肉负荷与 12 肌群映射",
+      "src/core/gym/muscleLoad.ts",
+      "tests/gym/muscleLoad.test.ts"
+    ],
+    [
+      "GitHub 同步分片、合并、冲突",
+      "src/core/sync/*",
+      "tests/sync/*.test.ts"
+    ],
+    [
+      "档案更新提案与校验",
+      "src/core/ai/profileProposal.ts",
+      "tests/ai/profileProposal.test.ts"
+    ]
+  ],
+  "files": [
+    {
+      "path": "docs/04-ux/athlete-profile.md",
+      "category": "design",
+      "lines": 594,
+      "chars": 19492,
+      "tokens": 8302,
+      "fences": 2,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 11,
+          "chars": 269,
+          "tokens": 116,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "1. 设计定位",
+          "lines": 13,
+          "chars": 228,
+          "tokens": 172,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "2. 入口与路由",
+          "lines": 9,
+          "chars": 184,
+          "tokens": 124,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "3. 页面顺序",
+          "lines": 15,
+          "chars": 262,
+          "tokens": 151,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "4. 布局",
+          "lines": 2,
+          "chars": 9,
+          "tokens": 4,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "4.1 移动端（< 1024px）",
+          "lines": 41,
+          "chars": 1292,
+          "tokens": 308,
+          "fences": 1,
+          "category": "design"
+        },
+        {
+          "heading": "4.2 桌面端（≥ 1024px）",
+          "lines": 33,
+          "chars": 1356,
+          "tokens": 287,
+          "fences": 1,
+          "category": "design"
+        },
+        {
+          "heading": "5. 身份凭证",
+          "lines": 2,
+          "chars": 11,
+          "tokens": 6,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "5.1 阅读态",
+          "lines": 14,
+          "chars": 523,
+          "tokens": 293,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "5.2 编辑态",
+          "lines": 8,
+          "chars": 340,
+          "tokens": 197,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "5.3 行为",
+          "lines": 8,
+          "chars": 90,
+          "tokens": 65,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "6. 当前目标",
+          "lines": 2,
+          "chars": 11,
+          "tokens": 6,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "6.1 区块头",
+          "lines": 5,
+          "chars": 94,
+          "tokens": 57,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "6.2 目标凭证",
+          "lines": 16,
+          "chars": 521,
+          "tokens": 294,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "6.3 排序与折叠",
+          "lines": 7,
+          "chars": 227,
+          "tokens": 160,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "6.4 目标面板",
+          "lines": 17,
+          "chars": 531,
+          "tokens": 339,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "6.5 空状态",
+          "lines": 7,
+          "chars": 101,
+          "tokens": 68,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "7. 个人纪录",
+          "lines": 2,
+          "chars": 11,
+          "tokens": 6,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "7.1 板面",
+          "lines": 18,
+          "chars": 737,
+          "tokens": 378,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "7.2 成绩格式",
+          "lines": 14,
+          "chars": 401,
+          "tokens": 200,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "7.3 手动覆盖的展开细节",
+          "lines": 5,
+          "chars": 134,
+          "tokens": 85,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "7.4 空状态",
+          "lines": 5,
+          "chars": 101,
+          "tokens": 74,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "7.5 纪录面板",
+          "lines": 18,
+          "chars": 354,
+          "tokens": 216,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "7.6 板底说明",
+          "lines": 7,
+          "chars": 106,
+          "tokens": 63,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "8. 身体数据",
+          "lines": 2,
+          "chars": 11,
+          "tokens": 6,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "8.1 阅读态",
+          "lines": 10,
+          "chars": 294,
+          "tokens": 148,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "8.2 编辑态",
+          "lines": 12,
+          "chars": 397,
+          "tokens": 229,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "8.3 说明",
+          "lines": 7,
+          "chars": 97,
+          "tokens": 55,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "9. 训练限制",
+          "lines": 10,
+          "chars": 223,
+          "tokens": 148,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "10. 页脚与 AI 预览",
+          "lines": 11,
+          "chars": 293,
+          "tokens": 167,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "11. 阅读 / 编辑与保存",
+          "lines": 17,
+          "chars": 446,
+          "tokens": 297,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "12. 状态",
+          "lines": 15,
+          "chars": 318,
+          "tokens": 186,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "13. 与引导、设置总览的联动",
+          "lines": 2,
+          "chars": 19,
+          "tokens": 12,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "13.1 引导第 2 步",
+          "lines": 9,
+          "chars": 236,
+          "tokens": 168,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "13.2 设置总览档案卡",
+          "lines": 8,
+          "chars": 194,
+          "tokens": 135,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "13.3 首页问候",
+          "lines": 7,
+          "chars": 71,
+          "tokens": 49,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "14. 与图表页的联动",
+          "lines": 9,
+          "chars": 206,
+          "tokens": 124,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "15. 视觉规范",
+          "lines": 12,
+          "chars": 440,
+          "tokens": 214,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "16. 文案与 i18n",
+          "lines": 125,
+          "chars": 7026,
+          "tokens": 1866,
+          "fences": 0,
+          "category": "reference"
+        },
+        {
+          "heading": "17. 可访问性",
+          "lines": 14,
+          "chars": 442,
+          "tokens": 210,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "18. 验收标准",
+          "lines": 17,
+          "chars": 458,
+          "tokens": 362,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "19. 范围",
+          "lines": 2,
+          "chars": 10,
+          "tokens": 4,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "P0（本版）",
+          "lines": 10,
+          "chars": 152,
+          "tokens": 102,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "P1（后续）",
+          "lines": 8,
+          "chars": 133,
+          "tokens": 97,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "不做",
+          "lines": 8,
+          "chars": 89,
+          "tokens": 57,
+          "fences": 0,
+          "category": "design"
+        }
+      ]
+    },
+    {
+      "path": "docs/04-ux/screens.md",
+      "category": "design",
+      "lines": 561,
+      "chars": 13355,
+      "tokens": 8105,
+      "fences": 3,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 7,
+          "chars": 82,
+          "tokens": 46,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "1. 导航结构",
+          "lines": 22,
+          "chars": 509,
+          "tokens": 189,
+          "fences": 1,
+          "category": "design"
+        },
+        {
+          "heading": "2. 页面清单",
+          "lines": 18,
+          "chars": 536,
+          "tokens": 237,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "3. 首页",
+          "lines": 2,
+          "chars": 9,
+          "tokens": 4,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "3.1 布局（自上而下）",
+          "lines": 32,
+          "chars": 899,
+          "tokens": 293,
+          "fences": 1,
+          "category": "design"
+        },
+        {
+          "heading": "3.2 热力图",
+          "lines": 14,
+          "chars": 368,
+          "tokens": 240,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "3.3 待提升区块",
+          "lines": 12,
+          "chars": 295,
+          "tokens": 200,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "3.4 今日计划卡",
+          "lines": 12,
+          "chars": 338,
+          "tokens": 232,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "3.5 近期记录",
+          "lines": 10,
+          "chars": 194,
+          "tokens": 130,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "3.6 空状态",
+          "lines": 7,
+          "chars": 98,
+          "tokens": 69,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "4. 历史",
+          "lines": 2,
+          "chars": 9,
+          "tokens": 4,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "4.1 布局",
+          "lines": 13,
+          "chars": 301,
+          "tokens": 191,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "4.2 交互",
+          "lines": 11,
+          "chars": 211,
+          "tokens": 152,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "5. 记录流程（加号）",
+          "lines": 2,
+          "chars": 15,
+          "tokens": 9,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "5.1 入口",
+          "lines": 5,
+          "chars": 105,
+          "tokens": 69,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "5.2 类型与运动（表单顶部）",
+          "lines": 6,
+          "chars": 143,
+          "tokens": 99,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "5.3 比赛项目（仅比赛）",
+          "lines": 18,
+          "chars": 543,
+          "tokens": 362,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "5.3.1 赛事与地点快捷项",
+          "lines": 9,
+          "chars": 260,
+          "tokens": 198,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "5.4 手动表单字段（按运动）",
+          "lines": 112,
+          "chars": 3091,
+          "tokens": 1976,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "5.5 交互要求",
+          "lines": 13,
+          "chars": 365,
+          "tokens": 264,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "6. 活动详情",
+          "lines": 2,
+          "chars": 11,
+          "tokens": 6,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "6.1 区块",
+          "lines": 13,
+          "chars": 300,
+          "tokens": 207,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "6.2 操作",
+          "lines": 9,
+          "chars": 171,
+          "tokens": 128,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "7. 赛事详情",
+          "lines": 15,
+          "chars": 288,
+          "tokens": 203,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "8. 图表",
+          "lines": 2,
+          "chars": 9,
+          "tokens": 4,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "8.1 核心图表与肌肉热图",
+          "lines": 14,
+          "chars": 466,
+          "tokens": 329,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "8.2 交互",
+          "lines": 10,
+          "chars": 175,
+          "tokens": 114,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "9. 计划",
+          "lines": 2,
+          "chars": 9,
+          "tokens": 4,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "9.1 计划列表",
+          "lines": 5,
+          "chars": 61,
+          "tokens": 38,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "9.2 计划详情",
+          "lines": 18,
+          "chars": 466,
+          "tokens": 265,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "9.3 生成入口",
+          "lines": 7,
+          "chars": 69,
+          "tokens": 40,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "10. AI 对话",
+          "lines": 4,
+          "chars": 83,
+          "tokens": 66,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "10.1 布局",
+          "lines": 6,
+          "chars": 112,
+          "tokens": 69,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "10.2 快捷指令",
+          "lines": 7,
+          "chars": 55,
+          "tokens": 37,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "10.3 关键状态",
+          "lines": 10,
+          "chars": 112,
+          "tokens": 68,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "11. 设置",
+          "lines": 14,
+          "chars": 468,
+          "tokens": 267,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "11.1 运动档案页",
+          "lines": 9,
+          "chars": 241,
+          "tokens": 163,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "11.2 GitHub 备份面板",
+          "lines": 36,
+          "chars": 953,
+          "tokens": 615,
+          "fences": 1,
+          "category": "design"
+        },
+        {
+          "heading": "12. 引导（首次使用）",
+          "lines": 12,
+          "chars": 142,
+          "tokens": 98,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "13. 全局状态",
+          "lines": 17,
+          "chars": 313,
+          "tokens": 177,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "14. 响应式与桌面适配",
+          "lines": 13,
+          "chars": 226,
+          "tokens": 125,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "15. 文案与 i18n",
+          "lines": 9,
+          "chars": 213,
+          "tokens": 122,
+          "fences": 0,
+          "category": "design"
+        }
+      ]
+    },
+    {
+      "path": "DESIGN.md",
+      "category": "design",
+      "lines": 394,
+      "chars": 30331,
+      "tokens": 6996,
+      "fences": 0,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 211,
+          "chars": 6088,
+          "tokens": 1173,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Overview",
+          "lines": 18,
+          "chars": 2501,
+          "tokens": 585,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Colors",
+          "lines": 4,
+          "chars": 265,
+          "tokens": 59,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "Primary",
+          "lines": 4,
+          "chars": 430,
+          "tokens": 104,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Secondary",
+          "lines": 3,
+          "chars": 299,
+          "tokens": 68,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Tertiary (data and state only)",
+          "lines": 6,
+          "chars": 1048,
+          "tokens": 244,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Neutral",
+          "lines": 11,
+          "chars": 986,
+          "tokens": 217,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Named Rules",
+          "lines": 7,
+          "chars": 682,
+          "tokens": 159,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Typography",
+          "lines": 8,
+          "chars": 523,
+          "tokens": 116,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "Hierarchy",
+          "lines": 11,
+          "chars": 980,
+          "tokens": 242,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Named Rules",
+          "lines": 7,
+          "chars": 529,
+          "tokens": 124,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Layout",
+          "lines": 8,
+          "chars": 1652,
+          "tokens": 400,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "Elevation & Depth",
+          "lines": 4,
+          "chars": 474,
+          "tokens": 110,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "Shadow Vocabulary",
+          "lines": 3,
+          "chars": 174,
+          "tokens": 41,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Named Rules",
+          "lines": 3,
+          "chars": 190,
+          "tokens": 49,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Shapes",
+          "lines": 6,
+          "chars": 606,
+          "tokens": 143,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "Components",
+          "lines": 2,
+          "chars": 14,
+          "tokens": 2,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "Buttons",
+          "lines": 8,
+          "chars": 649,
+          "tokens": 144,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Status Chips (board)",
+          "lines": 3,
+          "chars": 520,
+          "tokens": 123,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Board Rows (signature)",
+          "lines": 3,
+          "chars": 651,
+          "tokens": 165,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Session Pass (signature)",
+          "lines": 3,
+          "chars": 595,
+          "tokens": 135,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Record Pass Header (add form)",
+          "lines": 3,
+          "chars": 688,
+          "tokens": 179,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Heatmap (signature)",
+          "lines": 3,
+          "chars": 1192,
+          "tokens": 303,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Chips and Tags",
+          "lines": 6,
+          "chars": 810,
+          "tokens": 198,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Inputs and Fields",
+          "lines": 5,
+          "chars": 765,
+          "tokens": 192,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Select (listbox)",
+          "lines": 3,
+          "chars": 860,
+          "tokens": 213,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Date Picker (calendar sheet)",
+          "lines": 3,
+          "chars": 817,
+          "tokens": 207,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Confirm Dialog",
+          "lines": 3,
+          "chars": 928,
+          "tokens": 222,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Navigation",
+          "lines": 4,
+          "chars": 696,
+          "tokens": 176,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Do's and Don'ts",
+          "lines": 2,
+          "chars": 19,
+          "tokens": 8,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Do:",
+          "lines": 15,
+          "chars": 1986,
+          "tokens": 477,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Don't:",
+          "lines": 14,
+          "chars": 1683,
+          "tokens": 416,
+          "fences": 0,
+          "category": "design"
+        }
+      ]
+    },
+    {
+      "path": "docs/02-data/activity-model.md",
+      "category": "code",
+      "lines": 568,
+      "chars": 16818,
+      "tokens": 5303,
+      "fences": 14,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 7,
+          "chars": 58,
+          "tokens": 38,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "1. 设计原则",
+          "lines": 12,
+          "chars": 390,
+          "tokens": 252,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2. 核心类型定义",
+          "lines": 100,
+          "chars": 2449,
+          "tokens": 521,
+          "fences": 2,
+          "category": "code"
+        },
+        {
+          "heading": "2.1 通用指标",
+          "lines": 23,
+          "chars": 553,
+          "tokens": 101,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "2.2 分运动扩展",
+          "lines": 129,
+          "chars": 4017,
+          "tokens": 1262,
+          "fences": 6,
+          "category": "code"
+        },
+        {
+          "heading": "3. 比赛项目（Race Type）",
+          "lines": 19,
+          "chars": 454,
+          "tokens": 145,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "3.1 内置项目",
+          "lines": 29,
+          "chars": 1136,
+          "tokens": 384,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "3.2 排序规则",
+          "lines": 8,
+          "chars": 195,
+          "tokens": 110,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "3.3 存储",
+          "lines": 23,
+          "chars": 578,
+          "tokens": 119,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "3.4 常用赛事与地点（快捷项）",
+          "lines": 21,
+          "chars": 508,
+          "tokens": 235,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "4. 赛事档案",
+          "lines": 44,
+          "chars": 1194,
+          "tokens": 354,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "5. SQLite 表结构",
+          "lines": 57,
+          "chars": 2014,
+          "tokens": 305,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "5.1 时间序列存储",
+          "lines": 9,
+          "chars": 340,
+          "tokens": 168,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "5.2 计划关联与快照",
+          "lines": 12,
+          "chars": 449,
+          "tokens": 241,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "6. 去重规则",
+          "lines": 14,
+          "chars": 428,
+          "tokens": 184,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "7. 字段校验（Zod 要点）",
+          "lines": 19,
+          "chars": 914,
+          "tokens": 286,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "8. 展示规则",
+          "lines": 18,
+          "chars": 414,
+          "tokens": 245,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "9. 版本与迁移",
+          "lines": 9,
+          "chars": 153,
+          "tokens": 74,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "10. 与 AI 的关系",
+          "lines": 15,
+          "chars": 556,
+          "tokens": 279,
+          "fences": 0,
+          "category": "prose"
+        }
+      ]
+    },
+    {
+      "path": "docs/03-ai/features.md",
+      "category": "prose",
+      "lines": 353,
+      "chars": 7220,
+      "tokens": 4687,
+      "fences": 0,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 9,
+          "chars": 146,
+          "tokens": 109,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "1. 功能总览",
+          "lines": 17,
+          "chars": 382,
+          "tokens": 183,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2. 训练日记（自由文本）",
+          "lines": 2,
+          "chars": 17,
+          "tokens": 11,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2.1 定位",
+          "lines": 4,
+          "chars": 85,
+          "tokens": 66,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2.2 存储与隐私",
+          "lines": 6,
+          "chars": 162,
+          "tokens": 102,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2.3 AI 读取方式",
+          "lines": 8,
+          "chars": 186,
+          "tokens": 128,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2.4 输入体验",
+          "lines": 7,
+          "chars": 105,
+          "tokens": 74,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2.5 验收",
+          "lines": 8,
+          "chars": 78,
+          "tokens": 51,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3. 单次训练复盘",
+          "lines": 2,
+          "chars": 13,
+          "tokens": 8,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3.1 入口",
+          "lines": 5,
+          "chars": 49,
+          "tokens": 31,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3.2 输入",
+          "lines": 7,
+          "chars": 112,
+          "tokens": 80,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3.3 输出模板",
+          "lines": 8,
+          "chars": 78,
+          "tokens": 42,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3.4 示例",
+          "lines": 14,
+          "chars": 291,
+          "tokens": 180,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "4. 赛事复盘",
+          "lines": 2,
+          "chars": 11,
+          "tokens": 6,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "4.1 入口",
+          "lines": 5,
+          "chars": 41,
+          "tokens": 24,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "4.2 输入",
+          "lines": 14,
+          "chars": 206,
+          "tokens": 132,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "4.3 输出模板",
+          "lines": 11,
+          "chars": 150,
+          "tokens": 85,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "4.4 赛事权重体现",
+          "lines": 7,
+          "chars": 144,
+          "tokens": 106,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "4.5 验收",
+          "lines": 8,
+          "chars": 137,
+          "tokens": 105,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "5. 趋势问答",
+          "lines": 2,
+          "chars": 11,
+          "tokens": 6,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "5.1 示例问题",
+          "lines": 8,
+          "chars": 103,
+          "tokens": 69,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "5.2 行为",
+          "lines": 8,
+          "chars": 147,
+          "tokens": 97,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "5.3 验收",
+          "lines": 8,
+          "chars": 81,
+          "tokens": 54,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "6. 周总结",
+          "lines": 2,
+          "chars": 10,
+          "tokens": 5,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "6.1 入口",
+          "lines": 5,
+          "chars": 45,
+          "tokens": 27,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "6.2 输入",
+          "lines": 7,
+          "chars": 87,
+          "tokens": 56,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "6.3 输出",
+          "lines": 10,
+          "chars": 100,
+          "tokens": 53,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "7. 周计划生成",
+          "lines": 2,
+          "chars": 12,
+          "tokens": 7,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "7.1 入口",
+          "lines": 5,
+          "chars": 68,
+          "tokens": 46,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "7.2 输入",
+          "lines": 11,
+          "chars": 186,
+          "tokens": 128,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "7.3 输出",
+          "lines": 8,
+          "chars": 248,
+          "tokens": 126,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "7.4 约束（硬性）",
+          "lines": 11,
+          "chars": 231,
+          "tokens": 131,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "7.5 保存",
+          "lines": 6,
+          "chars": 115,
+          "tokens": 58,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "7.6 失败处理",
+          "lines": 6,
+          "chars": 133,
+          "tokens": 75,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "7.7 验收",
+          "lines": 10,
+          "chars": 124,
+          "tokens": 82,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "8. 写入提案",
+          "lines": 4,
+          "chars": 52,
+          "tokens": 36,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "8.1 档案更新提案",
+          "lines": 10,
+          "chars": 341,
+          "tokens": 242,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "8.2 训练记录提案",
+          "lines": 13,
+          "chars": 467,
+          "tokens": 314,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "9. 对话界面规格",
+          "lines": 2,
+          "chars": 13,
+          "tokens": 8,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "9.1 布局",
+          "lines": 6,
+          "chars": 103,
+          "tokens": 61,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "9.2 快捷指令",
+          "lines": 7,
+          "chars": 62,
+          "tokens": 39,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "9.3 状态",
+          "lines": 10,
+          "chars": 174,
+          "tokens": 89,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "9.4 引用卡片",
+          "lines": 4,
+          "chars": 76,
+          "tokens": 43,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "9.5 图片输入",
+          "lines": 9,
+          "chars": 432,
+          "tokens": 236,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "9.6 已发送消息的编辑与删除",
+          "lines": 9,
+          "chars": 409,
+          "tokens": 331,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "9.7 多会话与历史记录",
+          "lines": 15,
+          "chars": 819,
+          "tokens": 645,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "10. 明确不做（v1）",
+          "lines": 11,
+          "chars": 132,
+          "tokens": 98,
+          "fences": 0,
+          "category": "prose"
+        }
+      ]
+    },
+    {
+      "path": "docs/04-ux/visual-direction.md",
+      "category": "design",
+      "lines": 268,
+      "chars": 7965,
+      "tokens": 4255,
+      "fences": 2,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 9,
+          "chars": 180,
+          "tokens": 91,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "1. 设计原则",
+          "lines": 11,
+          "chars": 417,
+          "tokens": 320,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "2. 色彩",
+          "lines": 2,
+          "chars": 9,
+          "tokens": 4,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "2.1 浅色",
+          "lines": 21,
+          "chars": 685,
+          "tokens": 225,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "2.2 深色",
+          "lines": 20,
+          "chars": 493,
+          "tokens": 144,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "2.3 固定深色排班板",
+          "lines": 12,
+          "chars": 212,
+          "tokens": 78,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "2.4 热力条",
+          "lines": 12,
+          "chars": 560,
+          "tokens": 312,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "2.5 运动色（仅数据表面）",
+          "lines": 11,
+          "chars": 265,
+          "tokens": 121,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "2.6 命名规则",
+          "lines": 8,
+          "chars": 153,
+          "tokens": 112,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "3. 字体与字号",
+          "lines": 35,
+          "chars": 889,
+          "tokens": 362,
+          "fences": 2,
+          "category": "code"
+        },
+        {
+          "heading": "4. 间距与形状",
+          "lines": 14,
+          "chars": 517,
+          "tokens": 278,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "5. 组件规范",
+          "lines": 2,
+          "chars": 11,
+          "tokens": 6,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "5.1 面板（Panel）",
+          "lines": 3,
+          "chars": 88,
+          "tokens": 43,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "5.2 排班板（Board，签名组件）",
+          "lines": 3,
+          "chars": 149,
+          "tokens": 109,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "5.3 状态徽标",
+          "lines": 3,
+          "chars": 158,
+          "tokens": 92,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "5.4 训练凭证（Pass，签名组件）",
+          "lines": 3,
+          "chars": 184,
+          "tokens": 113,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "5.5 按钮",
+          "lines": 8,
+          "chars": 194,
+          "tokens": 99,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "5.6 Chip / Tag",
+          "lines": 3,
+          "chars": 102,
+          "tokens": 53,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "5.7 输入框",
+          "lines": 3,
+          "chars": 92,
+          "tokens": 53,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "5.8 导航",
+          "lines": 6,
+          "chars": 184,
+          "tokens": 103,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "5.9 记录页凭证头",
+          "lines": 3,
+          "chars": 189,
+          "tokens": 133,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "5.10 评分滑杆",
+          "lines": 3,
+          "chars": 111,
+          "tokens": 74,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "5.11 下拉与日期控件",
+          "lines": 7,
+          "chars": 675,
+          "tokens": 472,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "5.12 确认弹层",
+          "lines": 11,
+          "chars": 451,
+          "tokens": 302,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "6. 动效",
+          "lines": 9,
+          "chars": 174,
+          "tokens": 87,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "7. 图标",
+          "lines": 8,
+          "chars": 120,
+          "tokens": 59,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "8. 深色 / 浅色",
+          "lines": 9,
+          "chars": 117,
+          "tokens": 84,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "9. 可访问性",
+          "lines": 10,
+          "chars": 214,
+          "tokens": 133,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "10. 品牌资产（待定）",
+          "lines": 11,
+          "chars": 150,
+          "tokens": 71,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "11. 已废弃",
+          "lines": 8,
+          "chars": 193,
+          "tokens": 123,
+          "fences": 0,
+          "category": "design"
+        }
+      ]
+    },
+    {
+      "path": "docs/03-ai/coach-prompt.md",
+      "category": "prompt",
+      "lines": 355,
+      "chars": 7014,
+      "tokens": 4212,
+      "fences": 6,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 8,
+          "chars": 120,
+          "tokens": 51,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "1. 设计目标",
+          "lines": 11,
+          "chars": 182,
+          "tokens": 134,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "2. 提示词结构",
+          "lines": 23,
+          "chars": 332,
+          "tokens": 190,
+          "fences": 1,
+          "category": "prompt"
+        },
+        {
+          "heading": "3. 教练风格（用户可选）",
+          "lines": 17,
+          "chars": 488,
+          "tokens": 256,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "3.1 回复长度（用户可选）",
+          "lines": 14,
+          "chars": 365,
+          "tokens": 186,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "3.2 高级设置（可选）",
+          "lines": 14,
+          "chars": 360,
+          "tokens": 184,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "4. 分析框架（写进提示词）",
+          "lines": 2,
+          "chars": 18,
+          "tokens": 12,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "4.1 负荷",
+          "lines": 7,
+          "chars": 180,
+          "tokens": 112,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "4.2 强度分布",
+          "lines": 6,
+          "chars": 91,
+          "tokens": 63,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "4.3 周期化",
+          "lines": 6,
+          "chars": 110,
+          "tokens": 68,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "4.4 跑步",
+          "lines": 6,
+          "chars": 81,
+          "tokens": 56,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "4.5 足球",
+          "lines": 7,
+          "chars": 190,
+          "tokens": 146,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "4.6 力量",
+          "lines": 5,
+          "chars": 75,
+          "tokens": 52,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "4.7 恢复与身体信号",
+          "lines": 8,
+          "chars": 96,
+          "tokens": 63,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "5. 赛事权重规则",
+          "lines": 10,
+          "chars": 273,
+          "tokens": 182,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "6. 输出规范",
+          "lines": 2,
+          "chars": 11,
+          "tokens": 6,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "通用",
+          "lines": 10,
+          "chars": 352,
+          "tokens": 237,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "6.1 单次训练复盘",
+          "lines": 11,
+          "chars": 104,
+          "tokens": 67,
+          "fences": 1,
+          "category": "prompt"
+        },
+        {
+          "heading": "6.2 赛后深度复盘",
+          "lines": 12,
+          "chars": 139,
+          "tokens": 96,
+          "fences": 1,
+          "category": "prompt"
+        },
+        {
+          "heading": "6.3 周总结",
+          "lines": 10,
+          "chars": 90,
+          "tokens": 57,
+          "fences": 1,
+          "category": "prompt"
+        },
+        {
+          "heading": "6.4 周计划",
+          "lines": 9,
+          "chars": 332,
+          "tokens": 169,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "6.5 足球比赛复盘",
+          "lines": 13,
+          "chars": 103,
+          "tokens": 64,
+          "fences": 1,
+          "category": "prompt"
+        },
+        {
+          "heading": "7. 安全边界",
+          "lines": 10,
+          "chars": 211,
+          "tokens": 151,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "8. 语言",
+          "lines": 8,
+          "chars": 116,
+          "tokens": 70,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "9. 提示词草稿（中文，v0.1）",
+          "lines": 7,
+          "chars": 151,
+          "tokens": 73,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "你的数据来源",
+          "lines": 17,
+          "chars": 527,
+          "tokens": 312,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "核心原则",
+          "lines": 9,
+          "chars": 247,
+          "tokens": 202,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "分析框架",
+          "lines": 8,
+          "chars": 253,
+          "tokens": 158,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "引用格式",
+          "lines": 4,
+          "chars": 72,
+          "tokens": 43,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "输出模板",
+          "lines": 1,
+          "chars": 7,
+          "tokens": 5,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "单次训练复盘",
+          "lines": 8,
+          "chars": 63,
+          "tokens": 44,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "赛后深度复盘",
+          "lines": 9,
+          "chars": 81,
+          "tokens": 60,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "周总结",
+          "lines": 7,
+          "chars": 50,
+          "tokens": 34,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "足球比赛复盘",
+          "lines": 8,
+          "chars": 85,
+          "tokens": 59,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "计划 JSON 规则",
+          "lines": 7,
+          "chars": 241,
+          "tokens": 107,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "风格",
+          "lines": 6,
+          "chars": 95,
+          "tokens": 40,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "语言",
+          "lines": 6,
+          "chars": 44,
+          "tokens": 19,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "10. 版本与回归测试",
+          "lines": 18,
+          "chars": 455,
+          "tokens": 273,
+          "fences": 0,
+          "category": "prompt"
+        },
+        {
+          "heading": "11. 未来可导出的技能包（v1.2，不实现）",
+          "lines": 11,
+          "chars": 186,
+          "tokens": 114,
+          "fences": 0,
+          "category": "prompt"
+        }
+      ]
+    },
+    {
+      "path": "docs/03-ai/context-and-tools.md",
+      "category": "code",
+      "lines": 429,
+      "chars": 9697,
+      "tokens": 4035,
+      "fences": 18,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 7,
+          "chars": 59,
+          "tokens": 43,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "1. 为什么用工具而不是全量上下文",
+          "lines": 12,
+          "chars": 196,
+          "tokens": 122,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2. 每次请求的上下文组成",
+          "lines": 19,
+          "chars": 592,
+          "tokens": 288,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "3. 预注入内容格式",
+          "lines": 2,
+          "chars": 14,
+          "tokens": 9,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "3.1 运动员档案",
+          "lines": 3,
+          "chars": 26,
+          "tokens": 11,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "运动员档案",
+          "lines": 19,
+          "chars": 524,
+          "tokens": 309,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "运动员档案",
+          "lines": 6,
+          "chars": 141,
+          "tokens": 116,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "3.2 赛事摘要（压缩）",
+          "lines": 3,
+          "chars": 29,
+          "tokens": 12,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "近期赛事",
+          "lines": 5,
+          "chars": 166,
+          "tokens": 92,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "3.3 活动附件（用户主动附加）",
+          "lines": 7,
+          "chars": 129,
+          "tokens": 90,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "用户附加的活动",
+          "lines": 10,
+          "chars": 217,
+          "tokens": 126,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "用户附加的活动",
+          "lines": 6,
+          "chars": 182,
+          "tokens": 119,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "3.4 近期活动摘要",
+          "lines": 3,
+          "chars": 27,
+          "tokens": 12,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "最近训练（10 条）",
+          "lines": 9,
+          "chars": 169,
+          "tokens": 88,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "4. 工具定义",
+          "lines": 4,
+          "chars": 92,
+          "tokens": 52,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "4.1 `get_athlete_profile`",
+          "lines": 10,
+          "chars": 203,
+          "tokens": 55,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "4.2 `query_activities`",
+          "lines": 23,
+          "chars": 764,
+          "tokens": 207,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "4.3 `get_activity`",
+          "lines": 16,
+          "chars": 326,
+          "tokens": 120,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "4.4 `get_stats`",
+          "lines": 21,
+          "chars": 442,
+          "tokens": 121,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "4.5 `list_races`",
+          "lines": 18,
+          "chars": 355,
+          "tokens": 85,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "4.6 `get_plan` / `get_plan_completion`",
+          "lines": 25,
+          "chars": 633,
+          "tokens": 218,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "4.7 `propose_profile_update`（提案，不写入）",
+          "lines": 30,
+          "chars": 970,
+          "tokens": 297,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "5. 工具调用循环",
+          "lines": 24,
+          "chars": 357,
+          "tokens": 170,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "6. 默认检索策略",
+          "lines": 14,
+          "chars": 315,
+          "tokens": 173,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "7. 模型适配层",
+          "lines": 2,
+          "chars": 12,
+          "tokens": 7,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "7.1 支持的 Provider",
+          "lines": 10,
+          "chars": 430,
+          "tokens": 112,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "7.2 统一消息结构",
+          "lines": 18,
+          "chars": 358,
+          "tokens": 81,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "7.3 请求路径",
+          "lines": 16,
+          "chars": 285,
+          "tokens": 99,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "7.4 非流式降级",
+          "lines": 6,
+          "chars": 89,
+          "tokens": 57,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "8. 错误处理",
+          "lines": 14,
+          "chars": 342,
+          "tokens": 199,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "9. 对话持久化",
+          "lines": 29,
+          "chars": 531,
+          "tokens": 149,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "10. 成本与性能控制",
+          "lines": 10,
+          "chars": 168,
+          "tokens": 94,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "11. 提示词注入防护",
+          "lines": 19,
+          "chars": 300,
+          "tokens": 173,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "12. 验收标准",
+          "lines": 9,
+          "chars": 221,
+          "tokens": 132,
+          "fences": 0,
+          "category": "code"
+        }
+      ]
+    },
+    {
+      "path": "docs/02-data/athlete-profile.md",
+      "category": "code",
+      "lines": 374,
+      "chars": 10428,
+      "tokens": 3884,
+      "fences": 8,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 10,
+          "chars": 277,
+          "tokens": 106,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "1. 定位",
+          "lines": 12,
+          "chars": 206,
+          "tokens": 169,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2. 设计原则",
+          "lines": 10,
+          "chars": 336,
+          "tokens": 209,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3. 类型定义",
+          "lines": 81,
+          "chars": 2543,
+          "tokens": 549,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "3.1 不落库的派生值",
+          "lines": 16,
+          "chars": 501,
+          "tokens": 99,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "4. 兼容旧数据",
+          "lines": 28,
+          "chars": 723,
+          "tokens": 220,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "5. 个人纪录派生",
+          "lines": 2,
+          "chars": 13,
+          "tokens": 8,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "5.1 输入",
+          "lines": 12,
+          "chars": 212,
+          "tokens": 53,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "5.2 自动纪录规则",
+          "lines": 18,
+          "chars": 667,
+          "tokens": 314,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "5.3 手动覆盖与隐藏",
+          "lines": 10,
+          "chars": 351,
+          "tokens": 200,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "5.4 有效纪录类型",
+          "lines": 30,
+          "chars": 783,
+          "tokens": 194,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "5.5 目标状态派生",
+          "lines": 9,
+          "chars": 257,
+          "tokens": 122,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "6. 校验规则",
+          "lines": 21,
+          "chars": 1116,
+          "tokens": 299,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "7. 存储与同步",
+          "lines": 2,
+          "chars": 12,
+          "tokens": 7,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "7.1 数据库",
+          "lines": 20,
+          "chars": 416,
+          "tokens": 112,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "7.2 GitHub 备份",
+          "lines": 7,
+          "chars": 237,
+          "tokens": 147,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "7.3 隐私",
+          "lines": 8,
+          "chars": 155,
+          "tokens": 95,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "8. AI 注入",
+          "lines": 4,
+          "chars": 75,
+          "tokens": 43,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "8.1 注入格式",
+          "lines": 3,
+          "chars": 25,
+          "tokens": 10,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "运动员档案",
+          "lines": 9,
+          "chars": 258,
+          "tokens": 144,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "8.2 预算与裁剪",
+          "lines": 10,
+          "chars": 302,
+          "tokens": 189,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "8.3 空档案与安全边界",
+          "lines": 5,
+          "chars": 42,
+          "tokens": 24,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "运动员档案",
+          "lines": 12,
+          "chars": 207,
+          "tokens": 167,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "9. 复用点",
+          "lines": 13,
+          "chars": 252,
+          "tokens": 116,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "10. 测试要点",
+          "lines": 14,
+          "chars": 302,
+          "tokens": 196,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "11. 不在本版范围",
+          "lines": 8,
+          "chars": 135,
+          "tokens": 94,
+          "fences": 0,
+          "category": "code"
+        }
+      ]
+    },
+    {
+      "path": "docs/00-overview.md",
+      "category": "prose",
+      "lines": 213,
+      "chars": 6191,
+      "tokens": 3514,
+      "fences": 1,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 8,
+          "chars": 73,
+          "tokens": 36,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "1. 一句话定位",
+          "lines": 6,
+          "chars": 140,
+          "tokens": 98,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2. 要解决的问题",
+          "lines": 11,
+          "chars": 403,
+          "tokens": 278,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3. 目标用户",
+          "lines": 17,
+          "chars": 215,
+          "tokens": 150,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "4. 核心价值主张",
+          "lines": 10,
+          "chars": 257,
+          "tokens": 183,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "5. 产品形态",
+          "lines": 13,
+          "chars": 274,
+          "tokens": 136,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "6. 功能地图",
+          "lines": 2,
+          "chars": 11,
+          "tokens": 6,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "MVP（2 周）",
+          "lines": 17,
+          "chars": 490,
+          "tokens": 340,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "v1.1",
+          "lines": 8,
+          "chars": 139,
+          "tokens": 88,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "v1.2",
+          "lines": 7,
+          "chars": 92,
+          "tokens": 55,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "v2",
+          "lines": 9,
+          "chars": 73,
+          "tokens": 43,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "7. 设计原则",
+          "lines": 13,
+          "chars": 414,
+          "tokens": 313,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "8. 关键架构决策记录（ADR）",
+          "lines": 19,
+          "chars": 759,
+          "tokens": 440,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "9. 术语表",
+          "lines": 27,
+          "chars": 1126,
+          "tokens": 653,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "10. 文档索引",
+          "lines": 34,
+          "chars": 1117,
+          "tokens": 371,
+          "fences": 1,
+          "category": "prose"
+        },
+        {
+          "heading": "11. 待确认事项",
+          "lines": 12,
+          "chars": 593,
+          "tokens": 323,
+          "fences": 0,
+          "category": "prose"
+        }
+      ]
+    },
+    {
+      "path": "docs/02-data/plan-model.md",
+      "category": "code",
+      "lines": 341,
+      "chars": 9061,
+      "tokens": 3153,
+      "fences": 7,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 8,
+          "chars": 155,
+          "tokens": 81,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "1. 为什么计划要作为独立实体",
+          "lines": 13,
+          "chars": 141,
+          "tokens": 101,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2. 类型定义",
+          "lines": 79,
+          "chars": 2321,
+          "tokens": 479,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "3. SQLite 表结构",
+          "lines": 53,
+          "chars": 1709,
+          "tokens": 283,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "4. 状态流转",
+          "lines": 2,
+          "chars": 11,
+          "tokens": 6,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "计划",
+          "lines": 12,
+          "chars": 280,
+          "tokens": 99,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "课次",
+          "lines": 57,
+          "chars": 1785,
+          "tokens": 917,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "5. 完成率计算",
+          "lines": 14,
+          "chars": 298,
+          "tokens": 159,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "6. AI 生成与保存流程",
+          "lines": 18,
+          "chars": 258,
+          "tokens": 95,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "生成约束（写进提示词）",
+          "lines": 15,
+          "chars": 488,
+          "tokens": 245,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "JSON 输出契约",
+          "lines": 47,
+          "chars": 1165,
+          "tokens": 403,
+          "fences": 2,
+          "category": "code"
+        },
+        {
+          "heading": "7. 首页计划卡",
+          "lines": 13,
+          "chars": 314,
+          "tokens": 199,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "8. v1 明确不做",
+          "lines": 10,
+          "chars": 124,
+          "tokens": 86,
+          "fences": 0,
+          "category": "prose"
+        }
+      ]
+    },
+    {
+      "path": "docs/05-tech/architecture.md",
+      "category": "prose",
+      "lines": 364,
+      "chars": 9873,
+      "tokens": 3091,
+      "fences": 9,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 7,
+          "chars": 63,
+          "tokens": 31,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "1. 技术选型",
+          "lines": 24,
+          "chars": 981,
+          "tokens": 386,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2. 整体结构",
+          "lines": 40,
+          "chars": 1638,
+          "tokens": 344,
+          "fences": 1,
+          "category": "prose"
+        },
+        {
+          "heading": "3. 目录结构",
+          "lines": 71,
+          "chars": 1892,
+          "tokens": 362,
+          "fences": 1,
+          "category": "prose"
+        },
+        {
+          "heading": "4. 主要数据流",
+          "lines": 2,
+          "chars": 12,
+          "tokens": 7,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "4.1 手动记录",
+          "lines": 8,
+          "chars": 120,
+          "tokens": 40,
+          "fences": 1,
+          "category": "prose"
+        },
+        {
+          "heading": "4.2 文件导入",
+          "lines": 11,
+          "chars": 167,
+          "tokens": 51,
+          "fences": 1,
+          "category": "prose"
+        },
+        {
+          "heading": "4.3 COROS 同步",
+          "lines": 10,
+          "chars": 213,
+          "tokens": 60,
+          "fences": 1,
+          "category": "prose"
+        },
+        {
+          "heading": "4.4 AI 对话",
+          "lines": 16,
+          "chars": 334,
+          "tokens": 125,
+          "fences": 1,
+          "category": "prose"
+        },
+        {
+          "heading": "4.5 GitHub 备份与同步",
+          "lines": 23,
+          "chars": 485,
+          "tokens": 197,
+          "fences": 1,
+          "category": "prose"
+        },
+        {
+          "heading": "5. Rust 命令约定",
+          "lines": 19,
+          "chars": 622,
+          "tokens": 204,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "6. 数据库访问",
+          "lines": 13,
+          "chars": 433,
+          "tokens": 201,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "7. AI Provider 适配",
+          "lines": 27,
+          "chars": 555,
+          "tokens": 143,
+          "fences": 1,
+          "category": "prose"
+        },
+        {
+          "heading": "8. 构建与分发（零成本）",
+          "lines": 14,
+          "chars": 361,
+          "tokens": 159,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "9. 测试策略",
+          "lines": 16,
+          "chars": 371,
+          "tokens": 175,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "10. 关键风险与回退",
+          "lines": 16,
+          "chars": 573,
+          "tokens": 268,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "11. 未来扩展点（不影响 v1）",
+          "lines": 10,
+          "chars": 279,
+          "tokens": 151,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "12. 依赖清单（初始）",
+          "lines": 37,
+          "chars": 757,
+          "tokens": 188,
+          "fences": 1,
+          "category": "prose"
+        }
+      ]
+    },
+    {
+      "path": "docs/02-data/github-sync.md",
+      "category": "code",
+      "lines": 266,
+      "chars": 5908,
+      "tokens": 3062,
+      "fences": 4,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 8,
+          "chars": 142,
+          "tokens": 61,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "1. 定位与边界",
+          "lines": 18,
+          "chars": 371,
+          "tokens": 252,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2. 用户配置",
+          "lines": 24,
+          "chars": 696,
+          "tokens": 423,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "3. 仓库布局",
+          "lines": 18,
+          "chars": 447,
+          "tokens": 210,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "4. 文档格式",
+          "lines": 21,
+          "chars": 505,
+          "tokens": 172,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "5. 本地改动",
+          "lines": 2,
+          "chars": 11,
+          "tokens": 6,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "5.1 字段",
+          "lines": 9,
+          "chars": 275,
+          "tokens": 91,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "5.2 sync_state",
+          "lines": 16,
+          "chars": 320,
+          "tokens": 101,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "5.3 写路径",
+          "lines": 6,
+          "chars": 140,
+          "tokens": 65,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "6. 同步算法",
+          "lines": 2,
+          "chars": 11,
+          "tokens": 6,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "6.1 拉取（pull）",
+          "lines": 7,
+          "chars": 216,
+          "tokens": 97,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "6.2 推送（push）",
+          "lines": 9,
+          "chars": 348,
+          "tokens": 208,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "6.3 合并规则（记录级）",
+          "lines": 16,
+          "chars": 327,
+          "tokens": 184,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "6.4 顺序",
+          "lines": 6,
+          "chars": 98,
+          "tokens": 69,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "7. 调度",
+          "lines": 18,
+          "chars": 399,
+          "tokens": 229,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "8. 状态与错误",
+          "lines": 18,
+          "chars": 327,
+          "tokens": 186,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "9. 安全与隐私",
+          "lines": 11,
+          "chars": 343,
+          "tokens": 195,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "10. 换机恢复",
+          "lines": 10,
+          "chars": 177,
+          "tokens": 118,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "11. 明确不同步",
+          "lines": 13,
+          "chars": 221,
+          "tokens": 101,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "12. 测试与验收",
+          "lines": 27,
+          "chars": 408,
+          "tokens": 236,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "13. 后续",
+          "lines": 7,
+          "chars": 106,
+          "tokens": 55,
+          "fences": 0,
+          "category": "code"
+        }
+      ]
+    },
+    {
+      "path": "docs/04-ux/referee-events.md",
+      "category": "prose",
+      "lines": 162,
+      "chars": 5134,
+      "tokens": 2706,
+      "fences": 1,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 8,
+          "chars": 178,
+          "tokens": 64,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "1. 目标",
+          "lines": 9,
+          "chars": 191,
+          "tokens": 121,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2. 交互结构",
+          "lines": 2,
+          "chars": 11,
+          "tokens": 6,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2.1 二级选择器",
+          "lines": 7,
+          "chars": 176,
+          "tokens": 116,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2.2 比赛记录 Tab",
+          "lines": 10,
+          "chars": 276,
+          "tokens": 188,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2.3 赛事信息 Tab",
+          "lines": 19,
+          "chars": 715,
+          "tokens": 465,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2.4 新建 / 编辑赛事（`Sheet`）",
+          "lines": 16,
+          "chars": 464,
+          "tokens": 319,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3. 数据模型",
+          "lines": 35,
+          "chars": 1077,
+          "tokens": 343,
+          "fences": 1,
+          "category": "prose"
+        },
+        {
+          "heading": "4. 计算规则",
+          "lines": 2,
+          "chars": 11,
+          "tokens": 6,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "4.1 时间与统计",
+          "lines": 9,
+          "chars": 391,
+          "tokens": 167,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "4.2 自动累计酬劳",
+          "lines": 12,
+          "chars": 396,
+          "tokens": 211,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "4.3 生效总额",
+          "lines": 6,
+          "chars": 133,
+          "tokens": 65,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "5. 涉及文件",
+          "lines": 8,
+          "chars": 402,
+          "tokens": 147,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "6. 验收",
+          "lines": 11,
+          "chars": 475,
+          "tokens": 358,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "7. 本次不做与后续候选",
+          "lines": 8,
+          "chars": 224,
+          "tokens": 130,
+          "fences": 0,
+          "category": "prose"
+        }
+      ]
+    },
+    {
+      "path": "docs/01-product/manual-plan.md",
+      "category": "prose",
+      "lines": 186,
+      "chars": 6385,
+      "tokens": 2541,
+      "fences": 1,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 5,
+          "chars": 157,
+          "tokens": 58,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "1. 目标与范围",
+          "lines": 19,
+          "chars": 389,
+          "tokens": 216,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2. 入口与路由",
+          "lines": 7,
+          "chars": 159,
+          "tokens": 85,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3. 新建计划",
+          "lines": 2,
+          "chars": 11,
+          "tokens": 6,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3.1 基本信息（panel）",
+          "lines": 16,
+          "chars": 513,
+          "tokens": 255,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3.2 逐日安排（panel）",
+          "lines": 8,
+          "chars": 204,
+          "tokens": 125,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3.3 课次编辑（Sheet）",
+          "lines": 21,
+          "chars": 702,
+          "tokens": 297,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3.4 校验与保存",
+          "lines": 13,
+          "chars": 347,
+          "tokens": 169,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "4. 计划详情",
+          "lines": 21,
+          "chars": 730,
+          "tokens": 328,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "5. 数据与持久化",
+          "lines": 26,
+          "chars": 950,
+          "tokens": 257,
+          "fences": 1,
+          "category": "prose"
+        },
+        {
+          "heading": "6. 状态流转",
+          "lines": 12,
+          "chars": 333,
+          "tokens": 90,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "7. i18n",
+          "lines": 9,
+          "chars": 965,
+          "tokens": 167,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "8. 测试",
+          "lines": 7,
+          "chars": 355,
+          "tokens": 144,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "9. 明确不做",
+          "lines": 9,
+          "chars": 177,
+          "tokens": 122,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "10. 首页联动",
+          "lines": 11,
+          "chars": 379,
+          "tokens": 222,
+          "fences": 0,
+          "category": "prose"
+        }
+      ]
+    },
+    {
+      "path": "docs/05-tech/non-functional.md",
+      "category": "prose",
+      "lines": 198,
+      "chars": 3829,
+      "tokens": 2327,
+      "fences": 0,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 7,
+          "chars": 46,
+          "tokens": 27,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "1. 隐私",
+          "lines": 2,
+          "chars": 9,
+          "tokens": 4,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "1.1 数据位置",
+          "lines": 9,
+          "chars": 317,
+          "tokens": 230,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "1.2 首次使用告知",
+          "lines": 6,
+          "chars": 140,
+          "tokens": 107,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "1.3 用户控制",
+          "lines": 9,
+          "chars": 92,
+          "tokens": 54,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2. 安全",
+          "lines": 2,
+          "chars": 9,
+          "tokens": 4,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2.1 密钥",
+          "lines": 8,
+          "chars": 230,
+          "tokens": 124,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2.2 网络",
+          "lines": 7,
+          "chars": 168,
+          "tokens": 102,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2.3 提示词注入",
+          "lines": 9,
+          "chars": 191,
+          "tokens": 125,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2.4 输入与存储",
+          "lines": 9,
+          "chars": 150,
+          "tokens": 86,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3. 性能",
+          "lines": 14,
+          "chars": 295,
+          "tokens": 126,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "优化手段",
+          "lines": 10,
+          "chars": 147,
+          "tokens": 74,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "4. 离线",
+          "lines": 10,
+          "chars": 159,
+          "tokens": 101,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "5. 备份与恢复",
+          "lines": 12,
+          "chars": 318,
+          "tokens": 187,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "6. 可用性",
+          "lines": 14,
+          "chars": 223,
+          "tokens": 126,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "7. 国际化",
+          "lines": 10,
+          "chars": 148,
+          "tokens": 100,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "8. 可访问性",
+          "lines": 11,
+          "chars": 173,
+          "tokens": 89,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "9. 日志与诊断",
+          "lines": 9,
+          "chars": 185,
+          "tokens": 119,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "10. 合规与免责",
+          "lines": 9,
+          "chars": 165,
+          "tokens": 129,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "11. 失败模式汇总",
+          "lines": 17,
+          "chars": 380,
+          "tokens": 252,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "12. 验收清单（非功能）",
+          "lines": 14,
+          "chars": 264,
+          "tokens": 163,
+          "fences": 0,
+          "category": "prose"
+        }
+      ]
+    },
+    {
+      "path": "docs/02-data/import-and-coros.md",
+      "category": "code",
+      "lines": 256,
+      "chars": 5749,
+      "tokens": 2317,
+      "fences": 4,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 7,
+          "chars": 64,
+          "tokens": 37,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "1. 数据进入 App 的三条路径",
+          "lines": 16,
+          "chars": 375,
+          "tokens": 227,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "2. 文件导入",
+          "lines": 2,
+          "chars": 11,
+          "tokens": 6,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "2.1 支持格式",
+          "lines": 8,
+          "chars": 245,
+          "tokens": 106,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "2.2 解析流程",
+          "lines": 16,
+          "chars": 194,
+          "tokens": 85,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "2.3 FIT 字段映射",
+          "lines": 26,
+          "chars": 1012,
+          "tokens": 226,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "2.4 时区处理",
+          "lines": 6,
+          "chars": 121,
+          "tokens": 81,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "2.5 异常处理",
+          "lines": 12,
+          "chars": 195,
+          "tokens": 106,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "3. 去重",
+          "lines": 12,
+          "chars": 250,
+          "tokens": 159,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "4. COROS MCP 接入",
+          "lines": 2,
+          "chars": 19,
+          "tokens": 7,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "4.1 角色",
+          "lines": 15,
+          "chars": 231,
+          "tokens": 127,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "4.2 适配器接口",
+          "lines": 27,
+          "chars": 716,
+          "tokens": 114,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "4.3 传输方式",
+          "lines": 16,
+          "chars": 368,
+          "tokens": 151,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "4.4 同步流程",
+          "lines": 18,
+          "chars": 382,
+          "tokens": 140,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "4.5 失败与降级",
+          "lines": 10,
+          "chars": 223,
+          "tokens": 124,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "4.6 同步 UI",
+          "lines": 6,
+          "chars": 82,
+          "tokens": 59,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "4.7 安全",
+          "lines": 8,
+          "chars": 152,
+          "tokens": 77,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "5. 训练日记与主观数据",
+          "lines": 10,
+          "chars": 271,
+          "tokens": 150,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "6. 导出与备份",
+          "lines": 2,
+          "chars": 12,
+          "tokens": 7,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "6.1 导出包结构",
+          "lines": 14,
+          "chars": 395,
+          "tokens": 97,
+          "fences": 1,
+          "category": "code"
+        },
+        {
+          "heading": "6.2 导入恢复",
+          "lines": 7,
+          "chars": 144,
+          "tokens": 72,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "6.3 导出格式（面向用户）",
+          "lines": 8,
+          "chars": 105,
+          "tokens": 55,
+          "fences": 0,
+          "category": "code"
+        },
+        {
+          "heading": "7. 验收标准",
+          "lines": 8,
+          "chars": 160,
+          "tokens": 105,
+          "fences": 0,
+          "category": "code"
+        }
+      ]
+    },
+    {
+      "path": "docs/01-product/scope-roadmap.md",
+      "category": "prose",
+      "lines": 175,
+      "chars": 3537,
+      "tokens": 1996,
+      "fences": 0,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 7,
+          "chars": 53,
+          "tokens": 35,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "1. MVP 范围（MoSCoW）",
+          "lines": 2,
+          "chars": 21,
+          "tokens": 7,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "Must（两周内必须完成）",
+          "lines": 19,
+          "chars": 651,
+          "tokens": 366,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "Should（有余力则做）",
+          "lines": 9,
+          "chars": 137,
+          "tokens": 92,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "Could（两周内可选）",
+          "lines": 7,
+          "chars": 62,
+          "tokens": 36,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "Won't（明确不做）",
+          "lines": 15,
+          "chars": 163,
+          "tokens": 100,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2. 两周排期（10 个工作日）",
+          "lines": 4,
+          "chars": 56,
+          "tokens": 38,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "第 1 周：可记录、可查看",
+          "lines": 11,
+          "chars": 343,
+          "tokens": 171,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "第 2 周：AI 与打磨",
+          "lines": 9,
+          "chars": 250,
+          "tokens": 127,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "关键路径",
+          "lines": 6,
+          "chars": 114,
+          "tokens": 65,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3. 依赖与前置条件",
+          "lines": 11,
+          "chars": 317,
+          "tokens": 146,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "4. 风险与缓解",
+          "lines": 14,
+          "chars": 527,
+          "tokens": 256,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "5. 成功标准（个人使用阶段）",
+          "lines": 22,
+          "chars": 364,
+          "tokens": 255,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "6. 版本路线",
+          "lines": 2,
+          "chars": 11,
+          "tokens": 6,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "v1.1（MVP 后 2–4 周）",
+          "lines": 8,
+          "chars": 140,
+          "tokens": 84,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "v1.2",
+          "lines": 8,
+          "chars": 82,
+          "tokens": 56,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "v2",
+          "lines": 9,
+          "chars": 56,
+          "tokens": 32,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "7. 范围裁剪建议（给作者）",
+          "lines": 12,
+          "chars": 173,
+          "tokens": 124,
+          "fences": 0,
+          "category": "prose"
+        }
+      ]
+    },
+    {
+      "path": "docs/01-product/scenarios.md",
+      "category": "prose",
+      "lines": 151,
+      "chars": 2891,
+      "tokens": 1955,
+      "fences": 0,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 7,
+          "chars": 53,
+          "tokens": 23,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "1. 用户画像",
+          "lines": 2,
+          "chars": 11,
+          "tokens": 6,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "P1 · 跑步爱好者（主画像）",
+          "lines": 9,
+          "chars": 164,
+          "tokens": 126,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "P2 · 足球爱好者",
+          "lines": 8,
+          "chars": 176,
+          "tokens": 144,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "P3 · 健身 / 力量训练者",
+          "lines": 9,
+          "chars": 132,
+          "tokens": 93,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2. 核心场景（按优先级）",
+          "lines": 2,
+          "chars": 17,
+          "tokens": 11,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "S1 · 赛后深度复盘（CD 核心之一）",
+          "lines": 10,
+          "chars": 310,
+          "tokens": 235,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "S2 · 日常趋势查看（CD 核心之二）",
+          "lines": 10,
+          "chars": 198,
+          "tokens": 138,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "S3 · 训练后快速记录",
+          "lines": 8,
+          "chars": 204,
+          "tokens": 139,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "S4 · 写下训练日记",
+          "lines": 10,
+          "chars": 203,
+          "tokens": 156,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "S5 · 赛前目标与周计划",
+          "lines": 10,
+          "chars": 189,
+          "tokens": 138,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "S6 · 周复盘",
+          "lines": 6,
+          "chars": 73,
+          "tokens": 49,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "S7 · 多运动统一查看",
+          "lines": 6,
+          "chars": 107,
+          "tokens": 68,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "S8 · 数据迁移与备份",
+          "lines": 8,
+          "chars": 92,
+          "tokens": 57,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3. 用户旅程",
+          "lines": 2,
+          "chars": 11,
+          "tokens": 6,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3.1 首次使用（5 分钟内）",
+          "lines": 10,
+          "chars": 231,
+          "tokens": 154,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3.2 日常循环",
+          "lines": 4,
+          "chars": 92,
+          "tokens": 54,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3.3 赛后循环",
+          "lines": 4,
+          "chars": 116,
+          "tokens": 85,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3.4 周循环",
+          "lines": 6,
+          "chars": 66,
+          "tokens": 40,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "4. 痛点对照",
+          "lines": 13,
+          "chars": 299,
+          "tokens": 154,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "5. 非目标用户（v1 明确不做）",
+          "lines": 7,
+          "chars": 127,
+          "tokens": 82,
+          "fences": 0,
+          "category": "prose"
+        }
+      ]
+    },
+    {
+      "path": "docs/06-reference/fitness-training-planner.md",
+      "category": "prose",
+      "lines": 107,
+      "chars": 3395,
+      "tokens": 1512,
+      "fences": 0,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 9,
+          "chars": 130,
+          "tokens": 44,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "1. 项目概况",
+          "lines": 9,
+          "chars": 320,
+          "tokens": 143,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2. 结论",
+          "lines": 8,
+          "chars": 197,
+          "tokens": 101,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3. 已写入 Boji docs 的内容",
+          "lines": 2,
+          "chars": 24,
+          "tokens": 11,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3.1 计划执行机制",
+          "lines": 20,
+          "chars": 563,
+          "tokens": 273,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3.2 详细记录后的庆祝",
+          "lines": 6,
+          "chars": 173,
+          "tokens": 90,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3.3 动作级记录与四档感受",
+          "lines": 10,
+          "chars": 299,
+          "tokens": 177,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "4. 讨论中确认、但尚未写入 docs 的候选",
+          "lines": 12,
+          "chars": 373,
+          "tokens": 167,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "5. 明确不迁移",
+          "lines": 11,
+          "chars": 271,
+          "tokens": 131,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "6. 参考代码位置",
+          "lines": 15,
+          "chars": 904,
+          "tokens": 298,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "7. 维护说明",
+          "lines": 5,
+          "chars": 131,
+          "tokens": 77,
+          "fences": 0,
+          "category": "prose"
+        }
+      ]
+    },
+    {
+      "path": "docs/02-data/gym-catalog.md",
+      "category": "reference",
+      "lines": 85,
+      "chars": 2819,
+      "tokens": 1331,
+      "fences": 1,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 8,
+          "chars": 121,
+          "tokens": 59,
+          "fences": 0,
+          "category": "reference"
+        },
+        {
+          "heading": "1. 部位层级",
+          "lines": 17,
+          "chars": 651,
+          "tokens": 301,
+          "fences": 0,
+          "category": "reference"
+        },
+        {
+          "heading": "2. 动作目录",
+          "lines": 16,
+          "chars": 410,
+          "tokens": 226,
+          "fences": 0,
+          "category": "reference"
+        },
+        {
+          "heading": "3. 记录结构",
+          "lines": 32,
+          "chars": 1023,
+          "tokens": 300,
+          "fences": 1,
+          "category": "reference"
+        },
+        {
+          "heading": "4. 交互",
+          "lines": 12,
+          "chars": 610,
+          "tokens": 446,
+          "fences": 0,
+          "category": "reference"
+        }
+      ]
+    },
+    {
+      "path": "docs/04-ux/muscle-heatmap.md",
+      "category": "reference",
+      "lines": 73,
+      "chars": 1957,
+      "tokens": 978,
+      "fences": 0,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 8,
+          "chars": 79,
+          "tokens": 49,
+          "fences": 0,
+          "category": "reference"
+        },
+        {
+          "heading": "1. 位置与顺序",
+          "lines": 6,
+          "chars": 107,
+          "tokens": 86,
+          "fences": 0,
+          "category": "reference"
+        },
+        {
+          "heading": "2. 统计口径",
+          "lines": 13,
+          "chars": 320,
+          "tokens": 192,
+          "fences": 0,
+          "category": "reference"
+        },
+        {
+          "heading": "3. 12 个肌群与部位映射",
+          "lines": 17,
+          "chars": 673,
+          "tokens": 155,
+          "fences": 0,
+          "category": "reference"
+        },
+        {
+          "heading": "4. 着色",
+          "lines": 8,
+          "chars": 256,
+          "tokens": 134,
+          "fences": 0,
+          "category": "reference"
+        },
+        {
+          "heading": "5. 人体图",
+          "lines": 9,
+          "chars": 282,
+          "tokens": 201,
+          "fences": 0,
+          "category": "reference"
+        },
+        {
+          "heading": "6. 区块结构",
+          "lines": 7,
+          "chars": 136,
+          "tokens": 95,
+          "fences": 0,
+          "category": "reference"
+        },
+        {
+          "heading": "7. 空状态",
+          "lines": 5,
+          "chars": 97,
+          "tokens": 66,
+          "fences": 0,
+          "category": "reference"
+        }
+      ]
+    },
+    {
+      "path": "docs/04-ux/exercise-measure.md",
+      "category": "prose",
+      "lines": 69,
+      "chars": 1960,
+      "tokens": 868,
+      "fences": 1,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 8,
+          "chars": 132,
+          "tokens": 54,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "1. 规则",
+          "lines": 9,
+          "chars": 328,
+          "tokens": 195,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "2. 当前按时间计量的内置动作",
+          "lines": 12,
+          "chars": 286,
+          "tokens": 111,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "3. 数据",
+          "lines": 23,
+          "chars": 612,
+          "tokens": 139,
+          "fences": 1,
+          "category": "prose"
+        },
+        {
+          "heading": "4. 界面",
+          "lines": 10,
+          "chars": 387,
+          "tokens": 222,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "5. 验收",
+          "lines": 7,
+          "chars": 210,
+          "tokens": 146,
+          "fences": 0,
+          "category": "prose"
+        }
+      ]
+    },
+    {
+      "path": "PRODUCT.md",
+      "category": "prose",
+      "lines": 48,
+      "chars": 3707,
+      "tokens": 824,
+      "fences": 0,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 4,
+          "chars": 48,
+          "tokens": 9,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "Platform",
+          "lines": 4,
+          "chars": 17,
+          "tokens": 3,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "Users",
+          "lines": 4,
+          "chars": 425,
+          "tokens": 91,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "Product Purpose",
+          "lines": 4,
+          "chars": 365,
+          "tokens": 82,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "Positioning",
+          "lines": 4,
+          "chars": 296,
+          "tokens": 68,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "Operating Context",
+          "lines": 4,
+          "chars": 334,
+          "tokens": 79,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "Capabilities and Constraints",
+          "lines": 4,
+          "chars": 583,
+          "tokens": 123,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "Brand Commitments",
+          "lines": 4,
+          "chars": 489,
+          "tokens": 109,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "Evidence on Hand",
+          "lines": 4,
+          "chars": 454,
+          "tokens": 105,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "Product Principles",
+          "lines": 8,
+          "chars": 403,
+          "tokens": 95,
+          "fences": 0,
+          "category": "prose"
+        },
+        {
+          "heading": "Accessibility & Inclusion",
+          "lines": 4,
+          "chars": 283,
+          "tokens": 61,
+          "fences": 0,
+          "category": "prose"
+        }
+      ]
+    },
+    {
+      "path": ".impeccable/brief-body.md",
+      "category": "design",
+      "lines": 22,
+      "chars": 2905,
+      "tokens": 669,
+      "fences": 0,
+      "sections": [
+        {
+          "heading": "(intro)",
+          "lines": 8,
+          "chars": 917,
+          "tokens": 214,
+          "fences": 0,
+          "category": "design"
+        },
+        {
+          "heading": "Direction contract",
+          "lines": 14,
+          "chars": 1987,
+          "tokens": 455,
+          "fences": 0,
+          "category": "design"
+        }
+      ]
+    }
+  ]
+}

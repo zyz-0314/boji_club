@@ -1,0 +1,278 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-11-28T03:40:02.417Z",
+        "reason": "project design system: docs/04-ux/visual-direction.md section 3 specifies Inter for Latin/numerals"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/assigned.html"
+        ],
+        "createdAt": "2026-12-05T14:08:32.287Z",
+        "reason": "decision-page sketch fixture for direction choice; not shipping UI, final type/contrast audited in the build"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/assigned.html"
+        ],
+        "createdAt": "2026-12-05T14:08:32.522Z",
+        "reason": "decision-page sketch fixture for direction choice; not shipping UI, final type/contrast audited in the build"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "barlow condensed",
+        "createdAt": "2026-12-05T14:08:32.778Z",
+        "reason": "decision sketch for a replacement visual world; DESIGN.md describes the world being replaced"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/model-pick.html"
+        ],
+        "createdAt": "2026-12-05T14:08:33.050Z",
+        "reason": "decision-page sketch fixture for direction choice; not shipping UI, final type/contrast audited in the build"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/model-pick.html"
+        ],
+        "createdAt": "2026-12-05T14:08:33.303Z",
+        "reason": "decision-page sketch fixture for direction choice; not shipping UI, final type/contrast audited in the build"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "courier prime",
+        "createdAt": "2026-12-05T14:08:33.548Z",
+        "reason": "decision sketch for a replacement visual world; DESIGN.md describes the world being replaced"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-reference-setting.html"
+        ],
+        "createdAt": "2026-12-05T14:08:33.799Z",
+        "reason": "decision-page sketch fixture for direction choice; not shipping UI, final type/contrast audited in the build"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-reference-setting.html"
+        ],
+        "createdAt": "2026-12-05T14:08:34.056Z",
+        "reason": "decision-page sketch fixture for direction choice; not shipping UI, final type/contrast audited in the build"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "source serif 4",
+        "createdAt": "2026-12-05T14:08:34.322Z",
+        "reason": "decision sketch for a replacement visual world; DESIGN.md describes the world being replaced"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "archivo",
+        "createdAt": "2026-12-05T14:08:34.553Z",
+        "reason": "decision sketch for a replacement visual world; DESIGN.md describes the world being replaced"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-crouwel.html"
+        ],
+        "createdAt": "2026-12-05T14:08:34.808Z",
+        "reason": "decision-page sketch fixture for direction choice; not shipping UI, final type/contrast audited in the build"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-crouwel.html"
+        ],
+        "createdAt": "2026-12-05T14:08:35.084Z",
+        "reason": "decision-page sketch fixture for direction choice; not shipping UI, final type/contrast audited in the build"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/canon.html"
+        ],
+        "createdAt": "2026-12-05T14:08:35.331Z",
+        "reason": "decision-page sketch fixture for direction choice; not shipping UI, final type/contrast audited in the build"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/canon.html"
+        ],
+        "createdAt": "2026-12-05T14:08:35.566Z",
+        "reason": "decision-page sketch fixture for direction choice; not shipping UI, final type/contrast audited in the build"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "inter",
+        "createdAt": "2026-12-05T14:08:35.827Z",
+        "reason": "decision sketch for a replacement visual world; DESIGN.md describes the world being replaced"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/assigned.html"
+        ],
+        "createdAt": "2026-12-05T14:09:25.770Z",
+        "reason": "decision-page sketch fixture for direction choice; not shipping UI, final type scale audited in the build"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/model-pick.html"
+        ],
+        "createdAt": "2026-12-05T14:09:26.004Z",
+        "reason": "decision-page sketch fixture for direction choice; not shipping UI, final type scale audited in the build"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-reference-setting.html"
+        ],
+        "createdAt": "2026-12-05T14:09:26.265Z",
+        "reason": "decision-page sketch fixture for direction choice; not shipping UI, final type scale audited in the build"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-crouwel.html"
+        ],
+        "createdAt": "2026-12-05T14:09:26.524Z",
+        "reason": "decision-page sketch fixture for direction choice; not shipping UI, final type scale audited in the build"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/canon.html"
+        ],
+        "createdAt": "2026-12-05T14:09:26.797Z",
+        "reason": "decision-page sketch fixture for direction choice; not shipping UI, final type scale audited in the build"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-boarding-pass.html"
+        ],
+        "createdAt": "2026-12-05T14:11:50.127Z",
+        "reason": "decision-page sketch fixture for direction choice; not shipping UI, final type/contrast audited in the build"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-boarding-pass.html"
+        ],
+        "createdAt": "2026-12-05T14:11:50.373Z",
+        "reason": "decision-page sketch fixture for direction choice; not shipping UI, final type/contrast audited in the build"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-boarding-pass.html"
+        ],
+        "createdAt": "2026-12-05T14:11:50.631Z",
+        "reason": "decision-page sketch fixture for direction choice; not shipping UI, final type/contrast audited in the build"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-warm-cards.html"
+        ],
+        "createdAt": "2026-12-05T14:11:50.882Z",
+        "reason": "decision-page sketch fixture for direction choice; not shipping UI, final type/contrast audited in the build"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-warm-cards.html"
+        ],
+        "createdAt": "2026-12-05T14:11:51.142Z",
+        "reason": "decision-page sketch fixture for direction choice; not shipping UI, final type/contrast audited in the build"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-warm-cards.html"
+        ],
+        "createdAt": "2026-12-05T14:11:51.374Z",
+        "reason": "decision-page sketch fixture for direction choice; not shipping UI, final type/contrast audited in the build"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "ibm plex sans",
+        "createdAt": "2026-12-05T14:11:51.614Z",
+        "reason": "decision sketch for a replacement visual world; DESIGN.md describes the world being replaced"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "ibm plex mono",
+        "createdAt": "2026-12-05T14:11:51.870Z",
+        "reason": "decision sketch for a replacement visual world; DESIGN.md describes the world being replaced"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "nunito sans",
+        "createdAt": "2026-12-05T14:11:52.133Z",
+        "reason": "decision sketch for a replacement visual world; DESIGN.md describes the world being replaced"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-boarding-pass.html"
+        ],
+        "createdAt": "2026-12-05T14:12:20.236Z",
+        "reason": "direction sketch must stay faithful to the dealt world committed palette; warm grounds are deliberate here, not a default"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-warm-cards.html"
+        ],
+        "createdAt": "2026-12-05T14:12:20.489Z",
+        "reason": "direction sketch must stay faithful to the dealt world committed palette; warm grounds are deliberate here, not a default"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-boarding-pass.html"
+        ],
+        "createdAt": "2026-12-05T14:13:12.204Z",
+        "reason": "dense data-table rows separated by 1px rules are the intended pattern in this sketch fixture; cells are vertically centered"
+      }
+    ]
+  }
+}

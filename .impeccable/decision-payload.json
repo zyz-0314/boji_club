@@ -1,0 +1,146 @@
+{
+  "title": "选择新的视觉世界",
+  "question": "脚本指定的是「训练周期挂图」。保留它、换一个方向，或重掷。",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "label": "训练周期挂图",
+      "kicker": "THE ROLL",
+      "lineage": "教练墙上的训练周期图（periodization wall chart）",
+      "thesis": "你的训练是一张挂在墙上的周期图，不是一叠指标卡。",
+      "palette": ["#F6F4EC", "#2450C8", "#E86A1E", "#2E7D5B", "#C33A2A"],
+      "materials": ["方格坐标纸", "彩色马克笔块", "红铅笔批注", "图钉"],
+      "viewport": "左侧导航不变；内容顶部是一条 12 周训练带，跑/球/力按平色块堆叠，今天的一周被红铅笔圈出并批注；下方是今日计划与最近训练。",
+      "risk": "批注和色块一旦失控，会重新滑向冷冰冰的仪表盘。",
+      "raised": [
+        {
+          "from": "challenger-darkroom",
+          "raise": "负荷深浅由一条单一色阶决定，超量与未恢复用斜纹标记（借自暗房曝光记录）。"
+        },
+        {
+          "from": "challenger-guide-map",
+          "raise": "三个运动是整片平色域，靠形状与色差分区，不靠描边卡片（借自公园导览图）。"
+        },
+        {
+          "from": "challenger-streaming-wall",
+          "raise": "聚焦的一周展开细节，其余周自动退后（借自流媒体目录墙的焦点纪律）。"
+        },
+        {
+          "from": "challenger-star-atlas",
+          "raise": "赛事与个人最佳的点径按分量大小排列（借自星图星等）。"
+        }
+      ],
+      "html": ".impeccable/mocks/decision/assigned.html"
+    },
+    {
+      "id": "model-pick",
+      "kind": "pick",
+      "label": "训练卡片盒",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "运动员的索引卡档案盒",
+      "thesis": "每一节课是一张卡片，一份档案是一盒攒出来的。",
+      "palette": ["#FDFCF8", "#1F1F1F", "#E2572B", "#2F7D4F", "#6B4FBB"],
+      "materials": ["白色索引卡", "彩色分隔标签", "打字机字", "打孔与铁盒"],
+      "viewport": "导航不变；首页是一叠本周卡片，最新一张置顶并略歪，右侧露出三个运动色的索引标签，本周数字像印章盖在卡面上。",
+      "risk": "卡片堆叠细化后容易变成复古道具，而且不利于长列表扫描。",
+      "html": ".impeccable/mocks/decision/model-pick.html"
+    },
+    {
+      "id": "challenger-reference-setting",
+      "kind": "challenger",
+      "catalogId": "rw-centre-rail-reference-setting",
+      "label": "参照版式",
+      "verdict": "competitive",
+      "lineage": "宽页边参考书排版（reference setting）",
+      "thesis": "把训练日志排成一部可引用的参考书：双栏、中央索引轨、朱红键号。",
+      "palette": ["#EDE6D6", "#1B1B1B", "#C8402A"],
+      "materials": ["铁黑油墨", "朱红批注", "未漂白纸", "一像素连线"],
+      "viewport": "左侧导航不变；内容以中央朱红索引轨分成两栏，左栏本周数据与最近训练，右栏今日计划与日记摘录，所有分隔都由排版引擎画成一根线。",
+      "case": "融合清楚：日志与档案件最适合它；输在首页扫描速度。",
+      "risk": "窄栏与高密度会让三列数据显得迂腐。",
+      "html": ".impeccable/mocks/decision/challenger-reference-setting.html"
+    },
+    {
+      "id": "challenger-crouwel",
+      "kind": "challenger",
+      "catalogId": "crouwel-grid-specimen",
+      "label": "网格样本",
+      "verdict": "competitive",
+      "lineage": "Wim Crouwel 网格字体样本",
+      "thesis": "界面骨架自己就是图案：可见的构建网格先于内容存在。",
+      "palette": ["#FFFFFF", "#1D46D8", "#111111", "#DDE3F5"],
+      "materials": ["构建网格", "单色实平面", "大号网格字形"],
+      "viewport": "导航不变；内容先铺可见网格，三块指标对齐到格，训练带由离散格子组成，标题占一整块饱和蓝色平面。",
+      "case": "网格纪律直接提升数据对齐；输在亲和度。",
+      "risk": "用力过猛会像设计海报，而不是每天用的工具。",
+      "html": ".impeccable/mocks/decision/challenger-crouwel.html"
+    },
+    {
+      "id": "challenger-darkroom",
+      "kind": "challenger",
+      "catalogId": "operate-b-exposure-record-zone-sheets",
+      "label": "暗房曝光记录",
+      "verdict": "declined",
+      "lineage": "暗房试印记录与分区色阶",
+      "thesis": "训练负荷像一张曝光试印：分区、叠加、斜纹标冲突。",
+      "palette": ["#111417", "#E8E4DA", "#B03A6E", "#7D8894"],
+      "materials": ["半透明描图纸", "分区色阶", "斜纹"],
+      "case": "融合失败：运动员不会把自己认作暗房技师。",
+      "kept": "单一量级色阶与斜纹冲突标记。"
+    },
+    {
+      "id": "challenger-guide-map",
+      "kind": "challenger",
+      "catalogId": "aww2-zoo-gardens-guide-map",
+      "label": "公园导览图",
+      "verdict": "declined",
+      "lineage": "动物园与植物园导览地图",
+      "thesis": "三个运动像导览图上三片平色区域。",
+      "palette": ["#8ED462", "#F5F1E4", "#FF705D", "#2BA0FF"],
+      "materials": ["平涂色块", "海岸线边界", "胶囊标签"],
+      "case": "融合失败：导览图会迫使数据让位于地图隐喻。",
+      "kept": "用平色域而非描边区隔区域。"
+    },
+    {
+      "id": "challenger-streaming-wall",
+      "kind": "challenger",
+      "catalogId": "pop-culture-shelf-streaming-title-card-wall",
+      "label": "流媒体目录墙",
+      "verdict": "declined",
+      "lineage": "流媒体海报墙",
+      "thesis": "训练像一排可横向浏览的封面，聚焦时展开。",
+      "palette": ["#0B0B0F", "#7B61FF", "#F5F5F7"],
+      "materials": ["深色底", "海报瓦片", "聚焦放大"],
+      "case": "融合失败：把日志做成内容货架，违背工具的清晰度。",
+      "kept": "聚焦对象展开、其余退后的状态纪律。"
+    },
+    {
+      "id": "challenger-star-atlas",
+      "kind": "challenger",
+      "catalogId": "notation-diagram-systems-star-atlas",
+      "label": "星图星等",
+      "verdict": "declined",
+      "lineage": "天文学星图",
+      "thesis": "用点径和坐标承载量级与时间。",
+      "palette": ["#0B1A3A", "#F2F0E8", "#E4572E"],
+      "materials": ["深蓝底", "星等点径", "坐标网格"],
+      "case": "融合失败：观星不是运动员的日常世界。",
+      "kept": "点径按分量表达重要程度。"
+    }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "steer": true,
+  "buildPath": { "value": "code" },
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "品类标准",
+    "thesis": "干净的中性仪表盘，执行到无可挑剔。",
+    "palette": ["#FFFFFF", "#111827", "#2563EB"],
+    "materials": ["清爽网格", "圆角卡片", "柔和阴影"],
+    "viewport": "留白充足的白底应用：三个指标卡、一张面积图、一列训练记录。",
+    "risk": "与竞品无法区分，这正是它的定义。",
+    "html": ".impeccable/mocks/decision/canon.html"
+  }
+}

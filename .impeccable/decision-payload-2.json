@@ -1,0 +1,123 @@
+{
+  "title": "选择新的视觉世界 · 更大胆的一手",
+  "question": "这一手全部来自外部形式，按发牌顺序「登机牌与航班牌」领衔。选一张，或再重掷。",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "label": "登机牌与航班牌",
+      "kicker": "THE ROLL",
+      "catalogId": "vernacular-ephemera-boarding-pass-and-gate-board",
+      "lineage": "登机牌与机场航班信息板",
+      "thesis": "每节课像一班航班：按时间排班，改期像改登机口一样留在原地等你注意。",
+      "palette": ["#14161A", "#F5F4F0", "#E4572E", "#7C8189"],
+      "materials": ["分段式卡纸", "等宽编号块", "翻牌式更新"],
+      "viewport": "导航不变；首页上半是深色训练排班牌，按时间排序，改期的行留在原地并亮起警示色；下方是今日训练的分段凭证卡。",
+      "risk": "机场隐喻一旦用满就成 cosplay；凭证的每一段必须真的对应训练字段。",
+      "raised": [
+        {
+          "from": "challenger-wayfinding",
+          "raise": "每个信息带只讲一句结论，关键数字用纪念碑尺度（借自机场导视）。"
+        },
+        {
+          "from": "challenger-vertical-feed",
+          "raise": "进入单节课时它整屏占据，可整屏切换（借自竖屏信息流的分屏纪律）。"
+        },
+        {
+          "from": "challenger-orienteering",
+          "raise": "历史是不可编辑的地形层，今天的计划是一条覆在上面的强调色路径（借自定向越野地图）。"
+        },
+        {
+          "from": "challenger-variable-font",
+          "raise": "一个轴控制整个视图的时间范围，所有数字同步重算（借自可变字体样本）。"
+        }
+      ],
+      "html": ".impeccable/mocks/decision/challenger-boarding-pass.html"
+    },
+    {
+      "id": "challenger-warm-cards",
+      "kind": "challenger",
+      "catalogId": "digital-design-canon-warm-consumer-app-surface",
+      "label": "暖色卡片",
+      "verdict": "competitive",
+      "lineage": "消费级应用的暖色卡片界面",
+      "thesis": "一切都有舒服的圆角，最亮的一种颜色永远是可点的东西。",
+      "palette": ["#FAF6EF", "#FFFFFF", "#2563EB", "#20242B"],
+      "materials": ["暖色底", "白色圆角卡", "单一动作色", "弹性按压"],
+      "viewport": "导航不变；暖色底上纵向堆叠白色圆角卡：指标、热力、今日计划、最近训练，唯一饱和色只出现在按钮上。",
+      "case": "识别度最高，语法却几乎与品类标准同源；清晰但不独特。",
+      "risk": "与竞品看不出差别；用户刚说过的「太企业、没个人感」可能重演。",
+      "html": ".impeccable/mocks/decision/challenger-warm-cards.html"
+    },
+    {
+      "id": "challenger-wayfinding",
+      "kind": "challenger",
+      "catalogId": "wayfinding-cartography-signage-terminal-yellow-wayfinding",
+      "label": "机场黄色导视",
+      "verdict": "declined",
+      "lineage": "国际机场导视系统",
+      "thesis": "每个转角只告诉你下一步向左。",
+      "palette": ["#F5C400", "#111111", "#FFFFFF", "#6B6B6B"],
+      "materials": ["饱和黄色板", "人文无衬线", "白色图标"],
+      "viewport": "导航不变；内容像一串导视板，黄色底黑字，今天先做哪节课用箭头和分钟数给出。",
+      "case": "融合失败：导视解决的是找路，不是查看训练档案。",
+      "kept": "一句一板与纪念碑式数字。"
+    },
+    {
+      "id": "challenger-vertical-feed",
+      "kind": "challenger",
+      "catalogId": "pop-culture-shelf-vertical-video-feed-surface",
+      "label": "竖屏信息流",
+      "verdict": "declined",
+      "lineage": "全屏竖屏视频流",
+      "thesis": "一节课占满整个屏幕，往上一划就是下一节。",
+      "palette": ["#000000", "#FFFFFF", "#7B61FF"],
+      "materials": ["全屏媒体", "右侧动作列", "底部渐隐"],
+      "viewport": "导航不变；一节课占满内容区，右侧一列操作符号，上滑整屏切换到下一节。",
+      "case": "融合失败：把训练档案变成内容流，扫读与比较都会消失。",
+      "kept": "单节整屏与整屏切换。"
+    },
+    {
+      "id": "challenger-orienteering",
+      "kind": "challenger",
+      "catalogId": "notation-diagram-systems-orienteering-map",
+      "label": "定向越野地图",
+      "verdict": "declined",
+      "lineage": "定向越野地图与图例",
+      "thesis": "历史是地形，今天的计划是压在上面的一条紫色路线。",
+      "palette": ["#FFFFFF", "#D9C48A", "#8B5E3C", "#7A3FC4", "#2F6B8F"],
+      "materials": ["ISOM 色系", "等高线纹理", "紫色路线"],
+      "viewport": "导航不变；历史是等高线地形，当前训练周期是一条紫色路线覆在上面，控制点对应每次训练。",
+      "case": "融合失败：图例语义太专业，普通跑者读不懂。",
+      "kept": "不可编辑的地形层与覆在上面的计划层。"
+    },
+    {
+      "id": "challenger-variable-font",
+      "kind": "challenger",
+      "catalogId": "variable-font-specimen",
+      "label": "可变字体样本",
+      "verdict": "declined",
+      "lineage": "可变字体交互样本",
+      "thesis": "拖动一个轴，整页字形同时改变。",
+      "palette": ["#FAFAFA", "#111111", "#E4572E"],
+      "materials": ["超大展示字", "等宽读数", "单一轴滑块"],
+      "viewport": "导航不变；一个时间轴滑块控制整页，拖动时所有数字与图表同步重算。",
+      "case": "融合失败：一个字母的变化不承载训练数据。",
+      "kept": "一个轴驱动整页重算。"
+    }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "steer": true,
+  "buildPath": { "value": "code" },
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "品类标准",
+    "thesis": "干净的中性仪表盘，执行到无可挑剔。",
+    "palette": ["#FFFFFF", "#111827", "#2563EB"],
+    "materials": ["清爽网格", "圆角卡片", "柔和阴影"],
+    "viewport": "留白充足的白底应用：三个指标卡、一张热力图、一列训练记录。",
+    "risk": "与竞品无法区分，这正是它的定义。",
+    "html": ".impeccable/mocks/decision/canon.html"
+  }
+}

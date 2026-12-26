@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>网格样本</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --white:#FFFFFF; --blue:#1D46D8; --blue-tint:#8FA3EC; --ink:#111111;
+    --grid:#DDE3F5; --muted:#6B7280;
+  }
+  *{box-sizing:border-box;margin:0}
+  html,body{width:1440px;height:900px;overflow:hidden}
+  body{font-family:'Archivo','Microsoft YaHei',sans-serif;color:var(--ink);background:var(--white)}
+  .app{display:flex;height:100%}
+  .rail{width:240px;border-right:1px solid var(--grid);padding:22px 16px;display:flex;flex-direction:column;
+    background-image:repeating-linear-gradient(to right,transparent 0 79px,var(--grid) 79px 80px)}
+  .brand{font-weight:800;font-size:15px;letter-spacing:.02em}
+  .brand span{color:var(--blue)}
+  .record{margin:18px 0 22px;height:36px;border:0;background:var(--blue);color:#fff;font-family:'Archivo','Microsoft YaHei';font-size:12px;font-weight:600;width:100%;border-radius:0}
+  .nav a{display:flex;align-items:center;height:36px;padding:0 9px;font-size:12px;font-weight:500;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--grid)}
+  .nav a.on{background:var(--blue);color:#fff;font-weight:600}
+  .nav a .ic{width:14px;height:14px;margin-right:10px;border:1.5px solid currentColor}
+  .rail-foot{margin-top:auto;border-top:1px solid var(--grid);padding-top:14px}
+  .coach{border:1px solid var(--grid);padding:12px}
+  .coach b{font-size:12px;display:block;margin-bottom:5px}
+  .coach p{font-size:11px;color:var(--muted);line-height:1.5}
+  .main{flex:1;padding:26px 40px 0}
+  .inner{width:960px;margin:0 auto;
+    background-image:repeating-linear-gradient(to right,transparent 0 79px,var(--grid) 79px 80px)}
+  .pad{padding:0 12px}
+  .top{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.16em;color:var(--muted);padding:0 12px}
+  .badge{border:1px solid var(--grid);padding:3px 8px}
+  .hero{display:grid;grid-template-columns:480px 1fr;margin-top:12px}
+  .plane{background:var(--blue);color:#fff;padding:20px 24px;height:152px;display:flex;flex-direction:column;justify-content:space-between}
+  .plane .wk{font-size:76px;font-weight:800;line-height:.9;letter-spacing:-.03em}
+  .plane .lab{font-size:11px;letter-spacing:.18em;opacity:.85}
+  .hello{padding:16px 24px;display:flex;flex-direction:column;justify-content:flex-end}
+  .hello h1{font-size:30px;font-weight:800;letter-spacing:-.01em}
+  .hello p{font-size:12px;color:var(--muted);margin-top:6px}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);margin-top:20px;border-top:2px solid var(--ink)}
+  .tile{padding:12px 12px 14px;border-left:1px solid var(--grid)}
+  .tile:first-child{border-left:0}
+  .tile label{font-size:9.5px;letter-spacing:.18em;color:var(--muted);display:block;margin-bottom:6px}
+  .tile b{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+  .tile b small{font-size:13px;font-weight:500;color:var(--muted);margin-left:4px}
+  .band{margin-top:20px;border-top:1px solid var(--grid)}
+  .band-head{display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px 8px}
+  .band-head h2{font-size:13px;font-weight:800;letter-spacing:.02em}
+  .band-head span{font-size:10px;letter-spacing:.12em;color:var(--muted)}
+  .cells{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;padding:0 12px}
+  .cell{height:14px}
+  .cell.blue{background:var(--blue)}
+  .cell.tint{background:var(--blue-tint)}
+  .cell.ink{background:var(--ink)}
+  .cell.empty{background:#F1F4FC}
+  .cell.today{outline:2px solid var(--ink);outline-offset:2px}
+  .weeks{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;padding:6px 12px 10px;font-size:9px;letter-spacing:.08em;color:var(--muted);text-align:center}
+  .lower{display:grid;grid-template-columns:1.1fr 1fr;gap:0;margin-top:20px;border-top:2px solid var(--ink)}
+  .plan{padding:14px 12px;border-right:1px solid var(--grid)}
+  .plan .k{font-size:9.5px;letter-spacing:.18em;color:var(--muted);margin-bottom:7px}
+  .plan h3{font-size:16px;font-weight:800;margin-bottom:5px}
+  .plan p{font-size:11.5px;color:var(--muted);line-height:1.6}
+  .acts{display:flex;gap:8px;margin-top:12px}
+  .acts b{font-size:10.5px;font-weight:600;padding:5px 11px}
+  .a1{background:var(--blue);color:#fff}
+  .a2{border:1px solid var(--grid);color:var(--muted)}
+  .recent{padding:14px 12px}
+  .recent h2{font-size:13px;font-weight:800;margin-bottom:6px}
+  .r{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--grid)}
+  .sq{width:12px;height:12px}
+  .r .t{font-size:12px;font-weight:600}
+  .r .m{font-size:10px;color:var(--muted);margin-top:2px}
+  .r .v{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+  .r .v small{display:block;font-size:9.5px;color:var(--muted);font-weight:400}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">BOJI <span>CLUB</span></div>
+    <button class="record">＋ 记录训练</button>
+    <nav class="nav">
+      <a class="on" href="#"><i class="ic"></i>首页</a>
+      <a href="#"><i class="ic"></i>历史</a>
+      <a href="#"><i class="ic"></i>图表</a>
+      <a href="#"><i class="ic"></i>计划</a>
+      <a href="#"><i class="ic"></i>设置</a>
+    </nav>
+    <div class="rail-foot"><div class="coach"><b>教练</b><p>让教练看看这周的数据。只在你开口时才回答。</p></div></div>
+  </aside>
+  <main class="main">
+    <div class="inner">
+      <div class="top"><span>12月5日 周六 · 第 49 周</span><span class="badge">界面预览 · 示例数据</span></div>
+      <div class="hero">
+        <div class="plane">
+          <div class="lab">本周 · WEEK 49</div>
+          <div class="wk">49</div>
+          <div class="lab">12.01 — 12.07</div>
+        </div>
+        <div class="hello">
+          <h1>晚上好，阿岚</h1>
+          <p>四次训练，42.6 公里。本周负荷 +18%，注意恢复。</p>
+        </div>
+      </div>
+
+      <div class="tiles">
+        <div class="tile"><label>本周训练</label><b>4<small>次</small></b></div>
+        <div class="tile"><label>本周距离</label><b>42.6<small>km</small></b></div>
+        <div class="tile"><label>连续训练</label><b>12<small>天</small></b></div>
+      </div>
+
+      <div class="band">
+        <div class="band-head"><h2>训练带</h2><span>纯色 = 跑步 · 淡色 = 足球 · 黑 = 健身 · 网格 = 休息</span></div>
+        <div class="cells">
+          <div class="cell blue"></div><div class="cell empty"></div><div class="cell blue"></div><div class="cell tint"></div>
+          <div class="cell blue"></div><div class="cell ink"></div><div class="cell blue"></div><div class="cell tint"></div>
+          <div class="cell blue"></div><div class="cell blue"></div><div class="cell empty"></div><div class="cell today" style="background:#111"></div>
+        </div>
+        <div class="cells" style="margin-top:2px">
+          <div class="cell empty"></div><div class="cell tint"></div><div class="cell empty"></div><div class="cell blue"></div>
+          <div class="cell empty"></div><div class="cell empty"></div><div class="cell tint"></div><div class="cell blue"></div>
+          <div class="cell ink"></div><div class="cell empty"></div><div class="cell blue"></div><div class="cell today" style="background:#111"></div>
+        </div>
+        <div class="weeks"><span>W38</span><span>W39</span><span>W40</span><span>W41</span><span>W42</span><span>W43</span><span>W44</span><span>W45</span><span>W46</span><span>W47</span><span>W48</span><span>W49</span></div>
+      </div>
+
+      <div class="lower">
+        <div class="plan">
+          <div class="k">今日计划 · DEC 05</div>
+          <h3>间歇跑 6×800m</h3>
+          <p>配速 4'05" / km · 预计 42 分钟 · 强度 高。组间慢跑 2 分钟。</p>
+          <div class="acts"><b class="a1">完成</b><b class="a2">改期</b><b class="a2">跳过</b></div>
+        </div>
+        <div class="recent">
+          <h2>最近训练</h2>
+          <div class="r"><span class="sq" style="background:#1D46D8"></span><div><div class="t">滨江轻松跑</div><div class="m">昨天 · 跑步 · 8.02 km</div></div><div class="v">48:20</div></div>
+          <div class="r"><span class="sq" style="background:#111"></span><div><div class="t">下肢力量</div><div class="m">12月3日 · 健身 · 深蹲 5×5</div></div><div class="v">62:00</div></div>
+          <div class="r"><span class="sq" style="background:#8FA3EC"></span><div><div class="t">五人制联赛</div><div class="m">11月30日 · 足球 · 主观 7/10</div></div><div class="v">50:00</div></div>
+          <div class="r"><span class="sq" style="background:#111"></span><div><div class="t">半马测试赛 · 比赛</div><div class="m">11月22日 · 跑步 · 21.1 km</div></div><div class="v">1:47:32</div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>训练卡片盒</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --desk:#E9E2D3; --card:#FDFCF8; --ink:#1F1F1F; --muted:#6B6559;
+    --coral:#E2572B; --green:#2F7D4F; --violet:#6B4FBB; --yellow:#F2B705;
+    --edge:#CFC7B5;
+  }
+  *{box-sizing:border-box;margin:0}
+  html,body{width:1440px;height:900px;overflow:hidden}
+  body{font-family:'Microsoft YaHei','Segoe UI',sans-serif;color:var(--ink);background:var(--desk)}
+  .app{display:flex;height:100%}
+  .rail{width:240px;background:#EFE9DC;border-right:1px solid var(--edge);padding:22px 16px;display:flex;flex-direction:column}
+  .brand{font-family:'Courier Prime',monospace;font-weight:700;font-size:17px;letter-spacing:.04em}
+  .brand span{color:var(--coral)}
+  .record{margin:18px 0 22px;height:36px;border:0;border-radius:3px;background:var(--coral);color:#fff;font-size:13px;font-weight:700;width:100%;font-family:'Microsoft YaHei'}
+  .nav a{display:flex;align-items:center;height:36px;padding:0 10px;font-size:13px;color:var(--muted);text-decoration:none;margin-bottom:2px;border-left:4px solid transparent}
+  .nav a.on{background:var(--card);color:var(--ink);font-weight:700;border-left-color:var(--coral)}
+  .nav a .ic{width:16px;height:16px;margin-right:10px;border:1.5px solid currentColor;border-radius:2px}
+  .rail-foot{margin-top:auto;border-top:1px solid var(--edge);padding-top:14px}
+  .coach{background:var(--card);border:1px solid var(--edge);padding:12px}
+  .coach b{font-size:12.5px;display:block;margin-bottom:5px}
+  .coach p{font-size:11.5px;color:var(--muted);line-height:1.5}
+  .main{flex:1;padding:26px 40px 0}
+  .inner{width:960px;margin:0 auto}
+  .top{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.12em;color:var(--muted);font-family:'Courier Prime',monospace}
+  .badge{border:1px solid var(--edge);padding:3px 8px;background:var(--card)}
+  h1{font-size:30px;font-weight:700;margin:10px 0 6px;letter-spacing:.01em}
+  .sub{font-size:12px;color:var(--muted);margin-bottom:18px}
+  .tray{position:relative;height:236px;margin:0 0 4px}
+  .card{position:absolute;width:400px;height:206px;background:var(--card);border:1px solid var(--edge);border-radius:3px;padding:16px 18px;box-shadow:0 2px 5px rgba(60,50,30,.08)}
+  .card .tab{position:absolute;top:-9px;left:26px;width:74px;height:17px;border-radius:2px 2px 0 0}
+  .card .wk{font-family:'Courier Prime',monospace;font-size:11px;letter-spacing:.14em;color:var(--muted);margin-bottom:10px}
+  .card .big{font-family:'Courier Prime',monospace;font-size:40px;font-weight:700;line-height:1}
+  .card .big small{font-size:13px;font-weight:400;color:var(--muted);margin-left:6px;letter-spacing:.06em}
+  .stamps{display:flex;gap:26px;margin-top:20px;padding-top:14px;border-top:1px dashed #BDB5A3}
+  .stamp b{display:block;font-family:'Courier Prime',monospace;font-size:24px;font-weight:700;line-height:1.1}
+  .stamp span{display:block;font-size:10.5px;color:var(--muted);margin-top:3px;letter-spacing:.06em}
+  .card .note{margin-top:18px;font-size:11px;color:var(--muted);font-style:italic}
+  .c1{left:0;top:22px;transform:rotate(-3.4deg);z-index:1}
+  .c2{left:128px;top:14px;transform:rotate(-1.8deg);z-index:2}
+  .c3{left:256px;top:18px;transform:rotate(.6deg);z-index:3}
+  .c4{left:384px;top:10px;transform:rotate(2.2deg);z-index:4}
+  .c5{left:512px;top:0;transform:rotate(-.6deg);z-index:5;box-shadow:0 14px 30px rgba(60,50,30,.2)}
+  .c1 .face,.c2 .face,.c3 .face,.c4 .face{opacity:.35}
+  .lower{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;margin-top:22px}
+  .plan-card{background:var(--card);border:1px solid var(--edge);border-radius:3px;padding:16px 18px;position:relative}
+  .plan-card .pin{position:absolute;top:-7px;right:26px;width:62px;height:16px;background:rgba(242,183,5,.55);transform:rotate(2deg)}
+  .kicker{font-family:'Courier Prime',monospace;font-size:10.5px;letter-spacing:.16em;color:var(--muted);margin-bottom:8px}
+  .plan-card h3{font-size:16px;font-weight:700;margin-bottom:5px}
+  .plan-card p{font-size:11.5px;color:var(--muted);line-height:1.65}
+  .task{display:flex;align-items:center;gap:9px;margin-top:12px;font-size:12px}
+  .box{width:15px;height:15px;border:1.5px solid var(--ink);border-radius:2px}
+  .plan-card .btns{display:flex;gap:8px;margin-top:12px}
+  .b1{background:var(--coral);color:#fff;font-size:11px;font-weight:700;padding:6px 13px;border-radius:2px}
+  .b2{border:1px solid var(--edge);font-size:11px;padding:6px 13px;border-radius:2px;color:var(--muted)}
+  .ledger h2{font-size:13px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline}
+  .ledger h2 span{font-size:10.5px;color:var(--muted);font-weight:400}
+  .lrow{display:grid;grid-template-columns:20px 1fr auto;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px dotted #BDB5A3}
+  .dot{width:9px;height:9px;border-radius:50%}
+  .lrow .t{font-size:12.5px;font-weight:600}
+  .lrow .m{font-size:10.5px;color:var(--muted);margin-top:2px}
+  .lrow .v{font-family:'Courier Prime',monospace;font-size:14px;font-weight:700}
+  .lrow .v small{display:block;font-family:'Microsoft YaHei';font-weight:400;font-size:10px;color:var(--muted);text-align:right}
+  .tags{display:flex;gap:7px;margin-top:10px}
+  .tag{font-size:10.5px;border:1px solid var(--edge);background:#F3EDDF;padding:3px 7px;color:#5C5646}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">BOJI <span>CLUB</span></div>
+    <button class="record">＋ 记录训练</button>
+    <nav class="nav">
+      <a class="on" href="#"><i class="ic"></i>首页</a>
+      <a href="#"><i class="ic"></i>历史</a>
+      <a href="#"><i class="ic"></i>图表</a>
+      <a href="#"><i class="ic"></i>计划</a>
+      <a href="#"><i class="ic"></i>设置</a>
+    </nav>
+    <div class="rail-foot"><div class="coach"><b>教练</b><p>让教练看看这周的数据。只在你开口时才回答。</p></div></div>
+  </aside>
+  <main class="main">
+    <div class="inner">
+      <div class="top"><span>SAT · 2026.12.05 · W49</span><span class="badge">界面预览 · 示例数据</span></div>
+      <h1>晚上好，阿岚</h1>
+      <div class="sub">本周的卡片已经归位，最新一张在最上面。</div>
+
+      <div class="tray">
+        <div class="card c1"><div class="tab" style="background:#2F7D4F"></div><div class="face"><div class="wk">W45 · 11.03–11.09</div><div class="big">3<small>次训练</small></div><div class="stamps"><div class="stamp"><b>28.4</b><span>公里</span></div><div class="stamp"><b>5</b><span>天</span></div></div><div class="note">周末五人制，脚踝有点紧。</div></div></div>
+        <div class="card c2"><div class="tab" style="background:#E2572B"></div><div class="face"><div class="wk">W46 · 11.10–11.16</div><div class="big">4<small>次训练</small></div><div class="stamps"><div class="stamp"><b>36.8</b><span>公里</span></div><div class="stamp"><b>6</b><span>天</span></div></div><div class="note">步频仍然偏低。</div></div></div>
+        <div class="card c3"><div class="tab" style="background:#6B4FBB"></div><div class="face"><div class="wk">W47 · 11.17–11.23</div><div class="big">5<small>次训练</small></div><div class="stamps"><div class="stamp"><b>41.2</b><span>公里</span></div><div class="stamp"><b>7</b><span>天</span></div></div><div class="note">半马测试，后半程掉速。</div></div></div>
+        <div class="card c4"><div class="tab" style="background:#E2572B"></div><div class="face"><div class="wk">W48 · 11.24–11.30</div><div class="big">4<small>次训练</small></div><div class="stamps"><div class="stamp"><b>39.5</b><span>公里</span></div><div class="stamp"><b>6</b><span>天</span></div></div><div class="note">恢复周，睡得更好了。</div></div></div>
+        <div class="card c5">
+          <div class="tab" style="background:#F2B705"></div>
+          <div class="wk">W49 · 12.01–12.07 · 本周</div>
+          <div class="big">4<small>次训练</small></div>
+          <div class="stamps">
+            <div class="stamp"><b>42.6</b><span>本周距离</span></div>
+            <div class="stamp"><b>12</b><span>连续天数</span></div>
+            <div class="stamp"><b>+18%</b><span>负荷变化</span></div>
+          </div>
+          <div class="note">负荷上得有点快，今晚注意恢复。</div>
+        </div>
+      </div>
+
+      <div class="lower">
+        <div>
+          <div class="plan-card">
+            <div class="pin"></div>
+            <div class="kicker">TODAY · DEC 05</div>
+            <h3>间歇跑 6×800m</h3>
+            <p>配速 4'05" / km · 预计 42 分钟 · 强度 高</p>
+            <div class="task"><span class="box"></span>完成后勾选这张卡</div>
+            <div class="btns"><span class="b1">完成</span><span class="b2">改期</span><span class="b2">跳过</span></div>
+          </div>
+          <div class="tags"><span class="tag">步频偏低 ×3</span><span class="tag">后程掉速 ×2</span></div>
+        </div>
+        <div class="ledger">
+          <h2>最近训练 <span>按日期归档</span></h2>
+          <div class="lrow"><span class="dot" style="background:#E2572B"></span><div><div class="t">滨江轻松跑</div><div class="m">昨天 · 跑步 · 8.02 km</div></div><div class="v">48:20</div></div>
+          <div class="lrow"><span class="dot" style="background:#6B4FBB"></span><div><div class="t">下肢力量</div><div class="m">12月3日 · 健身 · 深蹲 5×5</div></div><div class="v">62:00</div></div>
+          <div class="lrow"><span class="dot" style="background:#2F7D4F"></span><div><div class="t">五人制联赛</div><div class="m">11月30日 · 足球 · 主观 7/10</div></div><div class="v">50:00</div></div>
+          <div class="lrow"><span class="dot" style="background:#1F1F1F"></span><div><div class="t">半马测试赛 · 比赛</div><div class="m">11月22日 · 跑步 · 21.1 km</div></div><div class="v">1:47:32</div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

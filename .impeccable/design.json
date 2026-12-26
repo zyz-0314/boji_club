@@ -1,0 +1,711 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T22:50:00+08:00",
+  "title": "Design System: Boji Club",
+  "extensions": {
+    "colorMeta": {
+      "stone-ground": {
+        "role": "neutral",
+        "displayName": "Stone Ground",
+        "canonical": "#e9e8e3",
+        "tonalRamp": [
+          "#2b2922",
+          "#4d4a3d",
+          "#6f6b58",
+          "#918c73",
+          "#aca895",
+          "#c7c4b8",
+          "#e2e1da",
+          "#f4f3f1"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#f5f4f0",
+        "tonalRamp": [
+          "#2b2922",
+          "#4d4a3d",
+          "#6f6b58",
+          "#918b73",
+          "#aca795",
+          "#c7c4b8",
+          "#e2e0da",
+          "#f4f3f1"
+        ]
+      },
+      "pass-white": {
+        "role": "neutral",
+        "displayName": "Pass White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#454545",
+          "#636363",
+          "#828282",
+          "#a1a1a1",
+          "#bfbfbf",
+          "#dedede",
+          "#f2f2f2"
+        ]
+      },
+      "sunken-stone": {
+        "role": "neutral",
+        "displayName": "Sunken Stone",
+        "canonical": "#e2e0d8",
+        "tonalRamp": [
+          "#2c2a21",
+          "#4f4b3b",
+          "#726c55",
+          "#948d70",
+          "#afa993",
+          "#c9c5b6",
+          "#e3e1d9",
+          "#f4f3f0"
+        ]
+      },
+      "board-fill": {
+        "role": "neutral",
+        "displayName": "Board Fill (fixed dark)",
+        "canonical": "#14161a",
+        "tonalRamp": [
+          "#21252b",
+          "#3c424e",
+          "#565f70",
+          "#727d92",
+          "#949dad",
+          "#b7bcc8",
+          "#dadce2",
+          "#f1f2f4"
+        ]
+      },
+      "board-text": {
+        "role": "neutral",
+        "displayName": "Board Text (fixed light)",
+        "canonical": "#f2f1ec",
+        "tonalRamp": [
+          "#2c2a20",
+          "#504c3a",
+          "#736e54",
+          "#968f6e",
+          "#b0ab92",
+          "#c9c6b5",
+          "#e3e1d9",
+          "#f4f4f0"
+        ]
+      },
+      "board-muted": {
+        "role": "neutral",
+        "displayName": "Board Muted",
+        "canonical": "#9ba0a8",
+        "tonalRamp": [
+          "#242629",
+          "#40444a",
+          "#5d626a",
+          "#79808b",
+          "#9a9fa7",
+          "#bbbec4",
+          "#dcdde0",
+          "#f1f2f3"
+        ]
+      },
+      "board-ink": {
+        "role": "primary",
+        "displayName": "Board Ink",
+        "canonical": "#14161a",
+        "tonalRamp": [
+          "#21252b",
+          "#3c424e",
+          "#565f70",
+          "#727d92",
+          "#949dad",
+          "#b7bcc8",
+          "#dadce2",
+          "#f1f2f4"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Ink Secondary",
+        "canonical": "#4f5257",
+        "tonalRamp": [
+          "#242628",
+          "#424448",
+          "#5f6268",
+          "#7c8188",
+          "#9ca0a5",
+          "#bcbec2",
+          "#dcdddf",
+          "#f2f2f3"
+        ]
+      },
+      "ink-tertiary": {
+        "role": "neutral",
+        "displayName": "Ink Tertiary",
+        "canonical": "#61656b",
+        "tonalRamp": [
+          "#242628",
+          "#414448",
+          "#5f6268",
+          "#7c8188",
+          "#9ca0a5",
+          "#bcbfc2",
+          "#dcdedf",
+          "#f2f2f3"
+        ]
+      },
+      "ink-wash": {
+        "role": "primary",
+        "displayName": "Ink Wash",
+        "canonical": "#e4e1d9",
+        "tonalRamp": [
+          "#2c2920",
+          "#504a3a",
+          "#736b54",
+          "#968b6e",
+          "#b0a892",
+          "#c9c4b5",
+          "#e3e0d9",
+          "#f4f3f0"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#c9c6bd",
+        "tonalRamp": [
+          "#2a2822",
+          "#4c483e",
+          "#6d685a",
+          "#8f8876",
+          "#aaa597",
+          "#c6c2b9",
+          "#e1e0db",
+          "#f4f3f1"
+        ]
+      },
+      "alert-orange": {
+        "role": "secondary",
+        "displayName": "Alert Orange",
+        "canonical": "#e4572e",
+        "tonalRamp": [
+          "#391c13",
+          "#7a2810",
+          "#b03917",
+          "#e24d22",
+          "#e97958",
+          "#f0a48e",
+          "#f7d0c4",
+          "#f6f0ee"
+        ]
+      },
+      "alert-wash": {
+        "role": "secondary",
+        "displayName": "Alert Wash",
+        "canonical": "#fbe7df",
+        "tonalRamp": [
+          "#2c2420",
+          "#50403a",
+          "#735d54",
+          "#96796e",
+          "#b09a92",
+          "#c9bbb5",
+          "#e3dcd9",
+          "#f4f1f0"
+        ]
+      },
+      "success": {
+        "role": "tertiary",
+        "displayName": "Status Green",
+        "canonical": "#1f6b45",
+        "tonalRamp": [
+          "#133926",
+          "#1f6b45",
+          "#2d9a63",
+          "#3dc782",
+          "#6dd5a1",
+          "#9ce2bf",
+          "#ccf0de",
+          "#eef6f2"
+        ]
+      },
+      "warning": {
+        "role": "tertiary",
+        "displayName": "Status Amber",
+        "canonical": "#8a5a00",
+        "tonalRamp": [
+          "#392c13",
+          "#8a5a00",
+          "#c78200",
+          "#ffa805",
+          "#ffbd42",
+          "#ffd380",
+          "#ffe8bd",
+          "#f6f3ee"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Status Red",
+        "canonical": "#b3261e",
+        "tonalRamp": [
+          "#391513",
+          "#761914",
+          "#aa241d",
+          "#db3329",
+          "#e4655d",
+          "#ed9792",
+          "#f5c9c6",
+          "#f6efee"
+        ]
+      },
+      "sport-running": {
+        "role": "tertiary",
+        "displayName": "Run Ink",
+        "canonical": "#14161a",
+        "tonalRamp": [
+          "#21252b",
+          "#3c424e",
+          "#565f70",
+          "#727d92",
+          "#949dad",
+          "#b7bcc8",
+          "#dadce2",
+          "#f1f2f4"
+        ]
+      },
+      "sport-football": {
+        "role": "tertiary",
+        "displayName": "Football Green",
+        "canonical": "#2f7d4f",
+        "tonalRamp": [
+          "#153823",
+          "#26643f",
+          "#36915b",
+          "#49bb78",
+          "#76cb99",
+          "#a2dcba",
+          "#cfeddb",
+          "#eef6f2"
+        ]
+      },
+      "sport-strength": {
+        "role": "tertiary",
+        "displayName": "Strength Violet",
+        "canonical": "#6b4fbb",
+        "tonalRamp": [
+          "#1e1537",
+          "#362663",
+          "#4e378f",
+          "#674bb9",
+          "#8d77ca",
+          "#b2a3db",
+          "#d7cfed",
+          "#f0eef6"
+        ]
+      },
+      "sport-other": {
+        "role": "tertiary",
+        "displayName": "Other Grey",
+        "canonical": "#7c8189",
+        "tonalRamp": [
+          "#242628",
+          "#414448",
+          "#5e6269",
+          "#7c8189",
+          "#9ca0a6",
+          "#bcbec3",
+          "#dcdde0",
+          "#f2f2f3"
+        ]
+      },
+      "heat-1": {
+        "role": "data",
+        "displayName": "Heat 1 (light load)",
+        "canonical": "#d8d5cc",
+        "tonalRamp": [
+          "#2b2921",
+          "#4e493c",
+          "#716a56",
+          "#938a71",
+          "#ada794",
+          "#c8c3b7",
+          "#e2e0d9",
+          "#f4f3f1"
+        ]
+      },
+      "heat-2": {
+        "role": "data",
+        "displayName": "Heat 2",
+        "canonical": "#a9a69c",
+        "tonalRamp": [
+          "#292824",
+          "#4a4740",
+          "#6a675c",
+          "#8b8779",
+          "#a7a49a",
+          "#c4c2bb",
+          "#e0dfdc",
+          "#f3f3f1"
+        ]
+      },
+      "heat-3": {
+        "role": "data",
+        "displayName": "Heat 3",
+        "canonical": "#6e7178",
+        "tonalRamp": [
+          "#252628",
+          "#424448",
+          "#5f6268",
+          "#7d8087",
+          "#9d9fa5",
+          "#bcbec2",
+          "#dcdddf",
+          "#f2f2f3"
+        ]
+      },
+      "heat-4": {
+        "role": "data",
+        "displayName": "Heat 4",
+        "canonical": "#3a3e45",
+        "tonalRamp": [
+          "#23252a",
+          "#3f434b",
+          "#5b616c",
+          "#777f8d",
+          "#989ea9",
+          "#babec5",
+          "#dbdde1",
+          "#f1f2f3"
+        ]
+      },
+      "heat-5": {
+        "role": "data",
+        "displayName": "Heat 5 (peak load)",
+        "canonical": "#14161a",
+        "tonalRamp": [
+          "#21252b",
+          "#3c424e",
+          "#565f70",
+          "#727d92",
+          "#949dad",
+          "#b7bcc8",
+          "#dadce2",
+          "#f1f2f4"
+        ]
+      },
+      "feel-1": {
+        "role": "data",
+        "displayName": "Feeling 1",
+        "canonical": "#c79a8f"
+      },
+      "feel-2": {
+        "role": "data",
+        "displayName": "Feeling 2",
+        "canonical": "#c9b7ae"
+      },
+      "feel-3": {
+        "role": "data",
+        "displayName": "Feeling 3",
+        "canonical": "#c9c6bd"
+      },
+      "feel-4": {
+        "role": "data",
+        "displayName": "Feeling 4",
+        "canonical": "#9cb3a3"
+      },
+      "feel-5": {
+        "role": "data",
+        "displayName": "Feeling 5",
+        "canonical": "#2f7d4f"
+      },
+      "feel-1-dark": {
+        "role": "data",
+        "displayName": "Feeling 1 (dark)",
+        "canonical": "#6b453d"
+      },
+      "feel-2-dark": {
+        "role": "data",
+        "displayName": "Feeling 2 (dark)",
+        "canonical": "#5c4b45"
+      },
+      "feel-3-dark": {
+        "role": "data",
+        "displayName": "Feeling 3 (dark)",
+        "canonical": "#4c5059"
+      },
+      "feel-4-dark": {
+        "role": "data",
+        "displayName": "Feeling 4 (dark)",
+        "canonical": "#6f8e7c"
+      },
+      "feel-5-dark": {
+        "role": "data",
+        "displayName": "Feeling 5 (dark)",
+        "canonical": "#74c394"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The greeting headline on the home screen."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "The three weekly figures; the largest tabular numbers on the page."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles."
+      },
+      "value": {
+        "displayName": "Value",
+        "purpose": "Pass figures at 22px mono; the heatmap summary row runs 20px mono."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel headers, board headers and block titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Descriptions, journals and long-form copy."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Secondary metrics, row metadata and button labels."
+      },
+      "label": {
+        "displayName": "Label / Micro",
+        "purpose": "Mono micro labels, timestamps, sequence numbers and board hints; 11px floor."
+      },
+      "stat": {
+        "displayName": "Value",
+        "purpose": "Pass figures at 22px mono; the heatmap summary row runs 20px mono.",
+        "fontSize": 20
+      }
+    },
+    "shadows": [
+      {
+        "name": "floating-sheet",
+        "value": "0 16px 40px rgba(10, 12, 16, 0.18)",
+        "purpose": "Scrim-backed drawers and overlays only. No surface rests with a shadow."
+      }
+    ],
+    "motion": [
+      {
+        "name": "standard",
+        "value": "150ms cubic-bezier(0.2, 0, 0, 1)",
+        "purpose": "Hover, selection and colour transitions on buttons, chips and inputs."
+      },
+      {
+        "name": "stamp-in",
+        "value": "220ms cubic-bezier(0.2, 0, 0, 1)",
+        "purpose": "The completion stamp entering at scale 1.18 / -5deg and settling at 1 / -3deg."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single ink-black action per region; 32px visual height on fine pointers, 44px minimum on coarse pointers.",
+      "html": "<button class=\"ds-btn-primary\">完成</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 10px;border:1px solid transparent;border-radius:2px;background:var(--accent);color:var(--bg);font-family:var(--font-sans);font-size:12.5px;font-weight:600;cursor:pointer;transition:background-color 150ms cubic-bezier(0.2,0,0,1)}.ds-btn-primary:hover{background:var(--accent-hover)}.ds-btn-primary:focus-visible{outline:1px solid var(--alert);outline-offset:2px}@media (pointer:coarse){.ds-btn-primary{min-height:44px;padding:0 14px;font-size:13px}}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Neutral bordered action for the second action in a group.",
+      "html": "<button class=\"ds-btn-secondary\">改期</button>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 10px;border:1px solid var(--border);border-radius:2px;background:var(--surface-raised);color:var(--text);font-family:var(--font-sans);font-size:12.5px;font-weight:600;cursor:pointer;transition:background-color 150ms cubic-bezier(0.2,0,0,1),border-color 150ms cubic-bezier(0.2,0,0,1)}.ds-btn-secondary:hover{border-color:var(--text-3);background:var(--surface-hover)}.ds-btn-secondary:focus-visible{outline:1px solid var(--alert);outline-offset:2px}@media (pointer:coarse){.ds-btn-secondary{min-height:44px;padding:0 14px;font-size:13px}}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Compact labelled field; the border turns alert orange on focus (functional focus, not a change signal).",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">开始时间</span><input class=\"ds-input\" value=\"2026-12-05 07:30\"/></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:4px;font-family:var(--font-sans)}.ds-field-label{font-family:var(--font-mono);font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-3)}.ds-input{height:38px;padding:0 10px;border:1px solid var(--border);border-radius:2px;background:var(--input-bg);color:var(--text);font-family:var(--font-sans);font-size:13px;outline:none;transition:border-color 150ms cubic-bezier(0.2,0,0,1)}.ds-input:focus{border-color:var(--alert)}.ds-input::placeholder{color:var(--text-3)}@media (pointer:coarse){.ds-input{height:44px;font-size:14px}}"
+    },
+    {
+      "name": "Chip Group",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Filter/choice chips; active selection uses the ink wash. Sport chips carry a 6px sport-hue dot and take that hue as their active border; the race-type chip fills alert orange when active. Only identity chips carry hue.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip ds-chip-sport ds-chip-active\"><span class=\"ds-dot ds-dot-run\"></span>跑步</button><button class=\"ds-chip ds-chip-sport\"><span class=\"ds-dot ds-dot-ball\"></span>足球</button><button class=\"ds-chip ds-chip-race\">比赛</button></div>",
+      "css": ".ds-chips{display:flex;flex-wrap:wrap;gap:6px;font-family:var(--font-sans)}.ds-chip{height:28px;padding:0 8px;border:1px solid var(--border);border-radius:2px;background:var(--surface-raised);color:var(--text-2);font-size:11.5px;cursor:pointer;transition:color 150ms cubic-bezier(0.2,0,0,1),border-color 150ms cubic-bezier(0.2,0,0,1)}.ds-chip:hover{border-color:var(--text-3);color:var(--text)}.ds-chip-active{border-color:var(--text);background:var(--accent-muted);color:var(--text);font-weight:600}@media (pointer:coarse){.ds-chip{min-height:44px;padding:0 12px;font-size:12.5px}}.ds-dot{width:6px;height:6px;border-radius:9999px;flex:none}.ds-dot-run{background:var(--sport-running)}.ds-dot-ball{background:var(--sport-football)}.ds-chip-sport{display:inline-flex;align-items:center;gap:6px}.ds-chip-sport.ds-chip-active{border-color:var(--sport-running)}.ds-chip-race{background:var(--alert);border-color:var(--alert);color:var(--board-fill);font-weight:600}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Flat grouping sheet: 2px radius, 1px hairline, a ruled header. No resting shadow.",
+      "html": "<section class=\"ds-panel\"><header class=\"ds-panel-head\"><h2 class=\"ds-panel-title\">训练热图</h2><span class=\"ds-panel-meta\">近一年</span></header><div class=\"ds-panel-body\"><div class=\"ds-panel-copy\">近一年的训练负荷。</div></div></section>",
+      "css": ".ds-panel{border:1px solid var(--border);border-radius:2px;background:var(--surface);color:var(--text);font-family:var(--font-sans);overflow:hidden}.ds-panel-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 16px;border-bottom:1px solid var(--border-soft)}.ds-panel-title{margin:0;font-size:13.5px;font-weight:600;letter-spacing:0.01em}.ds-panel-meta{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:11px;color:var(--text-3)}.ds-panel-body{padding:12px 16px}.ds-panel-copy{font-size:12.5px;color:var(--text-2)}"
+    },
+    {
+      "name": "Board Row",
+      "kind": "custom",
+      "refersTo": "board",
+      "description": "The signature departure-board row on the fixed dark board; a changed row keeps its slot and takes a 12% alert wash plus a filled rescheduled chip.",
+      "html": "<button class=\"ds-board-row\"><span class=\"ds-time\">今天</span><span class=\"ds-seq\">#338</span><span class=\"ds-entry\"><span class=\"ds-title\">8 km 轻松跑</span><span class=\"ds-meta\">跑步 · 心率 2 区</span></span><span class=\"ds-value\">8.0 km</span><span class=\"ds-status ds-status-resched\">改期</span></button>",
+      "css": ".ds-board-row{display:grid;grid-template-columns:70px 52px 1fr 86px 96px;align-items:center;gap:12px;height:48px;width:100%;box-sizing:border-box;padding:0 16px;border:0;border-bottom:1px solid #22252b;background:rgba(228,87,46,0.12);color:#f2f1ec;text-align:left;cursor:pointer;font-family:var(--font-sans);transition:background-color 150ms cubic-bezier(0.2,0,0,1)}.ds-board-row:hover{background:rgba(228,87,46,0.18)}.ds-board-row:focus-visible{outline:1px solid #e4572e;outline-offset:-1px}.ds-time{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:500}.ds-seq{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:11px;color:#9ba0a8}.ds-title{display:block;font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-meta{display:block;margin-top:2px;font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:11px;color:#9ba0a8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-value{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:12.5px;text-align:right}.ds-status{display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:2px;padding:4px 8px;font-family:var(--font-mono);font-size:11px;letter-spacing:0.06em}.ds-status-resched{border-color:#e4572e;background:#e4572e;color:#14161a}@media (max-width:767px){.ds-board-row{grid-template-columns:56px 1fr 96px}.ds-seq,.ds-value{display:none}}"
+    },
+    {
+      "name": "Session Pass",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "The signature paper pass: segmented by dashed perforations, a date stub, and a rotated completion stamp.",
+      "html": "<section class=\"ds-pass\"><div class=\"ds-pass-body\"><div class=\"ds-pass-id\"><span class=\"ds-micro\">今日训练 · BOJI CLUB</span><h3 class=\"ds-pass-title\">8 km 轻松跑</h3></div><div class=\"ds-seg\"><span class=\"ds-micro\">项目</span><div class=\"ds-seg-value\">跑步</div></div><div class=\"ds-seg\"><span class=\"ds-micro\">目标</span><div class=\"ds-seg-value\">8.0 km</div></div><div class=\"ds-stub\"><span class=\"ds-micro\">日期</span><div class=\"ds-stub-date\">12.05</div><div class=\"ds-stub-meta\">序号 · #338</div></div></div><div class=\"ds-pass-foot\"><span class=\"ds-stamp\">已完成</span></div></section>",
+      "css": ".ds-pass{border:1px solid var(--border);border-radius:2px;background:var(--surface-raised);color:var(--text);overflow:hidden;font-family:var(--font-sans)}.ds-pass-body{display:grid;grid-template-columns:250px 1fr 1fr 170px}.ds-pass-id{padding:16px;border-right:1px dashed var(--border)}.ds-micro{font-family:var(--font-mono);font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-3)}.ds-pass-title{margin:8px 0 0;font-size:17px;font-weight:600;line-height:1.35}.ds-seg{padding:16px;border-right:1px dashed var(--border)}.ds-seg-value{margin-top:8px;font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:22px;font-weight:600;line-height:1}.ds-stub{padding:16px;background:var(--surface)}.ds-stub-date{margin-top:8px;font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:22px;font-weight:600;line-height:1}.ds-stub-meta{margin-top:6px;font-family:var(--font-mono);font-size:11px;color:var(--text-3)}.ds-pass-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--border);padding:12px 16px}.ds-stamp{display:inline-flex;align-items:center;border:2px solid var(--text);border-radius:2px;padding:4px 12px;font-family:var(--font-mono);font-size:12px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:var(--text);transform:rotate(-3deg)}@media (max-width:767px){.ds-pass-body{grid-template-columns:1fr}.ds-pass-id,.ds-seg{border-right:0;border-top:1px dashed var(--border)}.ds-pass-id{border-top:0}}"
+    },
+    {
+      "name": "Heatmap",
+      "kind": "custom",
+      "refersTo": "heat-1",
+      "description": "The signature 52-week load band: 13px cells desktop / 12px mobile, a scrolling month row labelled at month changes, five-step ink heat ramp, alert dots for races, a date-range + legend row, a ruled three-column stats row, and a surface-matched edge fade on the scrollable side.",
+      "html": "<div class=\"ds-heat\"><div class=\"ds-heat-scroll\"><div class=\"ds-heat-band\"><div class=\"ds-heat-months\"><span class=\"ds-heat-month\">12月</span><span class=\"ds-heat-month\"></span><span class=\"ds-heat-month\"></span><span class=\"ds-heat-month\"></span><span class=\"ds-heat-month\"></span><span class=\"ds-heat-month\"></span><span class=\"ds-heat-month\">2月</span></div><div class=\"ds-heat-grid\"><div class=\"ds-heat-col\"><span class=\"ds-cell\"></span><span class=\"ds-cell ds-heat-1\"></span><span class=\"ds-cell\"></span><span class=\"ds-cell ds-heat-2\"></span><span class=\"ds-cell ds-heat-3\"></span><span class=\"ds-cell ds-heat-4\"></span><span class=\"ds-cell ds-heat-1\"></span></div><div class=\"ds-heat-col\"><span class=\"ds-cell ds-heat-2\"></span><span class=\"ds-cell\"></span><span class=\"ds-cell ds-heat-5\"></span><span class=\"ds-cell ds-heat-3\"></span><span class=\"ds-cell ds-heat-2\"></span><span class=\"ds-cell ds-heat-1\"></span><span class=\"ds-cell\"></span></div><div class=\"ds-heat-col\"><span class=\"ds-cell ds-heat-4\"></span><span class=\"ds-cell ds-heat-2\"></span><span class=\"ds-cell ds-heat-3\"></span><span class=\"ds-cell ds-heat-1\"></span><span class=\"ds-cell\"></span><span class=\"ds-cell ds-heat-2\"></span><span class=\"ds-cell ds-heat-4\"></span></div><div class=\"ds-heat-col\"><span class=\"ds-cell ds-heat-5\"></span><span class=\"ds-cell ds-heat-3\"></span><span class=\"ds-cell ds-heat-1\"></span><span class=\"ds-cell\"><i class=\"ds-race\"></i></span><span class=\"ds-cell ds-heat-2\"></span><span class=\"ds-cell ds-heat-1\"></span><span class=\"ds-cell ds-heat-3\"></span></div><div class=\"ds-heat-col\"><span class=\"ds-cell ds-heat-4\"></span><span class=\"ds-cell ds-heat-2\"></span><span class=\"ds-cell\"></span><span class=\"ds-cell ds-heat-1\"></span><span class=\"ds-cell\"></span><span class=\"ds-cell ds-heat-2\"></span><span class=\"ds-cell ds-heat-3\"></span></div><div class=\"ds-heat-col\"><span class=\"ds-cell ds-heat-4\"></span><span class=\"ds-cell ds-heat-1\"></span><span class=\"ds-cell ds-heat-2\"></span><span class=\"ds-cell\"></span><span class=\"ds-cell ds-heat-5\"></span><span class=\"ds-cell ds-heat-3\"></span><span class=\"ds-cell ds-heat-2\"></span></div><div class=\"ds-heat-col\"><span class=\"ds-cell ds-heat-1\"></span><span class=\"ds-cell\"></span><span class=\"ds-cell ds-heat-4\"></span><span class=\"ds-cell ds-heat-2\"></span><span class=\"ds-cell ds-heat-3\"></span><span class=\"ds-cell ds-heat-1\"></span><span class=\"ds-cell\"></span></div></div></div><div class=\"ds-fade ds-fade-right\"></div></div><div class=\"ds-heat-foot\"><span>2025.12 — 2026.12</span><div class=\"ds-legend\"><span>少</span><i class=\"ds-cell\"></i><i class=\"ds-cell ds-heat-1\"></i><i class=\"ds-cell ds-heat-2\"></i><i class=\"ds-cell ds-heat-4\"></i><i class=\"ds-cell ds-heat-5\"></i><span>多</span></div></div><div class=\"ds-heat-stats\"><div class=\"ds-heat-stat\"><span class=\"ds-micro\">训练天数</span><span class=\"ds-stat\">148</span></div><div class=\"ds-heat-stat\"><span class=\"ds-micro\">总负荷</span><span class=\"ds-stat\">43,637</span></div><div class=\"ds-heat-stat\"><span class=\"ds-micro\">赛事</span><span class=\"ds-stat\">4</span></div></div></div>",
+      "css": ".ds-heat{display:flex;min-width:0;flex-direction:column;gap:12px;font-family:var(--font-mono)}.ds-heat-scroll{position:relative;min-width:0}.ds-heat-band{overflow-x:auto;padding-bottom:2px}.ds-heat-months{display:flex;gap:3px;padding-bottom:4px}.ds-heat-month{width:13px;flex:none;font-size:11px;line-height:14px;color:var(--text-3);white-space:nowrap}.ds-heat-grid{display:flex;gap:3px;width:max-content}.ds-heat-col{display:flex;flex-direction:column;gap:3px}.ds-cell{position:relative;display:block;width:13px;height:13px;border-radius:2px;background:var(--surface-2)}.ds-heat-1{background:var(--heat-1)}.ds-heat-2{background:var(--heat-2)}.ds-heat-3{background:var(--heat-3)}.ds-heat-4{background:var(--heat-4)}.ds-heat-5{background:var(--heat-5)}.ds-race{position:absolute;top:0;right:0;width:4px;height:4px;border-radius:9999px;background:var(--alert)}.ds-fade{position:absolute;top:0;bottom:2px;width:32px;pointer-events:none}.ds-fade-right{right:0;background:linear-gradient(to left,var(--surface),transparent)}.ds-heat-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-size:11px;color:var(--text-3)}.ds-legend{display:flex;align-items:center;gap:6px}.ds-legend .ds-cell{width:14px;height:14px}.ds-heat-stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--border-soft);padding-top:12px}.ds-heat-stat{padding-right:16px}.ds-heat-stat+.ds-heat-stat{border-left:1px solid var(--border-soft);padding-left:16px}.ds-micro{font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-3)}.ds-stat{display:block;margin-top:4px;font-variant-numeric:tabular-nums;font-size:20px;font-weight:600;line-height:1;color:var(--text)}@media (max-width:639px){.ds-cell{width:12px;height:12px}.ds-heat-month{width:12px}}"
+    },
+    {
+      "name": "Navigation Rail",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "The fixed 240px dark rail with a light record button and light-filled active row; dark in both themes.",
+      "html": "<nav class=\"ds-rail\"><div class=\"ds-mark\"><b>BOJI</b><span>CLUB</span></div><button class=\"ds-record\">+ 记录</button><a class=\"ds-nav-item ds-nav-active\">首页</a><a class=\"ds-nav-item\">历史</a><a class=\"ds-nav-item\">图表</a></nav>",
+      "css": ".ds-rail{display:flex;flex-direction:column;width:240px;padding:20px 16px;background:#14161a;color:#f2f1ec;font-family:var(--font-sans)}.ds-mark{display:flex;align-items:baseline;gap:6px;font-family:var(--font-mono);font-size:13px;letter-spacing:0.1em}.ds-mark b{font-weight:600}.ds-mark span{color:#9ba0a8}.ds-record{margin:20px 0 24px;display:flex;align-items:center;justify-content:center;gap:8px;height:40px;width:100%;border:0;border-radius:2px;background:#f2f1ec;color:#14161a;font-family:var(--font-sans);font-size:13px;font-weight:600;cursor:pointer;transition:background-color 150ms cubic-bezier(0.2,0,0,1)}.ds-record:hover{background:#ffffff}.ds-nav-item{display:flex;align-items:center;height:36px;padding:0 10px;border-radius:2px;color:#9ba0a8;font-size:12.5px;text-decoration:none;cursor:pointer;transition:background-color 150ms cubic-bezier(0.2,0,0,1),color 150ms cubic-bezier(0.2,0,0,1)}.ds-nav-item:hover{background:#22252b;color:#f2f1ec}.ds-nav-active{background:#f2f1ec;color:#14161a;font-weight:600}"
+    },
+    {
+      "name": "Record Pass Header",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "The add form opens with the pass it will issue: a filled sport plate, the draft label, the record title, a mono metadata line, and a dashed date stub. Racing adds an alert tag.",
+      "html": "<section class=\"ds-rpass\"><div class=\"ds-rpass-main\"><span class=\"ds-rpass-plate\">RUN</span><div class=\"ds-rpass-copy\"><span class=\"ds-micro\">训练凭证 · 草稿</span><h3 class=\"ds-rpass-title\">记录训练 · 跑步</h3><div class=\"ds-rpass-meta\">2026.12.06 · 跑步 · 训练</div></div></div><div class=\"ds-rpass-stub\"><div><span class=\"ds-micro\">日期</span><div class=\"ds-rpass-date\">12.06</div></div><span class=\"ds-rpass-draft\">草稿</span></div></section>",
+      "css": ".ds-rpass{display:flex;border:1px solid var(--border);border-radius:2px;background:var(--surface-raised);overflow:hidden}.ds-rpass-main{display:flex;align-items:center;gap:16px;padding:16px;flex:1;min-width:0}.ds-rpass-plate{display:flex;width:46px;height:46px;align-items:center;justify-content:center;border-radius:2px;background:var(--sport-running);color:var(--bg);font-family:var(--font-mono);font-size:11px}.ds-rpass-title{margin:4px 0 0;font-size:22px;font-weight:600;letter-spacing:-.01em}.ds-rpass-meta{font-family:var(--font-mono);font-size:11px;color:var(--text-3)}.ds-rpass-stub{width:120px;border-left:1px dashed var(--border);background:var(--surface);padding:12px;display:flex;flex-direction:column;justify-content:space-between}.ds-rpass-date{font-family:var(--font-mono);font-size:20px;font-weight:600;margin-top:6px}.ds-rpass-draft{font-family:var(--font-mono);font-size:11px;color:var(--text-3)}"
+    },
+    {
+      "name": "Rating Slider",
+      "kind": "control",
+      "refersTo": "input",
+      "description": "A 6px track with a 14px ink thumb. RPE shows the five-step heat ramp, 感受 shows the five-step feeling ramp (rose through stone to green), and other ratings fill ink to the value.",
+      "html": "<div class=\"ds-rating\"><div class=\"ds-rating-head\"><span>主观强度 RPE</span><b>5</b></div><input type=\"range\" min=\"1\" max=\"10\" value=\"5\" class=\"ds-range ds-range-heat\"><div class=\"ds-rating-scale\"><span>1</span><span>10</span></div></div>",
+      "css": ".ds-rating{font-family:var(--font-mono);font-size:11px;color:var(--text-3)}.ds-rating-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.ds-rating-head b{font-size:13px;color:var(--text)}.ds-range{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:2px;background:var(--surface-2)}.ds-range-heat{background:linear-gradient(to right,var(--heat-1),var(--heat-2),var(--heat-3),var(--heat-4),var(--heat-5))}.ds-range-feel{background:linear-gradient(to right,var(--feel-1),var(--feel-2),var(--feel-3),var(--feel-4),var(--feel-5))}.ds-range::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:9999px;background:var(--text);border:2px solid var(--surface-raised)}.ds-rating-scale{display:flex;justify-content:space-between;margin-top:4px}"
+    },
+    {
+      "name": "Select Menu",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A paper trigger with a chevron that turns ink while open; its portaled menu keeps the field width as a floor, fills the row under the pointer, and marks the chosen option with a leading 6px ink square and semibold label.",
+      "html": "<div class=\"ds-sel\"><button class=\"ds-sel-field\" aria-expanded=\"true\">全部<span class=\"ds-sel-caret\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></span></button><div class=\"ds-sel-menu\" role=\"listbox\"><div class=\"ds-sel-opt ds-sel-opt-on\"><span class=\"ds-sel-mark\"></span>全部</div><div class=\"ds-sel-opt\"><span class=\"ds-sel-mark ds-sel-mark-empty\"></span>本月</div><div class=\"ds-sel-opt\"><span class=\"ds-sel-mark ds-sel-mark-empty\"></span>近 3 月</div><div class=\"ds-sel-opt\"><span class=\"ds-sel-mark ds-sel-mark-empty\"></span>今年</div></div></div>",
+      "css": ".ds-sel{position:relative;width:120px;font-family:var(--font-sans)}.ds-sel-field{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:38px;padding:0 10px;border:1px solid #14161a;border-radius:2px;background:var(--input-bg,#fff);color:var(--text,#14161a);font-family:var(--font-sans);font-size:13px;text-align:left;cursor:pointer}.ds-sel-caret{display:flex;color:#14161a;transform:rotate(180deg)}.ds-sel-menu{position:absolute;left:0;min-width:100%;top:calc(100% + 4px);padding:4px 0;border:1px solid var(--border,#c9c6bd);border-radius:2px;background:var(--surface-raised,#fff);box-shadow:0 16px 40px rgba(10,12,16,0.18)}.ds-sel-opt{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;font-size:13px;color:var(--text,#14161a);white-space:nowrap}.ds-sel-opt-on{font-weight:600}.ds-sel-mark{flex:none;width:6px;height:6px;background:#14161a}.ds-sel-mark-empty{background:transparent}"
+    },
+    {
+      "name": "Date Picker",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Mono tabular date field with a calendar glyph; a 272px paper calendar sheet with a ruled mono month header, Monday-first weekday key, six-row day grid, ink fill for the chosen day, an ink-tertiary ring for today and a mono footer.",
+      "html": "<div class=\"ds-cal-wrap\"><button class=\"ds-cal-field\" aria-expanded=\"true\">2026.12.11<span class=\"ds-cal-icon\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M8 3v4M16 3v4M3 10h18\"/></svg></span></button><div class=\"ds-cal\" role=\"dialog\"><div class=\"ds-cal-head\"><span class=\"ds-cal-nav\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><path d=\"m15 6-6 6 6 6\"/></svg></span><span class=\"ds-cal-month\">2026年12月</span><span class=\"ds-cal-nav\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><path d=\"m9 6 6 6-6 6\"/></svg></span></div><div class=\"ds-cal-week\"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div class=\"ds-cal-grid\"><button class=\"ds-cal-day ds-cal-day-out\">30</button><button class=\"ds-cal-day\">1</button><button class=\"ds-cal-day\">2</button><button class=\"ds-cal-day\">3</button><button class=\"ds-cal-day\">4</button><button class=\"ds-cal-day\">5</button><button class=\"ds-cal-day\">6</button><button class=\"ds-cal-day\">7</button><button class=\"ds-cal-day\">8</button><button class=\"ds-cal-day\">9</button><button class=\"ds-cal-day\">10</button><button class=\"ds-cal-day ds-cal-day-on\">11</button><button class=\"ds-cal-day\">12</button><button class=\"ds-cal-day ds-cal-day-today\">13</button><button class=\"ds-cal-day\">14</button><button class=\"ds-cal-day\">15</button><button class=\"ds-cal-day\">16</button><button class=\"ds-cal-day\">17</button><button class=\"ds-cal-day\">18</button><button class=\"ds-cal-day\">19</button><button class=\"ds-cal-day\">20</button><button class=\"ds-cal-day\">21</button><button class=\"ds-cal-day\">22</button><button class=\"ds-cal-day\">23</button><button class=\"ds-cal-day\">24</button><button class=\"ds-cal-day\">25</button><button class=\"ds-cal-day\">26</button><button class=\"ds-cal-day\">27</button><button class=\"ds-cal-day\">28</button><button class=\"ds-cal-day\">29</button><button class=\"ds-cal-day\">30</button><button class=\"ds-cal-day\">31</button><button class=\"ds-cal-day ds-cal-day-out\">1</button><button class=\"ds-cal-day ds-cal-day-out\">2</button><button class=\"ds-cal-day ds-cal-day-out\">3</button></div><div class=\"ds-cal-foot\"><span>今天</span><span>2026.12.11</span></div></div></div>",
+      "css": ".ds-cal-wrap{position:relative;width:272px;font-family:var(--font-sans)}.ds-cal-field{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:38px;padding:0 10px;border:1px solid #14161a;border-radius:2px;background:var(--input-bg,#fff);color:var(--text,#14161a);font-family:var(--font-mono);font-size:13px;font-variant-numeric:tabular-nums;text-align:left;cursor:pointer}.ds-cal-icon{display:flex;color:var(--text-3,#61656b)}.ds-cal{position:absolute;left:0;top:calc(100% + 4px);width:272px;border:1px solid var(--border,#c9c6bd);border-radius:2px;background:var(--surface-raised,#fff);box-shadow:0 16px 40px rgba(10,12,16,0.18)}.ds-cal-head{display:flex;align-items:center;justify-content:space-between;padding:4px 6px;border-bottom:1px solid var(--border-soft,#dcd9d1)}.ds-cal-month{font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--text,#14161a)}.ds-cal-nav{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:2px;color:var(--text-2,#4f5257);cursor:pointer}.ds-cal-week{display:grid;grid-template-columns:repeat(7,1fr);padding:6px 6px 2px}.ds-cal-week span{text-align:center;font-family:var(--font-mono);font-size:11px;line-height:16px;color:var(--text-3,#61656b)}.ds-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px;padding:0 6px 8px}.ds-cal-day{height:32px;border:1px solid transparent;border-radius:2px;background:none;font-family:var(--font-mono);font-size:12.5px;color:var(--text,#14161a);cursor:pointer}.ds-cal-day-out{color:var(--text-3,#61656b)}.ds-cal-day-today{border-color:var(--text-3,#61656b)}.ds-cal-day-on{background:#14161a;border-color:#14161a;color:#e9e8e3}"
+    },
+    {
+      "name": "Confirm Dialog",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "The only confirmation surface: a 360px glass panel over the scrim, question in the title, what survives in the description, and a secondary 取消 beside one primary — ink for ordinary confirms, danger fill for destructive ones. Native confirm/alert/prompt are never used.",
+      "html": "<div class=\"ds-confirm\"><h3>删除这条手动纪录？</h3><p>删除后，自动从赛事推算的纪录会重新显示。</p><div class=\"ds-confirm-foot\"><button class=\"ds-confirm-cancel\">取消</button><button class=\"ds-confirm-danger\">删除</button></div></div>",
+      "css": ".ds-confirm{width:360px;border:1px solid var(--border,#c9c6bd);border-radius:2px;background:var(--glass,rgba(245,244,240,0.92));box-shadow:0 16px 40px rgba(10,12,16,0.18);font-family:var(--font-sans)}.ds-confirm h3{margin:0;padding:14px 16px 6px;font-size:13.5px;font-weight:600;color:var(--text,#14161a)}.ds-confirm p{margin:0;padding:0 16px 14px;font-size:12px;line-height:1.6;color:var(--text-2,#4f5257)}.ds-confirm-foot{display:flex;justify-content:flex-end;gap:6px;padding:10px 12px;border-top:1px solid var(--border-soft,#dcd9d1)}.ds-confirm button{height:32px;padding:0 10px;border-radius:2px;font-family:var(--font-sans);font-size:12.5px;font-weight:600;cursor:pointer}.ds-confirm-cancel{border:1px solid var(--border,#c9c6bd);background:var(--surface-raised,#fff);color:var(--text,#14161a)}.ds-confirm-danger{border:1px solid transparent;background:#b3261e;color:#f2f1ec}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Departure Board",
+    "overview": "Boji Club is a training log that behaves like a departure board. Sessions are rows ordered by time; a rescheduled session keeps its slot and stays lit instead of vanishing into a \"changed\" drawer; and the day's work is issued as one paper boarding pass you can complete or rebook. The board is dark and exact; the pass is paper-white and segmented. Everything else is stone ground and hairline rules. Two things are refused outright: the editor-console grey and the equal-card feed, along with any decorative hero that would sit above the data.\n\nNumbers are instrument readings, not decoration. Times, load figures, sequence numbers and status labels are set in the system mono face with tabular figures so columns align and values can be compared at a glance; names and prose stay in the system sans stack (Segoe UI for Latin, Microsoft YaHei for Chinese). Hierarchy comes from type scale, the mono/sans split, and the space between regions. The one warm hue in the system — alert orange — is a signal, not an accent: it marks what changed and what was a race, and it is spent nowhere else.\n\nThe world is shared by Windows desktop and Android through one responsive layout. Desktop gets a 240px dark rail, a 960px column, the 52-week heatmap as the page's dominant object, a dark boarding board and a paper pass beneath. Mobile keeps the same order in one column, narrows the heatmap cells to 12px, and stacks the pass into segments. Light and dark are tuned as independent token sets; the board and rail, however, stay dark in both, because the board is the object, not a themed surface. This document records the shipped home surface after a finish review that landed the scored fixes; the other routes inherit this token layer but were not re-reviewed in that pass.",
+    "keyCharacteristics": [
+      "A departure-board metaphor: time-ordered rows, changed rows held in place and tinted, one paper pass per session.",
+      "One reserved alert orange for change and race marks; the primary action is ink-black, never orange.",
+      "System sans for names and prose; system mono with tabular figures for every time, count, sequence and status.",
+      "The 52-week (near-one-year) heatmap is the home page's main object (13px cells desktop, 12px mobile); nothing competes with it.",
+      "Flat at rest: 1px hairlines and tonal fills carry grouping; 2px radii everywhere; no resting shadows.",
+      "A fixed dark board and rail that do not invert between light and dark themes."
+    ],
+    "rules": [
+      {
+        "name": "The One Alert Rule",
+        "body": "Orange is reserved for change and race: tinted rescheduled/partial rows, the rescheduled chip, heatmap race dots, and the focus outline. It never fills a primary button, never colours a heading, and never appears as decoration. A screen with nothing changed and no race should carry no orange at all.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink-Not-Accent Rule",
+        "body": "The primary action fills with board ink, not with the alert hue. With every actionable control black, orange stays free to mean \"something moved.\"",
+        "section": "colors"
+      },
+      {
+        "name": "The Fixed-Board Rule",
+        "body": "The board and rail are board-fill in both themes; they are not token-inverted. Paper surfaces flip with the theme, the board does not.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two-Stack Rule",
+        "body": "If a token can change, repeat or align — time, load, distance, sequence, status — it is set in the mono stack with tabular figures. Names, descriptions and button labels stay in the sans stack. Never set a column of numbers in the sans face.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Every figure that can align with another uses tabular numerals; one figure is printed at one precision across the screen.",
+        "section": "typography"
+      },
+      {
+        "name": "The 11px Floor Rule",
+        "body": "No text ships below 11px. Density is bought with spacing, not smaller type.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-At-Rest Rule",
+        "body": "Panels, board rows, the session pass, chips, inputs and the mobile plus are flat at rest: 1px hairlines and tonal fills carry grouping. Depth is expressed by tone, not shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Tone-Not-Shadow Rule",
+        "body": "To lift something, change its fill or add a hairline — never add a resting box-shadow. Focus is an outline (1px alert, 2px offset), not a glow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the board time-ordered and hold a rescheduled or partial row in its slot, tinted with the alert wash rather than relocated to a separate section.",
+      "Do keep the 52-week heatmap as the home page's first and dominant object: 13px cells desktop, 12px mobile, five-step ink heat ramp, alert dots for races.",
+      "Do let the 52-week band scroll horizontally at narrow widths with its scrollbar visible and a surface-matched edge fade on the side that can scroll; never compress cells below 12px to avoid scrolling.",
+      "Do reserve alert orange for change and race marks, and keep primary actions board-ink. The only other sanctioned use is the 1px focus outline.",
+      "Do set every time, count, sequence number and status label in the system mono stack with tabular figures; keep names and prose in the system sans stack.",
+      "Do separate with 1px hairlines and tonal fills — a dark board on stone, a paper pass on stone — and keep every corner at 2px.",
+      "Do provide 44×44 coarse-pointer hit areas while keeping fine-pointer controls compact (32px buttons, 38px inputs).",
+      "Do tune dark mode from its own token set, keeping the board and rail fixed dark in both themes.",
+      "Do keep the mobile plus a 44px square with 2px radius and no resting shadow."
+    ],
+    "donts": [
+      "Don't reintroduce the editor-console grey, the equal-card feed, or a decorative hero above the data.",
+      "Don't demote or relocate the heatmap, or let a chart, card or decoration compete with it.",
+      "Don't use alert orange as a general accent, a button fill, a heading colour or decoration; it means change or race.",
+      "Don't put a decorative kicker or eyebrow above a heading. The mono date/week line on the home page is a board timestamp carrying real data, not a kicker — do not generalise it into an eyebrow pattern.",
+      "Don't use pills, large radii, decorative gradients, glass filler, coloured left stripes or texture on panels; the only circles are dots and toggle tracks, and the only gradient is the heatmap band's surface-matched scroll-fade.",
+      "Don't add resting shadows or lift panels; the only shadow is the sheet token for true overlays.",
+      "Don't show one figure at two precisions, or set numbers in the sans face.",
+      "Don't move a changed row out of its time slot, or signal status with colour alone — the chip carries the word.",
+      "Don't hard-code copy outside the i18n dictionaries (zh, en)."
+    ]
+  }
+}
