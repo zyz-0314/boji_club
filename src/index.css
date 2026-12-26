@@ -335,13 +335,6 @@
     @apply h-[38px] w-full rounded-[2px] border border-border bg-input-bg px-2.5 text-[13px] text-text outline-none transition-colors duration-150 ease-standard focus:border-alert;
   }
 
-  /* Mask secrets with CSS so the field stays type="text" and mobile keyboards
-     keep clipboard paste available (type="password" triggers the secure keyboard). */
-  .secret-masked {
-    -webkit-text-security: disc;
-    text-security: disc;
-  }
-
   /* Trigger shell for the date and select popovers: no orange border — the open
      state is an ink rule, the same mark an active chip wears. */
   .picker-field {
