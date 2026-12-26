@@ -6,6 +6,7 @@ import { PageHeader } from '@/shared/components/PageHeader';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { CitationChip } from '@/shared/components/CitationChip';
 import { Sheet } from '@/shared/components/Sheet';
+import { useKeyboardOpen } from '@/shared/hooks/useKeyboardOpen';
 import { cn } from '@/shared/cn';
 import { allActivities } from '@/core/dev/savedActivities';
 import type { Activity } from '@/core/models/activity';
@@ -162,6 +163,7 @@ function AttachmentCard({
 
 export function ChatPage() {
   const { t, i18n } = useTranslation();
+  const keyboardOpen = useKeyboardOpen();
   const coach = loadCoachSettings();
   const configured = Boolean(coach.apiKey?.trim());
   const coachLabel = coach.coachName?.trim() || 'Boji Coach';
@@ -1237,7 +1239,12 @@ export function ChatPage() {
         <div ref={endRef} />
       </div>
 
-      <div className="sticky bottom-[58px] mt-auto flex flex-col gap-2 bg-bg/95 pb-1 pt-2 backdrop-blur lg:bottom-0">
+      <div
+        className={cn(
+          'sticky mt-auto flex flex-col gap-2 bg-bg/95 pb-1 pt-2 backdrop-blur lg:bottom-0',
+          keyboardOpen ? 'bottom-0' : 'bottom-[58px]',
+        )}
+      >
         {attachment && (
           <div className="flex items-center gap-1.5 rounded-[2px] border border-border bg-surface px-2 py-1.5">
             <Paperclip size={12} strokeWidth={1.8} className="shrink-0 text-text-3" />

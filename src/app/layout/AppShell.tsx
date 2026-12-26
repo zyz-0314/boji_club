@@ -6,6 +6,7 @@ import { BarChart3, CalendarRange, House, List, Plus, Settings } from 'lucide-re
 import type { LucideIcon } from 'lucide-react';
 import { loadProfile } from '@/core/profile/store';
 import { avatarLabel } from '@/core/profile/display';
+import { useKeyboardOpen } from '@/shared/hooks/useKeyboardOpen';
 import { cn } from '@/shared/cn';
 
 interface NavItem {
@@ -169,6 +170,8 @@ function BottomNav() {
 }
 
 export function AppShell() {
+  const keyboardOpen = useKeyboardOpen();
+
   useEffect(() => {
     const onApplied = () => {
       const path = window.location.pathname;
@@ -185,12 +188,17 @@ export function AppShell() {
       <div className="lg:pl-60">
         <MobileTopBar />
         <main>
-          <div className="safe-bottom mx-auto w-full max-w-content px-4 pb-24 pt-5 md:px-6 md:py-7 lg:pb-16">
+          <div
+            className={cn(
+              'safe-bottom mx-auto w-full max-w-content px-4 pt-5 md:px-6 md:pt-7 md:pb-7 lg:pb-16',
+              keyboardOpen ? 'pb-1' : 'pb-24',
+            )}
+          >
             <Outlet />
           </div>
         </main>
       </div>
-      <BottomNav />
+      {!keyboardOpen && <BottomNav />}
     </div>
   );
 }
