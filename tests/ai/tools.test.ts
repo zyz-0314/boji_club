@@ -1,9 +1,62 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { executeTool, readOnlyTools, setToolActivitySource } from '../../src/core/ai/tools';
+import {
+  executeTool,
+  readOnlyTools,
+  setToolActivitySource,
+  setToolPlanSource,
+} from '../../src/core/ai/tools';
+import type { Plan, PlanSession } from '../../src/core/models/plan';
 import { fixtureActivities, fixtureRunning } from '../fixtures/activities';
 
-beforeEach(() => setToolActivitySource(() => fixtureActivities));
-afterEach(() => setToolActivitySource(() => []));
+const fixturePlan: Plan = {
+  id: 'plan-fixture',
+  title: '测试计划',
+  goalType: 'general',
+  startDate: '2026-01-05',
+  endDate: '2026-01-18',
+  style: 'scientific',
+  source: 'manual',
+  status: 'active',
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+  schemaVersion: 1,
+};
+
+const fixturePlanSessions: PlanSession[] = [
+  {
+    id: 'ps-1',
+    planId: 'plan-fixture',
+    date: '2026-01-05',
+    order: 0,
+    sport: 'running',
+    sessionType: 'easy',
+    title: 'Easy run',
+    status: 'completed',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-05T00:00:00.000Z',
+  },
+  {
+    id: 'ps-2',
+    planId: 'plan-fixture',
+    date: '2026-01-07',
+    order: 0,
+    sport: 'running',
+    sessionType: 'interval',
+    title: 'Intervals',
+    status: 'planned',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  },
+];
+
+beforeEach(() => {
+  setToolActivitySource(() => fixtureActivities);
+  setToolPlanSource(() => ({ plans: [fixturePlan], sessions: fixturePlanSessions }));
+});
+afterEach(() => {
+  setToolActivitySource(() => []);
+  setToolPlanSource(() => ({ plans: [], sessions: [] }));
+});
 
 describe('read-only tools', () => {
   it('exposes the tool set described in the spec', () => {

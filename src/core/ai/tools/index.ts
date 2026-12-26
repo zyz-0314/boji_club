@@ -1,8 +1,8 @@
 import type { ToolDefinition } from '../providers/types';
 import type { Activity } from '@/core/models/activity';
-import type { Plan, PlanSession } from '@/core/models/plan';
+import type { PlanSession } from '@/core/models/plan';
 import { allActivities } from '@/core/dev/savedActivities';
-import { mockArchivedPlans, mockPlan, mockPlanSessions } from '@/core/dev/mockData';
+import { planStore, type PlanStoreData } from '@/core/plans/localStore';
 import { derivePersonalRecords } from '@/core/records/personalRecords';
 import { profileIsEmpty } from '@/core/profile/normalize';
 import { loadProfile } from '@/core/profile/store';
@@ -10,15 +10,21 @@ import { computeLoad, formatPace } from '@/core/utils/format';
 import { AI_BUDGETS } from '../budgets';
 
 let activitySource: () => Activity[] = allActivities;
+let planSource: () => PlanStoreData = () => planStore.snapshot();
 
 /** Tests and the future Repository wiring can replace the activity source. */
 export function setToolActivitySource(source: () => Activity[]): void {
   activitySource = source;
 }
 
+/** Tests can replace the plan source; defaults to the local plan store. */
+export function setToolPlanSource(source: () => PlanStoreData): void {
+  planSource = source;
+}
+
 /**
- * 只读数据工具。当前数据来自 dev 的示例数据与本地存储，
- * 接入 SQLite Repository 后把 allActivities / plans 的取值替换掉即可。
+ * 只读数据工具。活动来自本地记录、计划来自本地计划存储，
+ * 接入 SQLite Repository 后替换 activitySource / planSource 即可。
  */
 export const readOnlyTools: ToolDefinition[] = [
   {
@@ -307,8 +313,8 @@ function statsFor(activities: Activity[], groupBy: 'week' | 'month') {
     });
 }
 
-function planSessionsFor(plan: Plan): PlanSession[] {
-  return mockPlanSessions.filter((session) => session.planId === plan.id);
+function planSessionsFor(sessions: PlanSession[], planId: string): PlanSession[] {
+  return sessions.filter((session) => session.planId === planId);
 }
 
 function sessionSummary(session: PlanSession) {
@@ -410,8 +416,9 @@ function handle(name: string, args: Record<string, unknown>): unknown {
 
     case 'get_plan': {
       const status = typeof args.status === 'string' ? args.status : undefined;
-      const plans = [mockPlan, ...mockArchivedPlans].filter((plan) => (status ? plan.status === status : true));
-      return plans.map((plan) => ({
+      const { plans, sessions } = planSource();
+      const filtered = plans.filter((plan) => (status ? plan.status === status : true));
+      return filtered.map((plan) => ({
         id: plan.id,
         title: plan.title,
         status: plan.status,
@@ -419,24 +426,39 @@ function handle(name: string, args: Record<string, unknown>): unknown {
         goalDescription: plan.goalDescription,
         startDate: plan.startDate,
         endDate: plan.endDate,
-        sessions: planSessionsFor(plan).slice(0, 30).map(sessionSummary),
+        sessions: planSessionsFor(sessions, plan.id).slice(0, 30).map(sessionSummary),
       }));
     }
 
     case 'get_plan_completion': {
-      const sessions = planSessionsFor(mockPlan).filter((session) => session.sessionType !== 'rest');
+      const { plans, sessions } = planSource();
+      const plan = plans.find((item) => item.status === 'active') ?? plans[0];
+      if (!plan) {
+        return {
+          note: '当前没有训练计划。',
+          total: 0,
+          completionRate: 0,
+          counts: {},
+          sessions: [],
+        };
+      }
+      const planSessions = planSessionsFor(sessions, plan.id).filter(
+        (session) => session.sessionType !== 'rest',
+      );
       const counts: Record<string, number> = {};
-      for (const session of sessions) {
+      for (const session of planSessions) {
         counts[session.status] = (counts[session.status] ?? 0) + 1;
       }
       const completed = (counts.completed ?? 0) + (counts.partial ?? 0);
       return {
-        planId: mockPlan.id,
-        title: mockPlan.title,
-        total: sessions.length,
-        completionRate: sessions.length ? Math.round((completed / sessions.length) * 100) : 0,
+        planId: plan.id,
+        title: plan.title,
+        total: planSessions.length,
+        completionRate: planSessions.length
+          ? Math.round((completed / planSessions.length) * 100)
+          : 0,
         counts,
-        sessions: sessions.slice(0, 30).map(sessionSummary),
+        sessions: planSessions.slice(0, 30).map(sessionSummary),
       };
     }
 

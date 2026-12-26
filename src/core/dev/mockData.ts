@@ -3,7 +3,6 @@
  * 接入 Repository 后删除本文件，页面改为查询 SQLite。
  */
 import type { Activity, SportData, StrengthBodyPart } from '../models/activity';
-import type { Plan, PlanSession } from '../models/plan';
 
 const now = new Date();
 
@@ -16,13 +15,6 @@ function dayOffset(days: number, hour = 7, minute = 30): Date {
 
 function iso(days: number, hour = 7, minute = 30): string {
   return dayOffset(days, hour, minute).toISOString();
-}
-
-function dateOnly(days: number): string {
-  const d = dayOffset(days);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
-    d.getDate(),
-  ).padStart(2, '0')}`;
 }
 
 const base = {
@@ -446,143 +438,3 @@ export const mockActivities: Activity[] = SAMPLE_RECORDS_ENABLED
       ...buildHistory(),
     ]
   : [];
-
-export const mockPlan: Plan = {
-  id: 'plan-1',
-  title: '半马 1:45 · 第 1 周',
-  goalType: 'race',
-  goalDescription: '目标赛事：12 月 13 日海湾半马，争取跑进 1:45',
-  startDate: dateOnly(-4),
-  endDate: dateOnly(2),
-  style: 'scientific',
-  source: 'ai',
-  status: 'active',
-  notes: '本周以有氧基础为主，周三安排一次节奏跑，周六长距离。',
-  createdAt: iso(-5),
-  updatedAt: iso(-5),
-  schemaVersion: 1,
-};
-
-export const mockPlanSessions: PlanSession[] = [
-  {
-    id: 's-1',
-    planId: 'plan-1',
-    date: dateOnly(-4),
-    order: 0,
-    sport: 'running',
-    sessionType: 'easy',
-    title: '6 km 轻松跑',
-    description: '心率 2 区，能正常对话。',
-    target: { distanceM: 6000, hrZone: 2, rpeRange: [3, 4] },
-    aiRationale: '周末长距离后以有氧恢复为主。',
-    status: 'completed',
-    createdAt: iso(-5),
-    updatedAt: iso(-4),
-  },
-  {
-    id: 's-2',
-    planId: 'plan-1',
-    date: dateOnly(-3),
-    order: 0,
-    sport: 'strength',
-    sessionType: 'strength',
-    title: '下肢力量',
-    description: '深蹲、硬拉、单腿稳定。',
-    target: { durationSec: 3300 },
-    items: [
-      { id: 's-2-1', name: '深蹲', measure: 'reps', sets: 4, amount: 5, weightKg: 85 },
-      { id: 's-2-2', name: '罗马尼亚硬拉', measure: 'reps', sets: 3, amount: 8, weightKg: 65 },
-      { id: 's-2-3', name: '保加利亚分腿蹲', measure: 'reps', sets: 3, amount: 10 },
-    ],
-    status: 'completed',
-    createdAt: iso(-5),
-    updatedAt: iso(-3),
-  },
-  {
-    id: 's-3',
-    planId: 'plan-1',
-    date: dateOnly(-2),
-    order: 0,
-    sport: 'running',
-    sessionType: 'rest',
-    title: '休息',
-    status: 'planned',
-    createdAt: iso(-5),
-    updatedAt: iso(-2),
-  },
-  {
-    id: 's-4',
-    planId: 'plan-1',
-    date: dateOnly(-1),
-    order: 0,
-    sport: 'running',
-    sessionType: 'tempo',
-    title: '10 km 节奏跑',
-    description: '前 2 km 热身，6 km @ 4:35，后 2 km 放松。',
-    target: { distanceM: 10000, paceRangeSecPerKm: [275, 285], rpeRange: [7, 8] },
-    status: 'partial',
-    createdAt: iso(-5),
-    updatedAt: iso(-1),
-  },
-  {
-    id: 's-5',
-    planId: 'plan-1',
-    date: dateOnly(0),
-    order: 0,
-    sport: 'running',
-    sessionType: 'easy',
-    title: '8 km 轻松跑',
-    description: '心率 2 区，注意步频。',
-    target: { distanceM: 8000, hrZone: 2, rpeRange: [3, 4] },
-    aiRationale: '在节奏跑后安排低强度有氧，恢复同时保持跑量。',
-    status: 'planned',
-    createdAt: iso(-5),
-    updatedAt: iso(-5),
-  },
-  {
-    id: 's-6',
-    planId: 'plan-1',
-    date: dateOnly(1),
-    order: 0,
-    sport: 'running',
-    sessionType: 'interval',
-    title: '间歇跑 6×800m',
-    description: '从今天改到明天早上，先留出恢复。',
-    target: { distanceM: 6000, paceRangeSecPerKm: [240, 248], rpeRange: [8, 8] },
-    status: 'rescheduled',
-    rescheduledFrom: dateOnly(0),
-    createdAt: iso(-5),
-    updatedAt: iso(-1),
-  },
-  {
-    id: 's-7',
-    planId: 'plan-1',
-    date: dateOnly(2),
-    order: 0,
-    sport: 'running',
-    sessionType: 'long',
-    title: '18 km 长距离',
-    description: '匀速，心率 2–3 区交界。',
-    target: { distanceM: 18000, hrZone: 2, rpeRange: [5, 6] },
-    status: 'planned',
-    createdAt: iso(-5),
-    updatedAt: iso(-5),
-  },
-];
-
-export const mockArchivedPlans: Plan[] = [
-  {
-    id: 'plan-0',
-    title: '基础期 · 4 周',
-    goalType: 'general',
-    goalDescription: '连续 4 周稳定在 40 km 周跑量',
-    startDate: dateOnly(-32),
-    endDate: dateOnly(-5),
-    style: 'scientific',
-    source: 'manual',
-    status: 'completed',
-    createdAt: iso(-33),
-    updatedAt: iso(-6),
-    schemaVersion: 1,
-  },
-];
