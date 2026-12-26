@@ -5,6 +5,7 @@ import { v4 as uuidv4 } from 'uuid';
 import type {
   PlanItem,
   PlanSession,
+  SessionFocus,
   SessionType,
   SportType,
   StrengthBodyPart,
@@ -17,8 +18,11 @@ import {
 } from '@/core/gym/customExercises';
 import {
   PLAN_SESSION_SPORTS,
-  SESSION_TYPES,
+  defaultFocusForSport,
   defaultSessionType,
+  focusOptionsForSport,
+  isMultiFocusSport,
+  sessionTypesForSport,
 } from '@/core/plans/draft';
 import { Chip } from '@/shared/components/Chip';
 import { DatePicker } from '@/shared/components/DatePicker';
@@ -31,6 +35,7 @@ export interface SessionDraftValue {
   date: string;
   sport: SportType;
   sessionType: SessionType;
+  focus?: SessionFocus[];
   title: string;
   description?: string;
   items?: PlanItem[];
@@ -102,14 +107,35 @@ export function SessionEditorSheet({
 }: SessionEditorSheetProps) {
   const { t, i18n } = useTranslation();
   const [customs] = useState<CustomExercise[]>(() => loadCustomExercises());
+
+  const initSport: SportType = initial?.sport ?? 'running';
+  const initAllowedTypes = sessionTypesForSport(initSport);
+  const initSessionType: SessionType =
+    initial && initAllowedTypes.includes(initial.sessionType)
+      ? initial.sessionType
+      : defaultSessionType(initSport);
+  const initAllowedFocus = focusOptionsForSport(initSport);
+  const initFocus: SessionFocus[] = initial
+    ? (initial.focus ?? []).filter((key): key is SessionFocus => initAllowedFocus.includes(key))
+    : defaultFocusForSport(initSport);
+
+  function autoTitle(
+    sportValue: SportType,
+    typeValue: SessionType,
+    focusValue: SessionFocus[],
+  ): string {
+    if (sportValue === 'football' && focusValue.length > 0) {
+      return focusValue.map((key) => t(`plans.sessionFocus.${key}`)).join(' / ');
+    }
+    return t(`plans.sessionTypes.${typeValue}`);
+  }
+
   const [date, setDate] = useState(initial?.date ?? defaultDate);
-  const [sport, setSport] = useState<SportType>(initial?.sport ?? 'running');
-  const [sessionType, setSessionType] = useState<SessionType>(
-    initial?.sessionType ?? defaultSessionType('running'),
-  );
+  const [sport, setSport] = useState<SportType>(initSport);
+  const [sessionType, setSessionType] = useState<SessionType>(initSessionType);
+  const [focus, setFocus] = useState<SessionFocus[]>(initFocus);
   const [title, setTitle] = useState(
-    initial?.title ??
-      t(`plans.sessionTypes.${defaultSessionType('running')}`),
+    initial?.title ?? autoTitle(initSport, initSessionType, initFocus),
   );
   const [description, setDescription] = useState(initial?.description ?? '');
   const [items, setItems] = useState<ItemDraft[]>(() =>
@@ -122,10 +148,15 @@ export function SessionEditorSheet({
     label: t(`sports.${value}`),
   }));
 
-  const typeOptions = SESSION_TYPES.map((value) => ({
-    value,
-    label: t(`plans.sessionTypes.${value}`),
-  }));
+  const multiFocus = isMultiFocusSport(sport);
+  const focusOptions = focusOptionsForSport(sport);
+  const singleTypeOptions = sessionTypesForSport(sport);
+  const typeFieldLabel =
+    sport === 'football'
+      ? t('plans.sessionContent')
+      : sport === 'strength'
+        ? t('plans.sessionGroup')
+        : t('plans.sessionType');
 
   const measureOptions = MEASURES.map((value) => ({
     value,
@@ -153,22 +184,35 @@ export function SessionEditorSheet({
   }));
 
   function changeSport(next: SportType) {
+    const prevAuto = autoTitle(sport, sessionType, focus);
     const nextType = defaultSessionType(next);
+    const nextFocus = defaultFocusForSport(next);
     setSport(next);
     setSessionType(nextType);
+    setFocus(nextFocus);
     setTitle((current) =>
-      !current.trim() || current === t(`plans.sessionTypes.${sessionType}`)
-        ? t(`plans.sessionTypes.${nextType}`)
-        : current,
+      !current.trim() || current === prevAuto ? autoTitle(next, nextType, nextFocus) : current,
     );
   }
 
   function changeType(next: SessionType) {
+    const prevAuto = autoTitle(sport, sessionType, focus);
     setSessionType(next);
     setTitle((current) =>
-      !current.trim() || current === t(`plans.sessionTypes.${sessionType}`)
-        ? t(`plans.sessionTypes.${next}`)
-        : current,
+      !current.trim() || current === prevAuto ? autoTitle(sport, next, focus) : current,
+    );
+  }
+
+  function toggleFocus(key: SessionFocus) {
+    const prevAuto = autoTitle(sport, sessionType, focus);
+    const nextFocus = multiFocus
+      ? focus.includes(key)
+        ? focus.filter((entry) => entry !== key)
+        : [...focus, key]
+      : [key];
+    setFocus(nextFocus);
+    setTitle((current) =>
+      !current.trim() || current === prevAuto ? autoTitle(sport, sessionType, nextFocus) : current,
     );
   }
 
@@ -245,6 +289,7 @@ export function SessionEditorSheet({
       date,
       sport,
       sessionType,
+      focus: focus.length > 0 ? focus : undefined,
       title: title.trim(),
       description: description.trim() || undefined,
       items: resolved,
@@ -299,13 +344,37 @@ export function SessionEditorSheet({
           </div>
         </Field>
 
-        <Field label={t('plans.sessionType')}>
-          <Select
-            value={sessionType}
-            onChange={(value) => changeType(value as SessionType)}
-            options={typeOptions}
-            ariaLabel={t('plans.sessionType')}
-          />
+        <Field label={typeFieldLabel}>
+          {focusOptions.length > 0 ? (
+            <>
+              <div className="flex flex-wrap gap-1.5">
+                {focusOptions.map((option) => (
+                  <Chip
+                    key={option}
+                    active={focus.includes(option)}
+                    onClick={() => toggleFocus(option)}
+                  >
+                    {t(`plans.sessionFocus.${option}`)}
+                  </Chip>
+                ))}
+              </div>
+              {multiFocus && (
+                <p className="mt-1 text-[11px] text-text-3">{t('plans.multiSelectHint')}</p>
+              )}
+            </>
+          ) : (
+            <div className="flex flex-wrap gap-1.5">
+              {singleTypeOptions.map((option) => (
+                <Chip
+                  key={option}
+                  active={sessionType === option}
+                  onClick={() => changeType(option)}
+                >
+                  {t(`plans.sessionTypes.${option}`)}
+                </Chip>
+              ))}
+            </div>
+          )}
         </Field>
 
         <Field label={t('plans.sessionTitle')}>

@@ -1,33 +1,40 @@
 import { v4 as uuidv4 } from 'uuid';
-import type { SportType } from '../models/activity';
-import type { Plan, PlanGoalType, PlanSession, SessionType } from '../models/plan';
+import type { SportType, StrengthBodyGroup } from '../models/activity';
+import type {
+  FootballFocus,
+  Plan,
+  PlanGoalType,
+  PlanSession,
+  SessionFocus,
+  SessionType,
+} from '../models/plan';
+import { STRENGTH_GROUPS } from '../gym/catalog';
 import { PLAN_RULES, validatePlanConstraints, type PlanViolation } from './constraints';
 
-export const PLAN_SESSION_SPORTS: SportType[] = [
-  'running',
-  'football',
-  'strength',
-  'hiking',
-  'cycling',
-  'other',
-];
+export const PLAN_SESSION_SPORTS: SportType[] = ['running', 'football', 'strength'];
 
-export const SESSION_TYPES: SessionType[] = [
+export const RUNNING_SESSION_TYPES: SessionType[] = [
   'easy',
   'long',
   'tempo',
   'interval',
   'recovery',
   'race_pace',
-  'strength',
-  'match',
-  'cross_training',
-  'rest',
 ];
+
+export const FOOTBALL_FOCUSES: FootballFocus[] = [
+  'shooting',
+  'ball_control',
+  'weak_foot',
+  'passing',
+  'conditioning',
+];
+
+export const STRENGTH_FOCUSES: StrengthBodyGroup[] = STRENGTH_GROUPS;
 
 const DEFAULT_SESSION_TYPE: Record<SportType, SessionType> = {
   running: 'easy',
-  football: 'match',
+  football: 'football',
   strength: 'strength',
   hiking: 'cross_training',
   cycling: 'cross_training',
@@ -93,6 +100,27 @@ export function datesBetween(startDate: string, endDate: string): string[] {
 
 export function defaultSessionType(sport: SportType): SessionType {
   return DEFAULT_SESSION_TYPE[sport] ?? 'cross_training';
+}
+
+export function sessionTypesForSport(sport: SportType): SessionType[] {
+  if (sport === 'running') return RUNNING_SESSION_TYPES;
+  if (sport === 'football') return ['football'];
+  if (sport === 'strength') return ['strength'];
+  return ['cross_training'];
+}
+
+export function focusOptionsForSport(sport: SportType): SessionFocus[] {
+  if (sport === 'football') return FOOTBALL_FOCUSES;
+  if (sport === 'strength') return STRENGTH_FOCUSES;
+  return [];
+}
+
+export function isMultiFocusSport(sport: SportType): boolean {
+  return sport === 'football';
+}
+
+export function defaultFocusForSport(sport: SportType): SessionFocus[] {
+  return sport === 'strength' ? ['upper'] : [];
 }
 
 export function nextOrderForDate(

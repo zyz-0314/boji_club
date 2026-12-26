@@ -509,6 +509,9 @@
     "sessionDate": "日期",
     "sessionSport": "运动",
     "sessionType": "课次类型",
+    "sessionContent": "训练内容",
+    "sessionGroup": "训练分类",
+    "multiSelectHint": "可多选",
     "sessionTitle": "课次标题",
     "sessionDescription": "描述",
     "strengthItems": "力量动作",
@@ -538,9 +541,21 @@
       "recovery": "恢复跑",
       "race_pace": "比赛配速",
       "strength": "力量训练",
+      "football": "足球训练",
       "match": "比赛",
       "cross_training": "交叉训练",
       "rest": "休息"
+    },
+    "sessionFocus": {
+      "shooting": "射门",
+      "ball_control": "控球",
+      "weak_foot": "逆足",
+      "passing": "传球",
+      "conditioning": "体能",
+      "upper": "上半身",
+      "lower": "下半身",
+      "core": "核心",
+      "functional": "功能性训练"
     },
     "violations": {
       "duration_out_of_range": "计划长度需在 7–14 天之间",

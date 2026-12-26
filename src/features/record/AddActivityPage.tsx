@@ -79,7 +79,7 @@ const SPORTS: { sport: SportType; enabled: boolean }[] = [
   { sport: 'referee', enabled: true },
   { sport: 'strength', enabled: true },
   { sport: 'cycling', enabled: false },
-  { sport: 'hiking', enabled: true },
+  { sport: 'hiking', enabled: false },
 ];
 const SPLIT_SPORTS: SportType[] = ['running', 'football', 'hiking'];
 const RACE_SPORTS: SportType[] = ['running', 'football', 'referee'];

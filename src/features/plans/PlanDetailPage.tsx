@@ -28,6 +28,7 @@ import { Sheet } from '@/shared/components/Sheet';
 import { StatTile } from '@/shared/components/StatTile';
 import { cn } from '@/shared/cn';
 import { SessionEditorSheet, type SessionDraftValue } from './SessionEditorSheet';
+import { sessionTypeLabel } from './sessionLabels';
 
 const STATUS_STYLE: Record<SessionStatus, string> = {
   planned: 'bg-accent-muted text-accent-text',
@@ -157,6 +158,7 @@ export function PlanDetailPage() {
         ...datePatch,
         sport: value.sport,
         sessionType: value.sessionType,
+        focus: value.focus,
         title: value.title,
         description: value.description,
         items: value.items,
@@ -170,6 +172,7 @@ export function PlanDetailPage() {
         order: nextOrderForDate(sessions, value.date),
         sport: value.sport,
         sessionType: value.sessionType,
+        focus: value.focus,
         title: value.title,
         description: value.description,
         items: value.items,
@@ -320,6 +323,9 @@ export function PlanDetailPage() {
                                 </span>
                               )}
                             </div>
+                            <p className="mt-0.5 text-[11px] text-text-3">
+                              {t(`sports.${session.sport}`)} · {sessionTypeLabel(session, t)}
+                            </p>
                             {session.description && (
                               <p className="mt-0.5 text-[11.5px] leading-relaxed text-text-2">
                                 {session.description}

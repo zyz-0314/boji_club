@@ -27,6 +27,7 @@ import { Select } from '@/shared/components/Select';
 import { SessionIcon } from '@/shared/components/SessionIcon';
 import { cn } from '@/shared/cn';
 import { SessionEditorSheet, type SessionDraftValue } from './SessionEditorSheet';
+import { sessionTypeLabel } from './sessionLabels';
 
 function shiftDate(date: string, days: number): string {
   const [year, month, day] = date.split('-').map(Number);
@@ -135,6 +136,7 @@ export function PlanEditorPage() {
           order: nextOrderForDate(current, value.date),
           sport: value.sport,
           sessionType: value.sessionType,
+          focus: value.focus,
           title: value.title,
           description: value.description,
           items: value.items,
@@ -285,8 +287,7 @@ export function PlanEditorPage() {
                             {session.title || t(`plans.sessionTypes.${session.sessionType}`)}
                           </div>
                           <div className="truncate text-[11px] text-text-3">
-                            {t(`sports.${session.sport}`)} ·{' '}
-                            {t(`plans.sessionTypes.${session.sessionType}`)}
+                            {t(`sports.${session.sport}`)} · {sessionTypeLabel(session, t)}
                           </div>
                         </div>
                         <button

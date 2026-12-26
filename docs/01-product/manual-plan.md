@@ -62,9 +62,9 @@
 | 字段 | 规则 | 备注 |
 | --- | --- | --- |
 | 日期 | 必填，限制在计划起止内 | 编辑时改日期视为改期，见 §4 |
-| 运动 | running / football / strength / hiking / cycling / other | chips + `SportIcon` |
-| 课次类型 | `SessionType` 全量 | 选择运动后给默认类型：跑步 easy、健身 strength、足球 match、其他 cross_training |
-| 标题 | 必填 | 切换类型且标题为空时，填入该类型的默认标题 |
+| 运动 | 仅 running（跑步）/ football（足球）/ strength（健身） | chips + `SportIcon`；不再提供徒步 / 骑行 / 其他 |
+| 课次类型 | 按运动切换呈现 | 跑步：单选 `easy` / `long` / `tempo` / `interval` / `recovery` / `race_pace`；足球：多选训练内容 `focus`（射门 `shooting` / 控球 `ball_control` / 逆足 `weak_foot` / 传球 `passing` / 体能 `conditioning`），`sessionType = 'football'`；健身：单选训练分类 `focus`（`upper` / `lower` / `core` / `functional`），`sessionType = 'strength'`，默认 `upper` |
+| 标题 | 必填 | 切换运动 / 类型 / 训练内容且标题为空或仍是自动标题时，自动填入默认标题（跑步 = 类型名，足球 = 已选训练内容用 ` / ` 连接，未选则为「足球训练」，健身 = 「力量训练」） |
 | 描述 | 可选 | `TextArea` |
 | 力量动作 | 仅 `strength` 显示 | 见下 |
 
@@ -154,13 +154,14 @@ interface PlanStore {
 
 - `coachStyles.manual`：自定义 / Custom
 - `plans.*`：`createTitle`、`basicInfo`、`goalType`、`goalRace`、`goalFitness`、`goalGeneral`、`targetRace`、`goalDescription`、`startDate`、`endDate`、`dayCount`、`rangeHint`、`schedule`、`addSession`、`editSession`、`deleteSession`、`deletePlan`、`deletePlanDesc`、`moveSession`、`rescheduleTitle`、`sessionDate`、`sessionSport`、`sessionType`、`sessionTitle`、`sessionDescription`、`strengthItems`、`addExercise`、`exerciseName`、`sets`、`amount`、`unit`、`weight`、`unitReps`、`unitDuration`、`unitDistance`、`savePlan`、`saveAnyway`、`warningsTitle`、`emptySchedule`、`restDay`、`leaveTitle`、`leaveDesc`、`noSessions`、`planNotFound`
-- `plans.sessionTypes.*`：`easy`、`long`、`tempo`、`interval`、`recovery`、`race_pace`、`strength`、`match`、`cross_training`、`rest`
+- `plans.sessionTypes.*`：`easy`、`long`、`tempo`、`interval`、`recovery`、`race_pace`、`strength`、`football`、`match`、`cross_training`、`rest`
+- `plans.sessionFocus.*`：`shooting`、`ball_control`、`weak_foot`、`passing`、`conditioning`、`upper`、`lower`、`core`、`functional`
 - `plans.violations.*`：`duration_out_of_range`、`missing_rest_day`、`hard_sessions_too_close`、`missing_taper`、`unavailable_day`、`missing_fields`
 
 ## 8. 测试
 
 - `tests/plans/localStore.test.ts`：创建 / 读取 / 更新 / 添加 / 删除课次 / 归档 / 删除计划；持久化到 mock localStorage；`order` 与 `rescheduledFrom` 写入正确。
-- `tests/plans/draft.test.ts`：纯函数负责把编辑态转成 `Plan + PlanSession[]`，校验必填项、日期范围、默认标题、力量动作映射。
+- `tests/plans/draft.test.ts`：纯函数负责把编辑态转成 `Plan + PlanSession[]`，校验必填项、日期范围、默认标题、按运动映射课次类型 / 训练内容、力量动作映射。
 - 复用 `tests/plans/constraints.test.ts`；新增「违规仍返回可保存结果」的辅助函数测试。
 - `npm run typecheck`、`npm test`、`npm run i18n`（如脚本存在则跑 parity）。
 

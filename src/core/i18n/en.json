@@ -509,6 +509,9 @@
     "sessionDate": "Date",
     "sessionSport": "Sport",
     "sessionType": "Session type",
+    "sessionContent": "Training focus",
+    "sessionGroup": "Training group",
+    "multiSelectHint": "Select all that apply",
     "sessionTitle": "Session title",
     "sessionDescription": "Description",
     "strengthItems": "Strength exercises",
@@ -538,9 +541,21 @@
       "recovery": "Recovery run",
       "race_pace": "Race pace",
       "strength": "Strength",
+      "football": "Football training",
       "match": "Match",
       "cross_training": "Cross-training",
       "rest": "Rest"
+    },
+    "sessionFocus": {
+      "shooting": "Shooting",
+      "ball_control": "Ball control",
+      "weak_foot": "Weak foot",
+      "passing": "Passing",
+      "conditioning": "Conditioning",
+      "upper": "Upper body",
+      "lower": "Lower body",
+      "core": "Core",
+      "functional": "Functional"
     },
     "violations": {
       "duration_out_of_range": "Plan length must be 7–14 days",

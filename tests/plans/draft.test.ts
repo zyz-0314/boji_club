@@ -1,14 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import type { PlanSession } from '../../src/core/models/plan';
 import {
+  PLAN_SESSION_SPORTS,
   applySessionDate,
   buildPlanFromDraft,
   datesBetween,
+  defaultFocusForSport,
   defaultSessionType,
+  focusOptionsForSport,
+  isMultiFocusSport,
   isPlanRangeValid,
   nextOrderForDate,
   planDayCount,
   reviewDraft,
+  sessionTypesForSport,
   type PlanDraftMeta,
 } from '../../src/core/plans/draft';
 
@@ -55,9 +60,40 @@ describe('plan draft helpers', () => {
   it('maps sports to sensible default session types', () => {
     expect(defaultSessionType('running')).toBe('easy');
     expect(defaultSessionType('strength')).toBe('strength');
-    expect(defaultSessionType('football')).toBe('match');
+    expect(defaultSessionType('football')).toBe('football');
     expect(defaultSessionType('hiking')).toBe('cross_training');
     expect(defaultSessionType('other')).toBe('cross_training');
+  });
+
+  it('offers sport-specific options', () => {
+    expect(PLAN_SESSION_SPORTS).toEqual(['running', 'football', 'strength']);
+
+    expect(sessionTypesForSport('running')).toEqual([
+      'easy',
+      'long',
+      'tempo',
+      'interval',
+      'recovery',
+      'race_pace',
+    ]);
+    expect(sessionTypesForSport('football')).toEqual(['football']);
+    expect(sessionTypesForSport('strength')).toEqual(['strength']);
+
+    expect(focusOptionsForSport('running')).toEqual([]);
+    expect(focusOptionsForSport('football')).toEqual([
+      'shooting',
+      'ball_control',
+      'weak_foot',
+      'passing',
+      'conditioning',
+    ]);
+    expect(focusOptionsForSport('strength')).toEqual(['upper', 'lower', 'core', 'functional']);
+    expect(isMultiFocusSport('football')).toBe(true);
+    expect(isMultiFocusSport('running')).toBe(false);
+    expect(isMultiFocusSport('strength')).toBe(false);
+    expect(defaultFocusForSport('running')).toEqual([]);
+    expect(defaultFocusForSport('football')).toEqual([]);
+    expect(defaultFocusForSport('strength')).toEqual(['upper']);
   });
 
   it('finds the next order per date and stores reschedule origin', () => {
@@ -115,7 +151,15 @@ describe('plan draft helpers', () => {
   it('builds a manual plan and normalizes sessions', () => {
     const built = buildPlanFromDraft(meta(), [
       session({ id: 'b', date: '2026-12-14', order: 5 }),
-      session({ id: 'a', date: '2026-12-13', order: 3 }),
+      session({
+        id: 'a',
+        date: '2026-12-13',
+        order: 3,
+        sport: 'football',
+        sessionType: 'football',
+        focus: ['shooting', 'passing'],
+        title: '射门 / 传球',
+      }),
     ]);
 
     expect(built.plan.source).toBe('manual');
@@ -124,6 +168,7 @@ describe('plan draft helpers', () => {
     expect(built.sessions.every((entry) => entry.planId === built.plan.id)).toBe(true);
     expect(built.sessions[0]?.date).toBe('2026-12-13');
     expect(built.sessions[0]?.order).toBe(0);
+    expect(built.sessions[0]?.focus).toEqual(['shooting', 'passing']);
     expect(built.sessions[1]?.order).toBe(0);
   });
 });

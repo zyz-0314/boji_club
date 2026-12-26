@@ -1,4 +1,4 @@
-import type { SportType } from './activity';
+import type { SportType, StrengthBodyGroup } from './activity';
 
 export type PlanGoalType = 'race' | 'fitness' | 'general';
 export type PlanSource = 'ai' | 'manual';
@@ -38,9 +38,19 @@ export type SessionType =
   | 'recovery'
   | 'race_pace'
   | 'strength'
+  | 'football'
   | 'match'
   | 'cross_training'
   | 'rest';
+
+export type FootballFocus =
+  | 'shooting'
+  | 'ball_control'
+  | 'weak_foot'
+  | 'passing'
+  | 'conditioning';
+
+export type SessionFocus = FootballFocus | StrengthBodyGroup;
 
 export interface SessionTarget {
   durationSec?: number;
@@ -68,6 +78,8 @@ export interface PlanSession {
   order: number;
   sport: SportType;
   sessionType: SessionType;
+  /** 按运动选择的训练重点：足球为多选训练内容，健身为训练分类。 */
+  focus?: SessionFocus[];
   title: string;
   description?: string;
   target?: SessionTarget;
