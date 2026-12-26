@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ChevronLeft, Info, Pin, Plus, Trash2, X } from 'lucide-react';
+import { ChevronLeft, Pin, Plus, Trash2, X } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 import {
   type Activity,
@@ -964,11 +964,6 @@ export function AddActivityPage() {
           </div>
         </div>
       </section>
-
-      <div className="mb-3 flex items-start gap-1.5 rounded-md border border-border-soft bg-surface px-2.5 py-2 text-[11px] text-text-3">
-        <Info size={13} strokeWidth={1.8} className="mt-0.5 shrink-0" />
-        {t('common.previewOnly')}
-      </div>
 
       <div className="flex flex-col gap-3">
         <FormSection title={t('add.recordTypeAndSport')} columns={2}>
