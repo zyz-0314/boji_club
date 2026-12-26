@@ -354,6 +354,7 @@
     "detailTitle": "活动详情",
     "metrics": "核心指标",
     "exercises": "动作明细",
+    "splitCount": "{{count}} 段",
     "repsUnit": "次",
     "duration": "时长",
     "distance": "距离",

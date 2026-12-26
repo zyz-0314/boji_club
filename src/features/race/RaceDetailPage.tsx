@@ -10,6 +10,7 @@ import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { StatTile } from '@/shared/components/StatTile';
 import { SportIcon } from '@/shared/components/SportIcon';
+import { SplitsPanel } from '@/shared/components/SplitsPanel';
 import { TagLinks } from '@/shared/components/TagLinks';
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
@@ -44,6 +45,10 @@ export function RaceDetailPage() {
     activities.find((a) => a.kind === 'race')!;
   const race = activity.race;
   const football = activity.sportData.sport === 'football' ? activity.sportData.data : undefined;
+  const splits =
+    activity.sportData.sport === 'running' || activity.sportData.sport === 'football'
+      ? activity.sportData.data.splits
+      : undefined;
   const raceLabel = activity.raceTypeLabel ?? t('common.race');
   const [confirmOpen, setConfirmOpen] = useState(false);
 
@@ -352,6 +357,8 @@ export function RaceDetailPage() {
           </div>
         </Block>
       )}
+
+      <SplitsPanel splits={splits ?? []} sport={activity.sport} />
 
       {(race?.weather || race?.courseProfile) && (
         <Block title={t('race.weather')}>

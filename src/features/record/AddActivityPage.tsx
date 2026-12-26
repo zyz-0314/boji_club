@@ -302,7 +302,7 @@ export function AddActivityPage() {
       : [],
   );
   const [splits, setSplits] = useState<SplitRow[]>(() =>
-    (editingRunning?.splits ?? []).map((split) => ({
+    (editingRunning?.splits ?? editingFootball?.splits ?? []).map((split) => ({
       distance: split.distanceM ? (split.distanceM / 1000).toFixed(2) : '',
       time: split.durationSec ? durationInput(split.durationSec) : '',
       pace: split.avgPaceSecPerKm != null ? String(split.avgPaceSecPerKm) : '',
@@ -812,7 +812,10 @@ export function AddActivityPage() {
         : sport === 'football'
           ? {
               sport: 'football',
-              data: hasScore ? { score: { us: scoreParts[0], them: scoreParts[1] } } : {},
+              data: {
+                ...(hasScore ? { score: { us: scoreParts[0], them: scoreParts[1] } } : {}),
+                splits: splitRows,
+              },
             }
           : sport === 'referee'
             ? {

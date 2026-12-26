@@ -98,6 +98,7 @@ export interface FootballData {
   keyEvents?: string[];
   venue?: string;
   surface?: 'grass' | 'artificial' | 'indoor' | 'other';
+  splits?: Split[];
 }
 
 export type ExerciseFeeling = 'easy' | 'challenging' | 'hard' | 'pain';

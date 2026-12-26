@@ -9,6 +9,7 @@ import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { StatTile } from '@/shared/components/StatTile';
 import { SportIcon } from '@/shared/components/SportIcon';
+import { SplitsPanel } from '@/shared/components/SplitsPanel';
 import { TagLinks } from '@/shared/components/TagLinks';
 
 function IconButton({
@@ -40,6 +41,10 @@ export function ActivityDetailPage() {
   const activities = allActivities();
   const activity = activities.find((a) => a.id === id) ?? activities.find((a) => a.kind === 'training')!;
   const strength = activity.sportData.sport === 'strength' ? activity.sportData.data : undefined;
+  const splits =
+    activity.sportData.sport === 'running' || activity.sportData.sport === 'football'
+      ? activity.sportData.data.splits
+      : undefined;
   const strengthPartsLabel = strength
     ? strength.bodyParts?.length
       ? strength.bodyParts.map((part) => t(`strengthBodyParts.${part}`)).join(' / ')
@@ -122,6 +127,8 @@ export function ActivityDetailPage() {
           )}
         </div>
       </section>
+
+      <SplitsPanel splits={splits ?? []} sport={activity.sport} />
 
       {strength && strength.exercises.length > 0 && (
         <section className="panel mb-3">

@@ -194,6 +194,7 @@ export interface FootballData {
   keyEvents?: string[];          // 进球、助攻、失误等时间点描述
   venue?: string;
   surface?: 'grass' | 'artificial' | 'indoor' | 'other';
+  splits?: Split[];              // 分段详情（与跑步同结构）
 }
 ```
 

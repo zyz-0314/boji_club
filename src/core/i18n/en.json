@@ -354,6 +354,7 @@
     "detailTitle": "Activity",
     "metrics": "Metrics",
     "exercises": "Exercises",
+    "splitCount": "{{count}} splits",
     "repsUnit": "reps",
     "duration": "Duration",
     "distance": "Distance",
