@@ -19,7 +19,10 @@ import {
   eventForActivity,
   loadRefereeEvents,
 } from '@/core/refereeEvents/store';
-import { sortRefereeEvents } from '@/core/refereeEvents/calc';
+import {
+  eventOverlapsDateRange,
+  sortRefereeEvents,
+} from '@/core/refereeEvents/calc';
 import { RefereeEventsPanel } from './RefereeEventsPanel';
 import { RefereeEventSheet } from './RefereeEventSheet';
 
@@ -123,6 +126,40 @@ export function HistoryPage() {
     return [...map.entries()];
   }, [filtered]);
 
+  const eventTimeBounds = useMemo(() => {
+    const now = new Date();
+    if (time === 'thisMonth') {
+      return { from: dateInput(new Date(now.getFullYear(), now.getMonth(), 1)) };
+    }
+    if (time === 'last3Months') {
+      const from = new Date(now);
+      from.setDate(from.getDate() - 90);
+      return { from: dateInput(from) };
+    }
+    if (time === 'thisYear') {
+      return { from: dateInput(new Date(now.getFullYear(), 0, 1)) };
+    }
+    if (time === 'custom') {
+      if (!rangeFrom && !rangeTo) return null;
+      return { from: rangeFrom || undefined, to: rangeTo || undefined };
+    }
+    return null;
+  }, [time, rangeFrom, rangeTo]);
+
+  const visibleEvents = useMemo(
+    () =>
+      eventTimeBounds
+        ? events.filter((event) => eventOverlapsDateRange(event, activities, eventTimeBounds))
+        : events,
+    [events, activities, eventTimeBounds],
+  );
+
+  function clearTimeFilter() {
+    setTime('all');
+    setRangeFrom('');
+    setRangeTo('');
+  }
+
   return (
     <div>
       <PageHeader title={t('history.title')} />
@@ -179,77 +216,79 @@ export function HistoryPage() {
         </div>
       )}
 
-      <div className="mb-2 flex flex-wrap items-center gap-1.5">
-        {(['all', 'running', 'football', 'referee', 'strength', 'hiking'] as const).map((s) => (
-          <Chip
-            key={s}
-            active={sport === s}
-            dotColor={s === 'all' ? undefined : `var(${sportColorVar(s)})`}
-            onClick={() => {
-              setSport(s);
-              if (s !== 'referee') setRefereeTab('records');
-            }}
-            className="h-7"
-          >
-            {s === 'all' ? t('common.all') : t(`sports.${s}`)}
-          </Chip>
-        ))}
-        {!eventsView && (
-          <div
-            key="records-filters"
-            className={cn('flex min-w-0 flex-1 flex-wrap items-center gap-1.5', viewClass)}
-          >
-            <span className="mx-1 h-4 w-px bg-border" />
-            <ListFilter size={13} strokeWidth={1.8} className="text-text-3" />
-            <Select
-              size="sm"
-              value={time}
-              onChange={(value) => {
-                const next = value as TimeFilter;
-                if (next === 'custom' && !rangeFrom && !rangeTo) {
-                  const today = new Date();
-                  const from = new Date(today);
-                  from.setDate(from.getDate() - 29);
-                  setRangeFrom(dateInput(from));
-                  setRangeTo(dateInput(today));
-                }
-                setTime(next);
+      <div className="mb-2 flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+          {(['all', 'running', 'football', 'referee', 'strength', 'hiking'] as const).map((s) => (
+            <Chip
+              key={s}
+              active={sport === s}
+              dotColor={s === 'all' ? undefined : `var(${sportColorVar(s)})`}
+              onClick={() => {
+                setSport(s);
+                if (s !== 'referee') setRefereeTab('records');
               }}
-              ariaLabel={t('history.filterTime')}
-              wrapperClassName="shrink-0"
-              className="w-auto"
-              options={[
-                { value: 'all', label: t('history.allTime') },
-                { value: 'thisMonth', label: t('history.thisMonth') },
-                { value: 'last3Months', label: t('history.last3Months') },
-                { value: 'thisYear', label: t('history.thisYear') },
-                { value: 'custom', label: t('history.customRange') },
-              ]}
-            />
-            {time === 'custom' && (
-              <div className="flex items-center gap-1">
-                <DatePicker
-                  value={rangeFrom}
-                  onChange={setRangeFrom}
-                  max={rangeTo || undefined}
-                  ariaLabel={t('history.rangeFrom')}
-                  wrapperClassName="w-[122px] shrink-0"
-                  className="h-7 px-1.5 text-[11.5px]"
-                />
-                <span className="text-[11px] text-text-3">–</span>
-                <DatePicker
-                  value={rangeTo}
-                  onChange={setRangeTo}
-                  min={rangeFrom || undefined}
-                  ariaLabel={t('history.rangeTo')}
-                  wrapperClassName="w-[122px] shrink-0"
-                  className="h-7 px-1.5 text-[11.5px]"
-                />
-              </div>
-            )}
-            <span className="ml-auto text-[11px] text-text-3 num">{filtered.length}</span>
-          </div>
-        )}
+              className="h-7"
+            >
+              {s === 'all' ? t('common.all') : t(`sports.${s}`)}
+            </Chip>
+          ))}
+        </div>
+        <div
+          key="history-filters"
+          className={cn('flex min-w-0 flex-wrap items-center gap-1.5 sm:flex-1', viewClass)}
+        >
+          <span className="hidden h-4 w-px bg-border sm:mx-1 sm:block" />
+          <ListFilter size={13} strokeWidth={1.8} className="shrink-0 text-text-3" />
+          <Select
+            size="sm"
+            value={time}
+            onChange={(value) => {
+              const next = value as TimeFilter;
+              if (next === 'custom' && !rangeFrom && !rangeTo) {
+                const today = new Date();
+                const from = new Date(today);
+                from.setDate(from.getDate() - 29);
+                setRangeFrom(dateInput(from));
+                setRangeTo(dateInput(today));
+              }
+              setTime(next);
+            }}
+            ariaLabel={t('history.filterTime')}
+            wrapperClassName="shrink-0"
+            className="w-auto"
+            options={[
+              { value: 'all', label: t('history.allTime') },
+              { value: 'thisMonth', label: t('history.thisMonth') },
+              { value: 'last3Months', label: t('history.last3Months') },
+              { value: 'thisYear', label: t('history.thisYear') },
+              { value: 'custom', label: t('history.customRange') },
+            ]}
+          />
+          <span className="ml-auto shrink-0 text-[11px] text-text-3 num sm:order-last">
+            {eventsView ? visibleEvents.length : filtered.length}
+          </span>
+          {time === 'custom' && (
+            <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 sm:flex sm:w-auto sm:flex-none">
+              <DatePicker
+                value={rangeFrom}
+                onChange={setRangeFrom}
+                max={rangeTo || undefined}
+                ariaLabel={t('history.rangeFrom')}
+                wrapperClassName="min-w-0 sm:w-[122px] sm:shrink-0"
+                className="h-7 w-full px-1.5 text-[11.5px]"
+              />
+              <span className="text-[11px] text-text-3">–</span>
+              <DatePicker
+                value={rangeTo}
+                onChange={setRangeTo}
+                min={rangeFrom || undefined}
+                ariaLabel={t('history.rangeTo')}
+                wrapperClassName="min-w-0 sm:w-[122px] sm:shrink-0"
+                className="h-7 w-full px-1.5 text-[11.5px]"
+              />
+            </div>
+          )}
+        </div>
       </div>
 
       {sport === 'referee' && (
@@ -272,13 +311,28 @@ export function HistoryPage() {
 
       <div key={eventsView ? 'events' : 'records'} className={viewClass}>
         {eventsView ? (
-          <RefereeEventsPanel
-            activities={activities}
-            events={events}
-            onChanged={reloadEvents}
-            onCreate={() => setEventSheet({})}
-            onEdit={(event) => setEventSheet({ event })}
-          />
+          events.length > 0 && visibleEvents.length === 0 ? (
+            <div className="panel mt-3">
+              <EmptyState
+                icon={Search}
+                title={t('history.noResults')}
+                description={t('history.emptyDesc')}
+                action={
+                  <button type="button" className="btn-secondary" onClick={clearTimeFilter}>
+                    {t('history.clearFilters')}
+                  </button>
+                }
+              />
+            </div>
+          ) : (
+            <RefereeEventsPanel
+              activities={activities}
+              events={visibleEvents}
+              onChanged={reloadEvents}
+              onCreate={() => setEventSheet({})}
+              onEdit={(event) => setEventSheet({ event })}
+            />
+          )
         ) : groups.length === 0 ? (
         <div className="panel mt-3">
           {activities.length === 0 ? (

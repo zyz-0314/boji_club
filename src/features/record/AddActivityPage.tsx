@@ -70,6 +70,8 @@ import { DatePicker } from '@/shared/components/DatePicker';
 import { Chip } from '@/shared/components/Chip';
 import { SegmentedControl } from '@/shared/components/SegmentedControl';
 import { SportIcon, sportColorVar } from '@/shared/components/SportIcon';
+import { useKeyboardOpen } from '@/shared/hooks/useKeyboardOpen';
+import { cn } from '@/shared/cn';
 import { FormSection, RatingScale } from './parts';
 
 const WORKOUT_TYPES = ['easy', 'long', 'tempo', 'interval', 'recovery', 'race_pace', 'other'] as const;
@@ -230,6 +232,7 @@ const IMPROVEMENTS = [
 export function AddActivityPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const keyboardOpen = useKeyboardOpen();
   const { sport: sportParam, id: editId } = useParams();
   const [params] = useSearchParams();
   const editing = editId ? allActivities().find((entry) => entry.id === editId) : undefined;
@@ -1823,7 +1826,14 @@ export function AddActivityPage() {
         </FormSection>
       </div>
 
-      <div className="sticky bottom-[58px] z-20 mt-4 flex gap-1.5 border-t border-border bg-bg/95 py-2.5 backdrop-blur md:-mx-6 md:px-6 lg:bottom-0">
+      <div
+        className={cn(
+          'sticky z-20 mt-4 -mx-4 flex gap-1.5 border-t border-border bg-bg/95 px-4 py-2.5 backdrop-blur md:-mx-6 md:px-6 lg:bottom-0',
+          keyboardOpen
+            ? 'bottom-0'
+            : 'bottom-[calc(52px_+_env(safe-area-inset-bottom,0px))]',
+        )}
+      >
         <button type="button" className="btn-secondary flex-1" onClick={() => navigate(-1)}>
           {t('common.cancel')}
         </button>

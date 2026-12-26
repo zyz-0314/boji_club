@@ -12,6 +12,7 @@ import {
   eventAutoFee,
   eventEffectiveTime,
   eventEffectiveTotal,
+  eventOverlapsDateRange,
   eventStats,
   eventTeamNames,
   formatEventDateRange,
@@ -329,6 +330,30 @@ describe('referee event calculations', () => {
     const event = makeEvent({ activityIds: ['t1', 't2', 't3'] });
     expect(eventTeamNames(event, [t1, t2, t3])).toEqual(['城东 FC', '南山', '北岸']);
     expect(eventTeamNames(makeEvent({ activityIds: ['other'] }), [t1, t2, t3])).toEqual([]);
+  });
+
+  it('filters events by effective date range overlap', () => {
+    const event = makeEvent({ activityIds: ['m1', 'm2'] });
+    expect(eventEffectiveTime(event, activities)).toMatchObject({
+      startDate: '2026-03-01',
+      endDate: '2026-03-08',
+    });
+    expect(eventOverlapsDateRange(event, activities, { from: '2026-03-08' })).toBe(true);
+    expect(eventOverlapsDateRange(event, activities, { from: '2026-03-09' })).toBe(false);
+    expect(eventOverlapsDateRange(event, activities, { to: '2026-03-01' })).toBe(true);
+    expect(eventOverlapsDateRange(event, activities, { to: '2026-02-28' })).toBe(false);
+    expect(
+      eventOverlapsDateRange(event, activities, { from: '2026-03-04', to: '2026-03-04' }),
+    ).toBe(true);
+    const manual = makeEvent({
+      activityIds: ['m1'],
+      startDate: '2026-04-01',
+      endDate: '2026-04-10',
+    });
+    expect(eventOverlapsDateRange(manual, activities, { from: '2026-04-10' })).toBe(true);
+    expect(eventOverlapsDateRange(manual, activities, { to: '2026-04-10' })).toBe(true);
+    const noTime = makeEvent({ activityIds: [] });
+    expect(eventOverlapsDateRange(noTime, activities, { from: '2026-01-01' })).toBe(false);
   });
 
   it('summarizes events and sorts events with records first', () => {

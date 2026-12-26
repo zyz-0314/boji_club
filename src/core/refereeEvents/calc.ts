@@ -230,6 +230,20 @@ export function eventEffectiveTime(
   return { startDate: min, endDate: max, source: 'derived' };
 }
 
+export function eventOverlapsDateRange(
+  event: RefereeEvent,
+  activities: Activity[],
+  bounds: { from?: string; to?: string },
+): boolean {
+  const time = eventEffectiveTime(event, activities);
+  if (time.source === 'none' || !time.startDate) return false;
+  const start = time.startDate;
+  const end = time.endDate ?? time.startDate;
+  if (bounds.from && end < bounds.from) return false;
+  if (bounds.to && start > bounds.to) return false;
+  return true;
+}
+
 export function eventAutoFee(event: RefereeEvent, activities: Activity[]): RefereeEventAutoFee {
   const linked = associatedRefereeActivities(event, activities);
   const feeOf = (value: number | undefined) => value ?? 0;
