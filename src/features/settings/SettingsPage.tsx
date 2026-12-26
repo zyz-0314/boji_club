@@ -40,6 +40,7 @@ import { PwaInstallPanel } from './PwaInstallPanel';
 import { usePwaInstall } from '@/core/pwa/install';
 import { useSyncStatus } from './useSyncStatus';
 import { Field, TextArea, TextInput } from '@/shared/components/Field';
+import { SecretInput } from '@/shared/components/SecretInput';
 import { Select } from '@/shared/components/Select';
 import { SegmentedControl } from '@/shared/components/SegmentedControl';
 import { EmptyState } from '@/shared/components/EmptyState';
@@ -435,6 +436,7 @@ function SettingsDetail({ section }: { section: SectionKey }) {
     }
   });
   const [orderResetDone, setOrderResetDone] = useState(false);
+  const [corosToken, setCorosToken] = useState('');
 
   const back = () => navigate('/settings');
   const header = (title: string, description: string) => (
@@ -576,7 +578,11 @@ function SettingsDetail({ section }: { section: SectionKey }) {
                   <TextInput placeholder="https://…" />
                 </Field>
                 <Field label={t('settings.token')}>
-                  <TextInput type="password" placeholder="••••••••" autoComplete="off" />
+                  <SecretInput
+                    placeholder="••••••••"
+                    value={corosToken}
+                    onValueChange={setCorosToken}
+                  />
                 </Field>
               </div>
               <div className="mt-3 flex flex-wrap gap-1.5">
@@ -809,12 +815,10 @@ function AiSettingsSection() {
               hint={t('settings.apiKeyStorageHint')}
               className="sm:col-span-2"
             >
-              <TextInput
-                type="password"
+              <SecretInput
                 placeholder="sk-••••••••"
-                autoComplete="off"
                 value={settings.apiKey ?? ''}
-                onChange={(e) => patch({ apiKey: e.target.value })}
+                onValueChange={(value) => patch({ apiKey: value })}
               />
             </Field>
             <Field label={t('settings.temperature')} hint={t('settings.temperatureHint')}>

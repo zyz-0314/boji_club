@@ -8,6 +8,7 @@ import { loadProfile, saveProfile } from '@/core/profile/store';
 import { loadCoachSettings, PROVIDER_PRESETS, saveCoachSettings } from '@/core/ai/settings';
 import { useUiStore } from '@/core/theme/theme';
 import { Field, TextInput } from '@/shared/components/Field';
+import { SecretInput } from '@/shared/components/SecretInput';
 import { Select } from '@/shared/components/Select';
 import { Chip } from '@/shared/components/Chip';
 import { WeekdayPicker } from '@/shared/components/WeekdayPicker';
@@ -191,12 +192,10 @@ export function OnboardingPage() {
                 />
               </Field>
               <Field label={t('settings.apiKey')}>
-                <TextInput
-                  type="password"
+                <SecretInput
                   placeholder="sk-••••••••"
-                  autoComplete="off"
                   value={apiKey}
-                  onChange={(e) => setApiKey(e.target.value)}
+                  onValueChange={setApiKey}
                 />
               </Field>
               <p className="text-[11px] leading-relaxed text-text-3">

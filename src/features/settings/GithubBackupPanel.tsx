@@ -12,6 +12,7 @@ import {
 import type { SyncConfig } from '@/core/sync/types';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { Field, TextInput } from '@/shared/components/Field';
+import { SecretInput } from '@/shared/components/SecretInput';
 import { cn } from '@/shared/cn';
 import { useSyncStatus } from './useSyncStatus';
 
@@ -274,20 +275,19 @@ export function GithubBackupPanel({ onBack }: { onBack: () => void }) {
                 </div>
                 <Field label={t('settings.githubToken')}>
                   <div className="flex gap-1.5">
-                    <TextInput
-                      type="password"
-                      autoComplete="off"
-                      className="min-w-0 flex-1"
-                      placeholder={hasToken ? t('settings.githubTokenSaved') : t('settings.githubTokenPlaceholder')}
-                      value={tokenDraft}
-                      onChange={(e) => setTokenDraft(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                          void saveToken();
-                        }
-                      }}
-                    />
+                    <div className="min-w-0 flex-1">
+                      <SecretInput
+                        placeholder={hasToken ? t('settings.githubTokenSaved') : t('settings.githubTokenPlaceholder')}
+                        value={tokenDraft}
+                        onValueChange={setTokenDraft}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            void saveToken();
+                          }
+                        }}
+                      />
+                    </div>
                     <button
                       type="button"
                       className="btn-secondary shrink-0"
