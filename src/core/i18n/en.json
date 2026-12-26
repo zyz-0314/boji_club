@@ -654,6 +654,13 @@
     "temperatureHint": "Range 0 – 2. Lower values keep answers steady and grounded in your training data; higher values are more varied and creative. 0.2 – 0.7 is the sweet spot for coaching.",
     "coachStyle": "Coach style",
     "replyLength": "Reply length",
+    "unsavedChanges": "Unsaved changes",
+    "saved": "Saved",
+    "saveError": "Could not save. Check browser storage permissions.",
+    "discard": "Reset",
+    "discardTitle": "Discard unsaved changes?",
+    "discardDesc": "Your edits won't be saved if you leave.",
+    "discardAction": "Discard",
     "replyLengthHint": "Controls how long the coach's answers are. Greetings and small talk stay short regardless.",
     "replyLengthLevels": {
       "1": "Minimal",

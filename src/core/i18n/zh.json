@@ -654,6 +654,13 @@
     "temperatureHint": "范围 0 – 2。数值越低，回答越稳定、越贴近训练数据；数值越高，表达越发散有创意。教练场景建议 0.2 – 0.7。",
     "coachStyle": "教练风格",
     "replyLength": "回复长度",
+    "unsavedChanges": "有未保存的修改",
+    "saved": "已保存",
+    "saveError": "保存失败，请检查浏览器存储权限",
+    "discard": "还原",
+    "discardTitle": "放弃未保存的修改？",
+    "discardDesc": "离开后，这次修改不会保存。",
+    "discardAction": "放弃修改",
     "replyLengthHint": "控制教练每次回答的篇幅。寒暄与闲聊始终简短，不受影响。",
     "replyLengthLevels": {
       "1": "极简",

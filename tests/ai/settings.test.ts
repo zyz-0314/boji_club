@@ -81,4 +81,17 @@ describe('AI coach settings storage', () => {
     expect(store.getItem(API_KEY_STORAGE_KEY)).toBe('sk-legacy');
     expect(store.getItem('boji.coach')).not.toContain('sk-legacy');
   });
+
+  it('reports save success and failure', () => {
+    install();
+    expect(saveCoachSettings({ provider: 'deepseek', apiKey: 'sk-1' })).toBe(true);
+    vi.stubGlobal('localStorage', {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('QuotaExceededError');
+      },
+      removeItem: () => {},
+    });
+    expect(saveCoachSettings({ provider: 'deepseek' })).toBe(false);
+  });
 });

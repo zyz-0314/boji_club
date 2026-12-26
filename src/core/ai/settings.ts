@@ -75,23 +75,21 @@ export function loadCoachSettings(): CoachSettings {
   return { ...DEFAULT_COACH_SETTINGS, ...rest, apiKey: key };
 }
 
-export function saveCoachSettings(settings: CoachSettings): void {
+export function saveCoachSettings(settings: CoachSettings): boolean {
   const store = storage();
-  if (!store) return;
+  if (!store) return false;
   const { apiKey, ...rest } = settings;
   try {
     store.setItem(STORAGE_KEY, JSON.stringify(rest));
-  } catch {
-    // Private-mode storage failures must not break the form.
-  }
-  try {
     if (typeof apiKey === 'string') {
       const trimmed = apiKey.trim();
       if (trimmed) store.setItem(API_KEY_STORAGE_KEY, trimmed);
       else store.removeItem(API_KEY_STORAGE_KEY);
     }
+    return true;
   } catch {
     // Private-mode storage failures must not break the form.
+    return false;
   }
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useBlocker, useNavigate, useParams } from 'react-router-dom';
 import {
   ChevronDown,
   ChevronRight,
@@ -34,6 +34,7 @@ import { allRaceShortcuts } from '@/core/dev/raceShortcuts';
 import { listRecordTags } from '@/core/dev/recordTags';
 import { resetRaceTypeOrder } from '@/core/raceTypes/store';
 import { PageHeader } from '@/shared/components/PageHeader';
+import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { GithubBackupPanel } from './GithubBackupPanel';
 import { DataBackupPanel } from './DataBackupPanel';
 import { PwaInstallPanel } from './PwaInstallPanel';
@@ -729,17 +730,68 @@ const PROVIDER_LABELS: Record<(typeof PROVIDER_OPTIONS)[number], string> = {
 function AiSettingsSection() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [settings, setSettings] = useState<CoachSettings>(loadCoachSettings);
+  const [saved, setSaved] = useState<CoachSettings>(loadCoachSettings);
+  const [settings, setSettings] = useState<CoachSettings>(saved);
   const [testing, setTesting] = useState(false);
   const [result, setResult] = useState<TestResult | null>(null);
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [savedNotice, setSavedNotice] = useState(false);
+  const [saveError, setSaveError] = useState(false);
+  const [pendingExit, setPendingExit] = useState(false);
+
+  const dirty = JSON.stringify(settings) !== JSON.stringify(saved);
+  const blocker = useBlocker(dirty);
 
   useEffect(() => {
-    saveCoachSettings(settings);
-  }, [settings]);
+    if (blocker.state === 'blocked') setPendingExit(true);
+  }, [blocker.state]);
+
+  useEffect(() => {
+    if (!savedNotice) return;
+    const timer = window.setTimeout(() => setSavedNotice(false), 3_000);
+    return () => window.clearTimeout(timer);
+  }, [savedNotice]);
+
+  useEffect(() => {
+    if (!dirty) return;
+    const handler = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [dirty]);
 
   const patch = (next: Partial<CoachSettings>) => {
+    setSavedNotice(false);
+    setSaveError(false);
     setSettings((prev) => ({ ...prev, ...next }));
+  };
+
+  const save = () => {
+    const next: CoachSettings = { ...settings, apiKey: settings.apiKey?.trim() ?? '' };
+    if (!saveCoachSettings(next)) {
+      setSaveError(true);
+      return;
+    }
+    setSettings(next);
+    setSaved(next);
+    setSaveError(false);
+    setSavedNotice(true);
+  };
+
+  const resetDraft = () => {
+    setSettings(saved);
+    setSavedNotice(false);
+    setSaveError(false);
+    setResult(null);
+  };
+
+  const settleExit = (confirmed: boolean) => {
+    setPendingExit(false);
+    if (blocker.state !== 'blocked') return;
+    if (confirmed) blocker.proceed();
+    else blocker.reset();
   };
 
   const changeProvider = (provider: string) => {
@@ -968,6 +1020,44 @@ function AiSettingsSection() {
           )}
         </div>
       </Group>
+
+      <div className="sticky bottom-[58px] z-10 flex items-center justify-between gap-3 rounded-[2px] border border-border bg-surface px-3 py-2 lg:bottom-0">
+        <span role="status" className="min-w-0 flex-1 text-[11.5px]">
+          {saveError ? (
+            <span className="text-danger">{t('settings.saveError')}</span>
+          ) : dirty ? (
+            <span className="text-text-3">{t('settings.unsavedChanges')}</span>
+          ) : savedNotice ? (
+            <span className="text-success">{t('settings.saved')}</span>
+          ) : null}
+        </span>
+        {dirty && (
+          <button
+            type="button"
+            onClick={resetDraft}
+            className="btn-ghost h-9 shrink-0 px-3 text-[12px]"
+          >
+            {t('settings.discard')}
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={save}
+          disabled={!dirty}
+          className="btn-primary h-9 shrink-0 px-4 text-[12.5px] disabled:opacity-40"
+        >
+          {t('common.save')}
+        </button>
+      </div>
+
+      <ConfirmDialog
+        open={pendingExit}
+        title={t('settings.discardTitle')}
+        description={t('settings.discardDesc')}
+        confirmLabel={t('settings.discardAction')}
+        onCancel={() => settleExit(false)}
+        onConfirm={() => settleExit(true)}
+      />
     </div>
   );
 }
