@@ -955,33 +955,44 @@ export function ChatPage() {
         </aside>
 
         <div className="flex min-h-[calc(100dvh-9rem)] min-w-0 flex-1 flex-col lg:min-h-[calc(100dvh-8rem)]">
-          <PageHeader
-            title={t('chat.title')}
-            description={configured ? `${coachLabel} · ${coach.model ?? ''}` : coachLabel}
-            actions={
-              <>
-                <button
-                  type="button"
-                  onClick={() => setHistoryOpen(true)}
-                  disabled={busy}
-                  aria-label={t('chat.history')}
-                  className="btn-ghost h-8 px-2 text-[12px] lg:hidden"
-                >
-                  <History size={14} strokeWidth={1.8} />
-                  {t('chat.history')}
-                </button>
-                <button
-                  type="button"
-                  onClick={startNew}
-                  disabled={busy || !messages.length}
-                  className="btn-ghost h-8 px-2 text-[12px] disabled:opacity-40 lg:hidden"
-                >
-                  <Plus size={14} strokeWidth={1.8} />
-                  {t('chat.newChat')}
-                </button>
-              </>
-            }
-          />
+          <div className="sticky top-0 z-20 -mx-4 mb-3 flex items-center justify-between gap-2 border-b border-border-soft bg-bg/95 px-4 py-2 backdrop-blur lg:hidden">
+            <div className="min-w-0 flex-1">
+              <h1 className="truncate text-[17px] font-semibold leading-tight tracking-[-0.01em] text-text">
+                {t('chat.title')}
+              </h1>
+              <p className="truncate text-[10.5px] leading-tight text-text-3">
+                {configured ? `${coachLabel} · ${coach.model ?? ''}` : coachLabel}
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setHistoryOpen(true)}
+                disabled={busy}
+                aria-label={t('chat.history')}
+                className="btn-ghost h-9 px-2 text-[12px]"
+              >
+                <History size={14} strokeWidth={1.8} />
+                {t('chat.history')}
+              </button>
+              <button
+                type="button"
+                onClick={startNew}
+                disabled={busy || !messages.length}
+                className="btn-ghost h-9 px-2 text-[12px]"
+              >
+                <Plus size={14} strokeWidth={1.8} />
+                {t('chat.newChat')}
+              </button>
+            </div>
+          </div>
+
+          <div className="hidden lg:block">
+            <PageHeader
+              title={t('chat.title')}
+              description={configured ? `${coachLabel} · ${coach.model ?? ''}` : coachLabel}
+            />
+          </div>
 
       {!configured && (
         <div className="mb-3 flex items-start gap-1.5 rounded-md border border-border-soft bg-surface px-2.5 py-2 text-[11px] text-text-3">
