@@ -9,13 +9,8 @@ import { planStore } from '@/core/plans/localStore';
 import { activityFromPlanSession } from '@/core/dev/planActivity';
 import { allActivities, findSavedActivityByPlanSession, removeSavedActivity, saveActivity } from '@/core/dev/savedActivities';
 import { loadProfile } from '@/core/profile/store';
-import {
-  formatDistance,
-  formatDuration,
-  formatPace,
-  computeLoad,
-  computeStrengthLoad,
-} from '@/core/utils/format';
+import { formatPace, computeLoad, computeStrengthLoad } from '@/core/utils/format';
+import { activityRowMeta, activityRowTitle } from '@/shared/components/ActivityRow';
 import { Heatmap } from '@/shared/components/Heatmap';
 import type { HeatmapEntry } from '@/shared/components/Heatmap';
 
@@ -343,20 +338,15 @@ export function HomePage() {
 
   for (const activity of activities) {
     const date = new Date(activity.startAt);
-    const metrics = [
-      activity.distanceM ? formatDistance(activity.distanceM) : null,
-      activity.perceivedExertion != null ? `RPE ${activity.perceivedExertion}` : null,
-    ]
-      .filter(Boolean)
-      .join(' · ');
+    const sportLabel = t(`sports.${activity.sport}`);
     entries.push({
       key: activity.id,
       ts: date.getTime(),
       time: dateLabel(date, t),
       seq: `#${String(dayOfYear(date)).padStart(3, '0')}`,
-      title: activity.title ?? t(`sports.${activity.sport}`),
-      meta: `${t(`sports.${activity.sport}`)}${metrics ? ` · ${metrics}` : ''}`,
-      value: formatDuration(activity.durationSec),
+      title: activityRowTitle(activity, sportLabel),
+      meta: activityRowMeta(activity, t, sportLabel),
+      value: '',
       status: 'done',
       href: activity.kind === 'race' ? `/race/${activity.id}` : `/activity/${activity.id}`,
     });

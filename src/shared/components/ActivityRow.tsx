@@ -27,7 +27,7 @@ function isRaceLike(activity: Activity): boolean {
   return activity.kind === 'race' || activity.sport === 'referee';
 }
 
-function mainTitle(activity: Activity, sportLabel: string): string {
+export function activityRowTitle(activity: Activity, sportLabel: string): string {
   if (isRaceLike(activity)) return activity.title ?? activity.race?.eventName ?? sportLabel;
   if (activity.sport === 'running' || activity.sport === 'football') return sportLabel;
   return activity.title ?? sportLabel;
@@ -56,7 +56,11 @@ function volumeParts(activity: Activity): string[] {
   return [];
 }
 
-function metricsLine(activity: Activity, t: TFunction, sportLabel: string): string {
+export function activityRowMeta(
+  activity: Activity,
+  t: TFunction,
+  sportLabel: string,
+): string {
   if (isRaceLike(activity)) {
     return [sportLabel, ...volumeParts(activity)].join(' · ');
   }
@@ -94,7 +98,7 @@ export function ActivityRow({ activity, onClick, showDate = true, className }: A
   const { t } = useTranslation();
   const sportLabel = t(`sports.${activity.sport}`);
   const isRace = activity.kind === 'race';
-  const meta = metricsLine(activity, t, sportLabel);
+  const meta = activityRowMeta(activity, t, sportLabel);
   const tags = activity.tags ?? [];
   const visibleTags = tags.slice(0, 4);
 
@@ -112,7 +116,7 @@ export function ActivityRow({ activity, onClick, showDate = true, className }: A
         <span className="flex items-center justify-between gap-2">
           <span className="flex min-w-0 items-center gap-1.5">
             <span className="truncate text-[13.5px] font-semibold text-text">
-              {mainTitle(activity, sportLabel)}
+              {activityRowTitle(activity, sportLabel)}
             </span>
             {isRace && (
               <span className="shrink-0 rounded-[2px] border border-alert px-1.5 py-px text-[11px] font-medium text-alert-text">
