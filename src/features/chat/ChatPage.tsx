@@ -199,6 +199,7 @@ export function ChatPage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const proposalsRef = useRef<ProfileProposal[]>([]);
   const activityProposalsRef = useRef<ActivityProposal[]>([]);
+  const proposalErrorsRef = useRef<{ kind: 'profile' | 'activity'; error: string }[]>([]);
   const [proposalErrors, setProposalErrors] = useState<Record<string, boolean>>({});
   const [pendingImages, setPendingImages] = useState<ChatImage[]>([]);
   const [imageNotice, setImageNotice] = useState<string | null>(null);
@@ -329,6 +330,7 @@ export function ChatPage() {
     abortRef.current = controller;
     proposalsRef.current = [];
     activityProposalsRef.current = [];
+    proposalErrorsRef.current = [];
 
     let acc = '';
     let usage: { input: number; output: number } | undefined;
@@ -381,13 +383,25 @@ export function ChatPage() {
         executeTool: async (call) => {
           if (call.name === PROPOSE_PROFILE_TOOL_NAME) {
             const result = parseProfileProposal(call.arguments, loadProfile());
-            if ('error' in result) return JSON.stringify({ error: result.error });
+            if ('error' in result) {
+              proposalErrorsRef.current.push({ kind: 'profile', error: result.error });
+              return JSON.stringify({
+                error: result.error,
+                hint: '提案未生成，界面上不会出现确认卡片。请向用户说明原因或修正参数后重试，不要声称已生成。',
+              });
+            }
             proposalsRef.current.push(result.proposal);
             return '档案更新提案已生成，界面上会显示确认卡片；在用户确认前不要声称已经写入。';
           }
           if (call.name === PROPOSE_ACTIVITY_TOOL_NAME) {
             const result = parseActivityProposal(call.arguments, new Date());
-            if ('error' in result) return JSON.stringify({ error: result.error });
+            if ('error' in result) {
+              proposalErrorsRef.current.push({ kind: 'activity', error: result.error });
+              return JSON.stringify({
+                error: result.error,
+                hint: '提案未生成，界面上不会出现确认卡片。请向用户说明原因或修正参数后重试，不要声称已生成。',
+              });
+            }
             activityProposalsRef.current.push(result.proposal);
             return '训练记录提案已生成，界面上会显示确认卡片；在用户确认前不要声称已经添加。';
           }
@@ -415,6 +429,12 @@ export function ChatPage() {
     proposalsRef.current = [];
     const activityProposals = activityProposalsRef.current;
     activityProposalsRef.current = [];
+    const proposalErrorMessages = proposalErrorsRef.current
+      .filter((entry) =>
+        entry.kind === 'activity' ? activityProposals.length === 0 : proposals.length === 0,
+      )
+      .map((entry) => entry.error);
+    proposalErrorsRef.current = [];
     const next = [...withUser];
     const reply = stripToolCallText(acc);
     if (acc.trim()) {
@@ -426,18 +446,24 @@ export function ChatPage() {
             profileProposals: !errorCode && proposals.length ? proposals : undefined,
             activityProposals:
               !errorCode && activityProposals.length ? activityProposals : undefined,
+            proposalErrors:
+              !errorCode && proposalErrorMessages.length ? proposalErrorMessages : undefined,
           }),
         );
       } else {
         errorCode = 'toolsText';
       }
-    } else if (!errorCode && (proposals.length || activityProposals.length)) {
+    } else if (
+      !errorCode &&
+      (proposals.length || activityProposals.length || proposalErrorMessages.length)
+    ) {
       next.push(
         newMessage('assistant', '', {
           usage,
           stopped: stopped || undefined,
           profileProposals: proposals.length ? proposals : undefined,
           activityProposals: activityProposals.length ? activityProposals : undefined,
+          proposalErrors: proposalErrorMessages.length ? proposalErrorMessages : undefined,
         }),
       );
     }
@@ -1170,7 +1196,9 @@ export function ChatPage() {
           return (
             <div key={message.id} className="flex flex-col gap-1.5">
               {(message.content ||
-                (!message.profileProposals?.length && !message.activityProposals?.length)) && (
+                (!message.profileProposals?.length &&
+                  !message.activityProposals?.length &&
+                  !message.proposalErrors?.length)) && (
                 <div className="flex items-start gap-2">
                   <span className="mt-0.5 inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded bg-accent-muted text-accent-text">
                     <Sparkles size={12} strokeWidth={1.8} />
@@ -1198,6 +1226,15 @@ export function ChatPage() {
                     onConfirm={() => confirmActivityProposal(message.id, proposal.id)}
                     onDismiss={() => dismissActivityProposal(message.id, proposal.id)}
                   />
+                </div>
+              ))}
+              {message.proposalErrors?.map((reason, index) => (
+                <div
+                  key={index}
+                  role="alert"
+                  className="ml-7 max-w-[85%] rounded-[2px] border border-danger/30 bg-danger/5 px-2.5 py-2 text-[11.5px] leading-relaxed text-danger"
+                >
+                  {t('chat.proposalFailed', { reason })}
                 </div>
               ))}
               {(message.usage || message.stopped) && (

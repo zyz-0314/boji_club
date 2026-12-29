@@ -611,6 +611,7 @@
     "stopped": "Stopped",
     "readingData": "Reading your training data…",
     "usage": "{{input}} / {{output}} tokens",
+    "proposalFailed": "Could not build the proposal: {{reason}}. Try Resend, or add it manually.",
     "errors": {
       "unauthorized": "API key invalid or missing permissions — check settings.",
       "rateLimited": "Rate limited. Try again shortly.",

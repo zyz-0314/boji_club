@@ -5,6 +5,7 @@ import {
   type ActivityMetrics,
   type ExerciseSet,
   type ExerciseSetEntry,
+  type Feeling,
   type RunningData,
   type SportData,
   type SportType,
@@ -66,13 +67,14 @@ export const proposeActivityTool: ToolDefinition = {
       trainingLoad: { type: 'number', description: '训练负荷，如 COROS 的 TL' },
       splits: {
         type: 'array',
-        description: '分段/计圈数据，最多 50 段',
+        description: '分段/计圈数据，最多 50 段；每段填距离（米）与用时（或配速）',
         items: {
           type: 'object',
           properties: {
             distanceM: { type: 'number', description: '该段距离（米）' },
             duration: { type: 'string', description: '该段用时 MM:SS 或 HH:MM:SS' },
             durationSec: { type: 'integer', description: '该段用时（秒），与 duration 二选一' },
+            pace: { type: 'string', description: '该段配速，如 5\'19"；没有用时时可填，App 会换算为用时' },
             avgHr: { type: 'integer', description: '该段平均心率' },
           },
           required: ['distanceM'],
@@ -105,6 +107,110 @@ export const proposeActivityTool: ToolDefinition = {
   },
 };
 
+const SPORT_ALIASES: Record<string, SportType> = {
+  running: 'running',
+  run: 'running',
+  跑步: 'running',
+  慢跑: 'running',
+  路跑: 'running',
+  室外跑步: 'running',
+  室内跑步: 'running',
+  越野跑: 'running',
+  football: 'football',
+  soccer: 'football',
+  足球: 'football',
+  strength: 'strength',
+  gym: 'strength',
+  workout: 'strength',
+  健身: 'strength',
+  力量: 'strength',
+  力量训练: 'strength',
+  cycling: 'cycling',
+  bike: 'cycling',
+  骑行: 'cycling',
+  自行车: 'cycling',
+  hiking: 'hiking',
+  徒步: 'hiking',
+  登山: 'hiking',
+  other: 'other',
+  其他: 'other',
+};
+
+const FEELING_ALIASES: Record<string, Feeling> = {
+  great: 'great',
+  很好: 'great',
+  good: 'good',
+  好: 'good',
+  不错: 'good',
+  ok: 'ok',
+  okay: 'ok',
+  normal: 'ok',
+  一般: 'ok',
+  正常: 'ok',
+  bad: 'bad',
+  差: 'bad',
+  累: 'bad',
+  awful: 'awful',
+  很糟: 'awful',
+};
+
+const WORKOUT_ALIASES: Record<string, NonNullable<RunningData['workoutType']>> = {
+  easy: 'easy',
+  easy_run: 'easy',
+  轻松: 'easy',
+  轻松跑: 'easy',
+  long: 'long',
+  long_run: 'long',
+  lsd: 'long',
+  长距离: 'long',
+  tempo: 'tempo',
+  tempo_run: 'tempo',
+  threshold: 'tempo',
+  节奏: 'tempo',
+  节奏跑: 'tempo',
+  阈值: 'tempo',
+  interval: 'interval',
+  intervals: 'interval',
+  间歇: 'interval',
+  间歇跑: 'interval',
+  recovery: 'recovery',
+  recovery_run: 'recovery',
+  恢复: 'recovery',
+  恢复跑: 'recovery',
+  race_pace: 'race_pace',
+  race: 'race_pace',
+  比赛配速: 'race_pace',
+  other: 'other',
+  其他: 'other',
+};
+
+const SURFACE_ALIASES: Record<string, NonNullable<RunningData['surface']>> = {
+  road: 'road',
+  公路: 'road',
+  马路: 'road',
+  track: 'track',
+  stadium: 'track',
+  跑道: 'track',
+  田径场: 'track',
+  trail: 'trail',
+  越野: 'trail',
+  山路: 'trail',
+  treadmill: 'treadmill',
+  跑步机: 'treadmill',
+  mixed: 'mixed',
+  混合: 'mixed',
+};
+
+function normalizeText(value: string): string {
+  return value
+    .replace(/：/g, ':')
+    .replace(/[′’‘]/g, "'")
+    .replace(/[″”“]/g, '"')
+    .replace(/（/g, '(')
+    .replace(/）/g, ')')
+    .trim();
+}
+
 function asObject(value: unknown): Record<string, unknown> | null {
   return value && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -115,8 +221,20 @@ function asString(value: unknown): string | undefined {
   return typeof value === 'string' ? value : undefined;
 }
 
+/** 宽松数字：接受数字或带单位/千分位的字符串（如 "162 bpm"、"5,010 m"）。 */
 function asNumber(value: unknown): number | undefined {
-  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+  if (typeof value === 'number') return Number.isFinite(value) ? value : undefined;
+  if (typeof value !== 'string') return undefined;
+  const match = /-?\d+(?:\.\d+)?/.exec(value.replace(/,/g, ''));
+  if (!match) return undefined;
+  const num = Number(match[0]);
+  return Number.isFinite(num) ? num : undefined;
+}
+
+function clampInt(value: number | undefined, min: number, max: number): number | undefined {
+  if (value === undefined) return undefined;
+  const rounded = Math.round(value);
+  return rounded >= min && rounded <= max ? rounded : undefined;
 }
 
 function pad(value: number): string {
@@ -127,35 +245,86 @@ function localDateKey(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-function parseDateKey(value: string): Date | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-  const [year, month, day] = value.split('-').map(Number);
+interface DateInfo {
+  date: Date;
+  dateKey: string;
+  time?: { hours: number; minutes: number };
+}
+
+/** 宽松日期：接受 YYYY-MM-DD、YYYY/M/D，以及带时间/时区的 ISO 字符串。 */
+function parseDateInfo(raw: string): DateInfo | null {
+  const value = normalizeText(raw);
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(value)) {
+    const parsed = new Date(value);
+    if (!Number.isNaN(parsed.getTime())) {
+      return {
+        date: new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate()),
+        dateKey: localDateKey(parsed),
+        time: { hours: parsed.getHours(), minutes: parsed.getMinutes() },
+      };
+    }
+  }
+  const match = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s]+(\d{1,2}):(\d{2}))?/.exec(value);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
   const date = new Date(year, month - 1, day, 0, 0, 0, 0);
-  if (
-    date.getFullYear() !== year ||
-    date.getMonth() !== month - 1 ||
-    date.getDate() !== day
-  ) {
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
     return null;
   }
-  return date;
+  let time: DateInfo['time'];
+  if (match[4] !== undefined && match[5] !== undefined) {
+    const hours = Number(match[4]);
+    const minutes = Number(match[5]);
+    if (hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59) time = { hours, minutes };
+  }
+  return {
+    date,
+    dateKey: `${year}-${pad(month)}-${pad(day)}`,
+    time,
+  };
 }
 
 function parseTime(value: string): { hours: number; minutes: number } | null {
-  const match = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(value.trim());
+  const match = /^(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?/.exec(normalizeText(value));
   if (!match) return null;
-  return { hours: Number(match[1]), minutes: Number(match[2]) };
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours > 23 || minutes > 59) return null;
+  return { hours, minutes };
 }
 
-/** 接受 "15:11"（MM:SS）、"1:05:00"（HH:MM:SS）或单独数字（分钟）。 */
+/** 接受 "15:11"（MM:SS）、"1:05:00"（HH:MM:SS）、"5'19\""、"25分11秒" 或纯数字（≥3 位按秒，否则按分钟）。 */
 export function parseActivityDuration(value: string): number | null {
-  const cleaned = value.trim().replace(/[^\d:]/g, '');
+  const normalized = normalizeText(value).replace(/\s+/g, '');
+  if (!normalized) return null;
+  const quoted = /^(\d{1,2})'(\d{1,2})"?$/.exec(normalized);
+  if (quoted) {
+    const seconds = Number(quoted[2]);
+    if (seconds >= 60) return null;
+    return Number(quoted[1]) * 60 + seconds;
+  }
+  if (/[秒分时hms]/i.test(normalized)) {
+    const unit = /^(?:(\d+(?:\.\d+)?)(?:小时|时|h))?(?:(\d+(?:\.\d+)?)(?:分钟|分|min|m))?(?:(\d+(?:\.\d+)?)(?:秒|s))?$/i.exec(
+      normalized,
+    );
+    if (unit && (unit[1] || unit[2] || unit[3])) {
+      return Math.round(
+        Number(unit[1] ?? 0) * 3600 + Number(unit[2] ?? 0) * 60 + Number(unit[3] ?? 0),
+      );
+    }
+  }
+  const cleaned = normalized.replace(/[^\d:]/g, '');
   if (!cleaned) return null;
   const parts = cleaned.split(':');
   if (parts.some((part) => part === '')) return null;
   const numbers = parts.map(Number);
   if (numbers.some((n) => !Number.isFinite(n) || n < 0 || !Number.isInteger(n))) return null;
-  if (numbers.length === 1) return numbers[0] > 0 ? numbers[0] * 60 : null;
+  if (numbers.length === 1) {
+    if (numbers[0] <= 0) return null;
+    return cleaned.length >= 3 ? numbers[0] : numbers[0] * 60;
+  }
   if (numbers.length === 2) {
     const [minutes, seconds] = numbers;
     if (seconds >= 60) return null;
@@ -169,32 +338,158 @@ export function parseActivityDuration(value: string): number | null {
   return null;
 }
 
-/** 接受 "5'03\"" / "5'03\"/km" / "5:03" 形式的配速。 */
+/** 接受 5'03"、5′03″/km、5:03、5分03秒 形式的配速。 */
 export function parsePaceInput(value: string): number | null {
-  const cleaned = value.trim().replace(/\/km$/i, '').trim();
-  const quoted = /^(\d{1,2})['’](\d{1,2})["”]?$/.exec(cleaned);
+  const normalized = normalizeText(value)
+    .replace(/\/\s*(km|公里|千米)$/i, '')
+    .replace(/每公里/g, '')
+    .trim();
+  const quoted = /^(\d{1,2})'(\d{1,2})"?$/.exec(normalized);
   if (quoted) {
-    const seconds = Number(quoted[1]) * 60 + Number(quoted[2]);
-    return Number(quoted[2]) < 60 ? seconds : null;
+    const seconds = Number(quoted[2]);
+    return seconds < 60 ? Number(quoted[1]) * 60 + seconds : null;
   }
-  const colon = /^(\d{1,2}):(\d{2})$/.exec(cleaned);
+  const colon = /^(\d{1,2}):(\d{2})$/.exec(normalized);
   if (colon) {
-    const seconds = Number(colon[1]) * 60 + Number(colon[2]);
-    return Number(colon[2]) < 60 ? seconds : null;
+    const seconds = Number(colon[2]);
+    return seconds < 60 ? Number(colon[1]) * 60 + seconds : null;
+  }
+  const chinese = /^(?:(\d{1,2})分)?(?:(\d{1,2})秒)?$/.exec(normalized);
+  if (chinese && (chinese[1] || chinese[2])) {
+    return Number(chinese[1] ?? 0) * 60 + Number(chinese[2] ?? 0);
   }
   return null;
 }
 
-function inRange(value: number | undefined, min: number, max: number): boolean {
-  return value === undefined || (value >= min && value <= max);
+/** 距离字段：数字按米；字符串带 km/公里 时换算为米。 */
+function parseDistanceMeters(value: unknown): number | undefined {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : undefined;
+  if (typeof value !== 'string') return undefined;
+  const text = normalizeText(value).toLowerCase();
+  const num = asNumber(text);
+  if (num === undefined) return undefined;
+  if (/km|公里|千米/.test(text)) return num * 1000;
+  return num;
+}
+
+function aliasLookup<T>(
+  map: Record<string, T>,
+  value: unknown,
+): T | undefined {
+  if (typeof value !== 'string') return undefined;
+  const key = value.trim().toLowerCase();
+  return map[key] ?? map[value.trim()];
+}
+
+function parseFeeling(value: unknown): Feeling | undefined {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    if (value >= 8) return 'great';
+    if (value >= 6) return 'good';
+    if (value >= 4) return 'ok';
+    if (value >= 2) return 'bad';
+    return 'awful';
+  }
+  return aliasLookup(FEELING_ALIASES, value);
+}
+
+function parseSplits(raw: unknown): NonNullable<RunningData['splits']> {
+  if (!Array.isArray(raw)) return [];
+  const splits: NonNullable<RunningData['splits']> = [];
+  for (const item of raw.slice(0, MAX_SPLITS)) {
+    const obj = asObject(item);
+    if (!obj) continue;
+    let distanceM: number | undefined;
+    const km = asNumber(obj.distanceKm ?? obj.km);
+    if (obj.distanceKm !== undefined || obj.km !== undefined) {
+      if (km !== undefined && km > 0) distanceM = Math.round(km * 1000);
+    } else {
+      const parsedDistance = parseDistanceMeters(obj.distanceM ?? obj.distance);
+      if (parsedDistance !== undefined) distanceM = Math.round(parsedDistance);
+    }
+    if (!distanceM || distanceM <= 0 || distanceM > 1_000_000) continue;
+
+    let durationSec: number | undefined;
+    const durationNumber = asNumber(obj.durationSec ?? obj.seconds);
+    if (durationNumber !== undefined && Number.isInteger(durationNumber) && durationNumber > 0) {
+      durationSec = durationNumber;
+    } else {
+      const durationText = asString(obj.duration) ?? asString(obj.time) ?? asString(obj.elapsed);
+      if (durationText) {
+        const parsed = parseActivityDuration(durationText);
+        if (parsed != null) durationSec = parsed;
+      }
+    }
+    if (durationSec === undefined) {
+      const paceText = asString(obj.pace) ?? asString(obj.avgPace);
+      const paceNumber = paceText ? parsePaceInput(paceText) : asNumber(obj.paceSecPerKm);
+      if (paceNumber != null && paceNumber > 0) {
+        durationSec = Math.round((paceNumber * distanceM) / 1000);
+      }
+    }
+    if (durationSec === undefined || durationSec <= 0 || durationSec > MAX_DURATION_SEC) continue;
+
+    const hr = asNumber(obj.avgHr ?? obj.hr ?? obj.heartRate);
+    const avgHr = clampInt(hr, 30, 250);
+    splits.push({
+      index: splits.length + 1,
+      distanceM,
+      durationSec: Math.round(durationSec),
+      avgHr,
+      avgPaceSecPerKm: Math.round(durationSec / (distanceM / 1000)),
+    });
+  }
+  return splits;
+}
+
+function parseStrengthExercises(raw: unknown): {
+  exercises: ExerciseSet[];
+  totalSets: number;
+  totalVolumeKg: number;
+} {
+  const exercises: ExerciseSet[] = [];
+  let totalSets = 0;
+  let totalVolumeKg = 0;
+  if (!Array.isArray(raw)) return { exercises, totalSets, totalVolumeKg };
+  for (const item of raw.slice(0, MAX_STRENGTH_EXERCISES)) {
+    const obj = asObject(item);
+    if (!obj) continue;
+    const name = (asString(obj.name) ?? asString(obj.exercise) ?? '').trim().slice(0, 40);
+    if (!name) continue;
+    const sets: ExerciseSetEntry[] = [];
+    if (Array.isArray(obj.sets)) {
+      for (const rawSet of obj.sets.slice(0, 20)) {
+        const set = asObject(rawSet);
+        if (!set) continue;
+        const reps = clampInt(asNumber(set.reps ?? set.count), 1, 1000);
+        const durationSec = clampInt(asNumber(set.durationSec ?? set.seconds ?? set.duration), 1, 36_000);
+        const weightNumber = asNumber(set.weightKg ?? set.weight);
+        const weightKg =
+          weightNumber !== undefined && weightNumber >= 0 && weightNumber <= 1000
+            ? weightNumber
+            : undefined;
+        if (reps === undefined && durationSec === undefined && weightKg === undefined) continue;
+        sets.push({ reps, durationSec, weightKg });
+        totalSets += 1;
+        if (reps !== undefined && weightKg !== undefined) totalVolumeKg += reps * weightKg;
+      }
+    } else {
+      const count = clampInt(asNumber(obj.sets), 1, 20);
+      if (count !== undefined) {
+        for (let i = 0; i < count; i += 1) {
+          sets.push({});
+          totalSets += 1;
+        }
+      }
+    }
+    if (sets.length) exercises.push({ name, sets });
+  }
+  return { exercises, totalSets, totalVolumeKg };
 }
 
 function defaultTitle(sport: string, distanceM: number | undefined): string {
   switch (sport) {
     case 'running':
-      return distanceM
-        ? `跑步 ${(distanceM / 1000).toFixed(2)} km`
-        : '跑步训练';
+      return distanceM ? `跑步 ${(distanceM / 1000).toFixed(2)} km` : '跑步训练';
     case 'football':
       return '足球训练';
     case 'strength':
@@ -208,115 +503,117 @@ function defaultTitle(sport: string, distanceM: number | undefined): string {
   }
 }
 
-/** 解析并校验模型给出的训练记录提案。只读：不写入任何数据。 */
+/**
+ * 解析并校验模型给出的训练记录提案。只读：不写入任何数据。
+ * 核心字段（运动项目、时长）无法确定时才失败；其余字段尽量容错或忽略，避免整份提案丢失。
+ */
 export function parseActivityProposal(args: unknown, now = new Date()): ActivityParseResult {
   const input = asObject(args);
   if (!input) return { error: '参数必须是对象' };
 
-  const sportInput = asString(input.sport);
-  if (!sportInput || !(SPORTS as readonly string[]).includes(sportInput)) {
-    return { error: 'sport 必须是有效运动项目' };
-  }
-  const sport = sportInput as SportType;
+  const sport = aliasLookup(SPORT_ALIASES, asString(input.sport));
+  if (!sport) return { error: 'sport 必须是有效运动项目' };
 
-  const dateText = asString(input.date)?.trim() ?? '';
-  const dateOnly = parseDateKey(dateText);
-  if (!dateOnly) return { error: 'date 必须是有效的 YYYY-MM-DD' };
+  const todayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const today = localDateKey(now);
-  if (dateText > today) return { error: '训练日期不能晚于今天' };
-  if (dateText < '2000-01-01') return { error: '训练日期过早' };
-
-  const startTimeText = asString(input.startTime)?.trim();
-  let hours: number;
-  let minutes: number;
-  if (startTimeText) {
-    const parsedTime = parseTime(startTimeText);
-    if (!parsedTime) return { error: 'startTime 必须是 HH:mm' };
-    hours = parsedTime.hours;
-    minutes = parsedTime.minutes;
-  } else if (dateText === today) {
-    hours = now.getHours();
-    minutes = now.getMinutes();
-  } else {
-    hours = 8;
-    minutes = 0;
+  let dateInfo = parseDateInfo(asString(input.date) ?? '');
+  if (!dateInfo || dateInfo.dateKey > today) {
+    dateInfo = { date: todayDate, dateKey: today };
   }
+
+  let time = parseTime(asString(input.startTime) ?? '') ?? dateInfo.time;
+  if (!time) {
+    time =
+      dateInfo.dateKey === today
+        ? { hours: now.getHours(), minutes: now.getMinutes() }
+        : { hours: 8, minutes: 0 };
+  }
+
+  const splits = parseSplits(input.splits);
 
   let durationSec: number | null = null;
   const durationNumber = asNumber(input.durationSec);
-  const durationText = asString(input.duration);
-  if (durationNumber !== undefined) {
-    durationSec = Number.isInteger(durationNumber) ? durationNumber : null;
-  } else if (durationText) {
-    durationSec = parseActivityDuration(durationText);
+  if (durationNumber !== undefined && Number.isInteger(durationNumber) && durationNumber > 0) {
+    durationSec = durationNumber;
+  }
+  if (durationSec == null) {
+    const durationText =
+      asString(input.duration) ?? asString(input.durationText) ?? asString(input.elapsed);
+    if (durationText) durationSec = parseActivityDuration(durationText);
+    else if (
+      typeof input.duration === 'number' &&
+      Number.isFinite(input.duration) &&
+      input.duration > 0
+    ) {
+      durationSec =
+        Number.isInteger(input.duration) && input.duration >= 60
+          ? input.duration
+          : Math.round(input.duration * 60);
+    }
+  }
+  if (durationSec == null && splits.length) {
+    durationSec = splits.reduce((sum, split) => sum + split.durationSec, 0);
+  }
+
+  const rawDistance = input.distanceM ?? input.distance;
+  const parsedDistance = rawDistance != null ? parseDistanceMeters(rawDistance) : undefined;
+  const distanceM =
+    parsedDistance !== undefined && parsedDistance > 0 && parsedDistance <= 1_000_000
+      ? Math.round(parsedDistance)
+      : undefined;
+
+  let pace: number | undefined;
+  const rawPaceSec = asNumber(input.avgPaceSecPerKm);
+  if (rawPaceSec !== undefined && rawPaceSec >= 120 && rawPaceSec <= 1200) {
+    pace = Math.round(rawPaceSec);
+  }
+  if (pace === undefined) {
+    const paceText = asString(input.avgPace) ?? asString(input.pace);
+    if (paceText) {
+      const parsed = parsePaceInput(paceText);
+      if (parsed != null && parsed >= 120 && parsed <= 1200) pace = parsed;
+    }
+  }
+  if (durationSec == null && distanceM && pace) {
+    durationSec = Math.round((distanceM / 1000) * pace);
   }
   if (!durationSec || durationSec <= 0 || durationSec > MAX_DURATION_SEC) {
     return { error: '需要有效的训练时长（duration 如 15:11，或 durationSec）' };
   }
-
-  const rawDistance = input.distanceM;
-  let distanceM: number | undefined;
-  if (rawDistance !== undefined && rawDistance !== null) {
-    const value = asNumber(rawDistance);
-    if (value === undefined || value <= 0 || value > 1_000_000) return { error: 'distanceM 超出范围' };
-    distanceM = Math.round(value);
+  if (pace === undefined && distanceM) {
+    const derived = Math.round(durationSec / (distanceM / 1000));
+    if (derived >= 120 && derived <= 1200) pace = derived;
   }
 
-  let pace: number | undefined;
-  const rawPaceSec = asNumber(input.avgPaceSecPerKm);
-  const rawPaceText = asString(input.avgPace);
-  if (rawPaceSec !== undefined) {
-    pace = rawPaceSec;
-  } else if (rawPaceText) {
-    const parsedPace = parsePaceInput(rawPaceText);
-    if (parsedPace == null) return { error: 'avgPace 配速无法解析' };
-    pace = parsedPace;
-  } else if (distanceM && durationSec) {
-    pace = Math.round(durationSec / (distanceM / 1000));
-  }
-  if (pace !== undefined && (pace < 120 || pace > 1200)) return { error: '配速超出合理范围' };
+  const avgHr = clampInt(asNumber(input.avgHr), 30, 250);
+  let maxHr = clampInt(asNumber(input.maxHr), 30, 250);
+  if (avgHr !== undefined && maxHr !== undefined && maxHr < avgHr) maxHr = undefined;
 
-  const avgHr = asNumber(input.avgHr);
-  const maxHr = asNumber(input.maxHr);
-  if (avgHr !== undefined && (!Number.isInteger(avgHr) || avgHr < 30 || avgHr > 250)) {
-    return { error: 'avgHr 超出范围' };
-  }
-  if (maxHr !== undefined && (!Number.isInteger(maxHr) || maxHr < 30 || maxHr > 250)) {
-    return { error: 'maxHr 超出范围' };
-  }
-  if (avgHr !== undefined && maxHr !== undefined && maxHr < avgHr) {
-    return { error: '最大心率不能低于平均心率' };
-  }
+  const rpe = clampInt(asNumber(input.perceivedExertion ?? input.rpe), 1, 10);
+  const feeling = parseFeeling(input.feeling);
 
-  const rpe = asNumber(input.perceivedExertion);
-  if (rpe !== undefined && (!Number.isInteger(rpe) || rpe < 1 || rpe > 10)) {
-    return { error: 'perceivedExertion 必须是 1–10 的整数' };
-  }
+  const rawCalories = asNumber(input.caloriesKcal ?? input.calories);
+  const caloriesKcal =
+    rawCalories !== undefined && rawCalories >= 0 && rawCalories <= 20_000
+      ? rawCalories
+      : undefined;
+  const rawElevation = asNumber(input.elevationGainM ?? input.elevationGain);
+  const elevationGainM =
+    rawElevation !== undefined && rawElevation >= -500 && rawElevation <= 9000
+      ? rawElevation
+      : undefined;
+  const cadence = clampInt(asNumber(input.cadence), 40, 260);
+  const rawLoad = asNumber(input.trainingLoad ?? input.load);
+  const trainingLoad =
+    rawLoad !== undefined && rawLoad >= 0 && rawLoad <= 5000 ? rawLoad : undefined;
 
-  const feeling = asString(input.feeling);
-  if (feeling !== undefined && !(FEELINGS as readonly string[]).includes(feeling)) {
-    return { error: 'feeling 无效' };
-  }
-
-  const caloriesKcal = asNumber(input.caloriesKcal);
-  if (!inRange(caloriesKcal, 0, 20_000)) return { error: 'caloriesKcal 超出范围' };
-  const elevationGainM = asNumber(input.elevationGainM);
-  if (!inRange(elevationGainM, -500, 9000)) return { error: 'elevationGainM 超出范围' };
-  const cadence = asNumber(input.cadence);
-  if (!inRange(cadence, 40, 260)) return { error: 'cadence 超出范围' };
-  const trainingLoad = asNumber(input.trainingLoad);
-  if (!inRange(trainingLoad, 0, 5000)) return { error: 'trainingLoad 超出范围' };
-
-  const notesText = asString(input.notes)?.trim();
-  if (notesText && notesText.length > 5000) return { error: 'notes 超过 5000 字' };
-
+  const notesText = asString(input.notes)?.trim().slice(0, 5000) || undefined;
   const locationName = asString(input.locationName)?.trim().slice(0, 80) || undefined;
   const rawTitle = asString(input.title)?.trim();
-  if (rawTitle && rawTitle.length > 80) return { error: 'title 超过 80 字' };
+  const title = rawTitle ? rawTitle.slice(0, 80) : undefined;
 
   const tags: string[] = [];
-  if (input.tags !== undefined) {
-    if (!Array.isArray(input.tags)) return { error: 'tags 必须是数组' };
+  if (Array.isArray(input.tags)) {
     for (const tag of input.tags.slice(0, 5)) {
       const text = asString(tag)?.trim();
       if (text && text.length <= 20 && !tags.includes(text)) tags.push(text);
@@ -326,101 +623,26 @@ export function parseActivityProposal(args: unknown, now = new Date()): Activity
   let workoutType: RunningData['workoutType'];
   let surface: RunningData['surface'];
   if (sport === 'running') {
-    const rawWorkoutType = asString(input.workoutType);
-    if (rawWorkoutType !== undefined) {
-      if (!(WORKOUT_TYPES as readonly string[]).includes(rawWorkoutType)) {
-        return { error: 'workoutType 无效' };
+    workoutType = aliasLookup(WORKOUT_ALIASES, asString(input.workoutType));
+    if (!workoutType && typeof input.workoutType === 'string') {
+      const raw = input.workoutType.trim().toLowerCase();
+      if ((WORKOUT_TYPES as readonly string[]).includes(raw)) {
+        workoutType = raw as RunningData['workoutType'];
       }
-      workoutType = rawWorkoutType as RunningData['workoutType'];
     }
-    const rawSurface = asString(input.surface);
-    if (rawSurface !== undefined) {
-      if (!(SURFACES as readonly string[]).includes(rawSurface)) return { error: 'surface 无效' };
-      surface = rawSurface as RunningData['surface'];
-    }
-  }
-
-  const splits: NonNullable<RunningData['splits']> = [];
-  if (input.splits !== undefined) {
-    if (!Array.isArray(input.splits)) return { error: 'splits 必须是数组' };
-    if (input.splits.length > MAX_SPLITS) return { error: `分段最多 ${MAX_SPLITS} 段` };
-    for (const [index, raw] of input.splits.entries()) {
-      const item = asObject(raw);
-      if (!item) return { error: '分段必须是对象' };
-      const splitDistance = asNumber(item.distanceM);
-      if (splitDistance === undefined || splitDistance <= 0 || splitDistance > 1_000_000) {
-        return { error: '分段 distanceM 无效' };
+    surface = aliasLookup(SURFACE_ALIASES, asString(input.surface));
+    if (!surface && typeof input.surface === 'string') {
+      const raw = input.surface.trim().toLowerCase();
+      if ((SURFACES as readonly string[]).includes(raw)) {
+        surface = raw as RunningData['surface'];
       }
-      const splitDurationSec =
-        asNumber(item.durationSec) ??
-        (asString(item.duration) ? parseActivityDuration(asString(item.duration)!) : null);
-      if (!splitDurationSec || splitDurationSec <= 0 || splitDurationSec > MAX_DURATION_SEC) {
-        return { error: '分段用时无效' };
-      }
-      const splitHr = asNumber(item.avgHr);
-      if (splitHr !== undefined && (!Number.isInteger(splitHr) || splitHr < 30 || splitHr > 250)) {
-        return { error: '分段心率无效' };
-      }
-      splits.push({
-        index: index + 1,
-        distanceM: Math.round(splitDistance),
-        durationSec: splitDurationSec,
-        avgHr: splitHr,
-        avgPaceSecPerKm: Math.round(splitDurationSec / (splitDistance / 1000)),
-      });
     }
   }
 
-  let strength: { exercises: ExerciseSet[]; totalSets: number; totalVolumeKg: number } | null = null;
-  if (sport === 'strength') {
-    const rawExercises = input.strengthExercises;
-    const exercises: ExerciseSet[] = [];
-    let totalSets = 0;
-    let totalVolumeKg = 0;
-    if (rawExercises !== undefined) {
-      if (!Array.isArray(rawExercises)) return { error: 'strengthExercises 必须是数组' };
-      if (rawExercises.length > MAX_STRENGTH_EXERCISES) {
-        return { error: `力量动作最多 ${MAX_STRENGTH_EXERCISES} 个` };
-      }
-      for (const raw of rawExercises) {
-        const item = asObject(raw);
-        if (!item) return { error: '力量动作必须是对象' };
-        const name = asString(item.name)?.trim();
-        if (!name || name.length > 40) return { error: '力量动作名无效' };
-        if (!Array.isArray(item.sets) || item.sets.length === 0 || item.sets.length > 20) {
-          return { error: '力量动作需要 1–20 组' };
-        }
-        const sets: ExerciseSetEntry[] = [];
-        for (const rawSet of item.sets) {
-          const set = asObject(rawSet);
-          if (!set) return { error: '组数据必须是对象' };
-          const reps = asNumber(set.reps);
-          const setDuration = asNumber(set.durationSec);
-          const weightKg = asNumber(set.weightKg);
-          if (reps !== undefined && (!Number.isInteger(reps) || reps < 1 || reps > 1000)) {
-            return { error: '次数无效' };
-          }
-          if (
-            setDuration !== undefined &&
-            (!Number.isInteger(setDuration) || setDuration < 1 || setDuration > 36_000)
-          ) {
-            return { error: '时长无效' };
-          }
-          if (weightKg !== undefined && (weightKg < 0 || weightKg > 1000)) {
-            return { error: '重量无效' };
-          }
-          if (reps === undefined && setDuration === undefined && weightKg === undefined) {
-            return { error: '每组至少需要次数、时长或重量之一' };
-          }
-          sets.push({ reps, durationSec: setDuration, weightKg });
-          totalSets += 1;
-          if (reps !== undefined && weightKg !== undefined) totalVolumeKg += reps * weightKg;
-        }
-        exercises.push({ name, sets });
-      }
-    }
-    strength = { exercises, totalSets, totalVolumeKg };
-  }
+  const strength =
+    sport === 'strength'
+      ? parseStrengthExercises(input.strengthExercises)
+      : { exercises: [], totalSets: 0, totalVolumeKg: 0 };
 
   const sportData: SportData =
     sport === 'running'
@@ -436,9 +658,9 @@ export function parseActivityProposal(args: unknown, now = new Date()): Activity
         ? {
             sport: 'strength',
             data: {
-              exercises: strength?.exercises ?? [],
-              totalSets: strength?.totalSets || undefined,
-              totalVolumeKg: strength?.totalVolumeKg || undefined,
+              exercises: strength.exercises,
+              totalSets: strength.totalSets || undefined,
+              totalVolumeKg: strength.totalVolumeKg || undefined,
             },
           }
         : sport === 'football'
@@ -449,8 +671,8 @@ export function parseActivityProposal(args: unknown, now = new Date()): Activity
               ? { sport: 'hiking', data: {} }
               : { sport: 'other', data: {} };
 
-  const startDate = new Date(dateOnly.getTime());
-  startDate.setHours(hours, minutes, 0, 0);
+  const startDate = new Date(dateInfo.date.getTime());
+  startDate.setHours(time.hours, time.minutes, 0, 0);
   const timestamp = now.toISOString();
   const metrics: ActivityMetrics = {
     avgHr,
@@ -466,7 +688,7 @@ export function parseActivityProposal(args: unknown, now = new Date()): Activity
     id: uuidv4(),
     kind: 'training',
     sport,
-    title: rawTitle || defaultTitle(sport, distanceM),
+    title: title || defaultTitle(sport, distanceM),
     startAt: startDate.toISOString(),
     endAt: new Date(startDate.getTime() + durationSec * 1000).toISOString(),
     durationSec,
@@ -477,9 +699,9 @@ export function parseActivityProposal(args: unknown, now = new Date()): Activity
     distanceM,
     metrics,
     perceivedExertion: rpe,
-    feeling: feeling as Activity['feeling'],
+    feeling,
     autoGenerated: false,
-    notes: notesText || undefined,
+    notes: notesText,
     tags,
     improvementAreas: [],
     gearIds: [],

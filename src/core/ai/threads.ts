@@ -26,6 +26,8 @@ export interface StoredChatMessage {
   profileProposals?: ProfileProposal[];
   /** AI 在该轮提交、等待用户确认的训练记录提案。 */
   activityProposals?: ActivityProposal[];
+  /** 提案校验失败原因：界面显示，避免静默丢失。 */
+  proposalErrors?: string[];
 }
 
 export interface StoredThread {

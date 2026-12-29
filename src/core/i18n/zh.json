@@ -611,6 +611,7 @@
     "stopped": "已停止",
     "readingData": "正在读取训练数据…",
     "usage": "{{input}} / {{output}} tokens",
+    "proposalFailed": "提案未能生成：{{reason}}。可以点「重新发送」再试，或手动添加。",
     "errors": {
       "unauthorized": "API Key 无效或权限不足，去设置里检查。",
       "rateLimited": "请求被限流，稍后再试。",

@@ -123,23 +123,92 @@ describe('parseActivityProposal', () => {
     expect(activitySchema.safeParse(activity).success).toBe(true);
   });
 
-  it('rejects invalid or incomplete input', () => {
+  it('tolerates model wording: unicode pace, dates with time, units, aliases and partial splits', () => {
+    const result = proposal({
+      sport: '跑步',
+      date: '2026-12-11 20:22',
+      duration: '25分11秒',
+      distanceM: '5.01 km',
+      avgPace: '5′02″/km',
+      avgHr: '162 bpm',
+      caloriesKcal: '389 kcal',
+      trainingLoad: '64 TL',
+      elevationGainM: '2 m',
+      perceivedExertion: '6',
+      feeling: '一般',
+      workoutType: '节奏跑',
+      surface: '田径场',
+      notes: 'x'.repeat(6000),
+      splits: [
+        { distanceM: 1000, pace: '5\'19"', avgHr: 145 },
+        { distanceM: 1000, duration: '5\'13"', hr: 160 },
+        { distanceM: 1000, duration: '5:01', avgHr: 170 },
+        { distanceM: 1000, duration: '4:56', avgHr: 172 },
+        { distanceM: 1000, duration: '4:40', avgHr: 165 },
+        { distanceM: 10, duration: '0:02', avgHr: 162 },
+        { distanceM: 1000 },
+        'garbage',
+      ],
+    });
+    const { activity } = result;
+    expect(activity.sport).toBe('running');
+    expect(activity.title).toBe('跑步 5.01 km');
+    expect(activity.durationSec).toBe(1511);
+    expect(activity.distanceM).toBe(5010);
+    expect(activity.startAt).toBe(new Date(2026, 11, 11, 20, 22, 0).toISOString());
+    expect(activity.metrics.avgPaceSecPerKm).toBe(302);
+    expect(activity.metrics.avgHr).toBe(162);
+    expect(activity.metrics.caloriesKcal).toBe(389);
+    expect(activity.metrics.trainingLoad).toBe(64);
+    expect(activity.metrics.elevationGainM).toBe(2);
+    expect(activity.perceivedExertion).toBe(6);
+    expect(activity.feeling).toBe('ok');
+    expect(activity.notes).toHaveLength(5000);
+    expect(activity.sportData.sport).toBe('running');
+    if (activity.sportData.sport === 'running') {
+      expect(activity.sportData.data.workoutType).toBe('tempo');
+      expect(activity.sportData.data.surface).toBe('track');
+      const splits = activity.sportData.data.splits ?? [];
+      expect(splits).toHaveLength(6);
+      expect(splits[0]).toMatchObject({ durationSec: 319, avgHr: 145 });
+      expect(splits[1]).toMatchObject({ durationSec: 313, avgHr: 160 });
+      expect(splits[5]).toMatchObject({ distanceM: 10, durationSec: 2 });
+    }
+    expect(activitySchema.safeParse(activity).success).toBe(true);
+  });
+
+  it('ignores invalid optional fields and falls back instead of rejecting the whole proposal', () => {
+    const future = proposal({ sport: 'running', date: '2099-01-01', durationSec: 600 });
+    expect(future.activity.startAt).toBe(new Date(2026, 11, 11, 10, 0, 0).toISOString());
+    const badDate = proposal({ sport: 'running', date: '2026-02-30', durationSec: 600 });
+    expect(badDate.activity.startAt).toBe(new Date(2026, 11, 11, 10, 0, 0).toISOString());
+    const tolerant = proposal({
+      sport: 'running',
+      date: '2026-12-05',
+      durationSec: 600,
+      distanceM: 2000,
+      avgHr: 170,
+      maxHr: 150,
+      feeling: 'weird',
+      workoutType: 'unknown_type',
+      avgPace: 'abc',
+      splits: [{ distanceM: 1000 }],
+    });
+    expect(tolerant.activity.metrics.avgHr).toBe(170);
+    expect(tolerant.activity.metrics.maxHr).toBeUndefined();
+    expect(tolerant.activity.feeling).toBeUndefined();
+    expect(tolerant.activity.metrics.avgPaceSecPerKm).toBe(300);
+    expect(tolerant.activity.sportData.sport).toBe('running');
+    if (tolerant.activity.sportData.sport === 'running') {
+      expect(tolerant.activity.sportData.data.splits).toBeUndefined();
+      expect(tolerant.activity.sportData.data.workoutType).toBeUndefined();
+    }
+  });
+
+  it('rejects only input it cannot turn into a valid activity', () => {
     expect(error({ sport: 'running', date: '2026-12-05' })).toContain('时长');
-    expect(error({ sport: 'running', date: '2099-01-01', durationSec: 600 })).toContain('不能晚于今天');
     expect(error({ sport: 'yoga', date: '2026-12-05', durationSec: 600 })).toContain('sport');
-    expect(error({ sport: 'running', date: '2026-02-30', durationSec: 600 })).toContain('YYYY-MM-DD');
-    expect(
-      error({ sport: 'running', date: '2026-12-05', durationSec: 600, avgHr: 170, maxHr: 150 }),
-    ).toContain('最大心率');
-    expect(
-      error({
-        sport: 'running',
-        date: '2026-12-05',
-        durationSec: 600,
-        splits: [{ distanceM: 1000 }],
-      }),
-    ).toContain('分段用时');
-    expect(error({ sport: 'running', date: '2026-12-05', durationSec: 600, avgPace: '999' })).toContain('配速');
+    expect(error(null)).toBeTruthy();
   });
 
   it('includes the current date in the data context', () => {
