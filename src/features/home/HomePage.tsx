@@ -441,25 +441,25 @@ export function HomePage() {
           <h2 className="block-title">{t('home.heatmapTitle')}</h2>
           <span className="block-meta">{t('home.heatmapCaption')}</span>
         </div>
-        <div className="px-5 py-4">
+        <div className="px-4 py-4">
           <div className="min-w-0">
             <Heatmap days={heatDays} />
           </div>
           {hasHeatData && (
-            <div className="mt-4 grid grid-cols-3 border-t border-border-soft pt-3">
-              <div className="pr-4">
+            <div className="mt-4 grid grid-cols-3 items-stretch border-t border-border-soft pt-3">
+              <div className="flex flex-col justify-between pr-4">
                 <div className="micro">{t('home.heatTrainingDays')}</div>
                 <div className="mt-1 text-[20px] font-semibold leading-none text-text num">
                   {heatTrainingDays}
                 </div>
               </div>
-              <div className="border-l border-border-soft px-4">
+              <div className="flex flex-col justify-between border-l border-border-soft px-4">
                 <div className="micro">{t('home.heatTrainingLoad')}</div>
                 <div className="mt-1 text-[20px] font-semibold leading-none text-text num">
                   {heatTotalLoad.toLocaleString()}
                 </div>
               </div>
-              <div className="border-l border-border-soft pl-4">
+              <div className="flex flex-col justify-between border-l border-border-soft pl-4">
                 <div className="micro">{t('home.heatRaces')}</div>
                 <div className="mt-1 text-[20px] font-semibold leading-none text-text num">
                   {heatRaces}
@@ -488,7 +488,7 @@ export function HomePage() {
         )}
       </section>
 
-      <section className="rounded-[2px] bg-[#14161A] text-[#F2F1EC]">
+      <section className="rounded-[2px] border border-[#22252B] bg-[#14161A] text-[#F2F1EC]">
         <div className="flex items-center justify-between gap-3 border-b border-[#22252B] px-4 py-3">
           <h2 className="text-[13.5px] font-semibold tracking-[0.01em]">{t('home.boardTitle')}</h2>
           <span className="font-mono text-[11px] tracking-[0.04em] text-[#9BA0A8]">
@@ -502,13 +502,13 @@ export function HomePage() {
               key={row.key}
               type="button"
               onClick={() => navigate(row.href)}
-              className={`grid h-12 w-full grid-cols-[56px_1fr_96px] items-center gap-3 border-b border-[#22252B] px-4 text-left transition-colors last:border-b-0 md:grid-cols-[70px_52px_1fr_86px_96px] ${
+              className={`grid h-12 w-full grid-cols-[68px_1fr_96px] items-center gap-3 border-b border-[#22252B] px-4 text-left transition-colors last:border-b-0 md:grid-cols-[70px_52px_1fr_86px_96px] ${
                 tinted
                   ? 'bg-[rgba(228,87,46,0.12)] hover:bg-[rgba(228,87,46,0.18)]'
                   : 'hover:bg-[#1B1E24]'
               }`}
             >
-              <span className="font-mono text-[12.5px] font-medium text-[#F2F1EC]">{row.time}</span>
+              <span className="truncate font-mono text-[12.5px] font-medium text-[#F2F1EC]">{row.time}</span>
               <span className="hidden font-mono text-[11px] text-[#9BA0A8] md:block">{row.seq}</span>
               <span className="min-w-0">
                 <span className="block truncate text-[13px] font-medium text-[#F2F1EC]">

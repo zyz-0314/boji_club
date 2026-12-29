@@ -29,7 +29,9 @@
     "paste": "从剪贴板粘贴",
     "pasteFailed": "无法读取剪贴板，请长按输入框后选择粘贴",
     "showSecret": "显示内容",
-    "hideSecret": "隐藏内容"
+    "hideSecret": "隐藏内容",
+    "moveUp": "上移",
+    "moveDown": "下移"
   },
   "datePicker": {
     "placeholder": "选择日期",

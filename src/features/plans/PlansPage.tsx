@@ -11,6 +11,7 @@ import { EmptyState } from '@/shared/components/EmptyState';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { SessionIcon } from '@/shared/components/SessionIcon';
 import { StatTile } from '@/shared/components/StatTile';
+import { sessionStatusChipClass } from './sessionLabels';
 
 function statusKey(status: SessionStatus | Plan['status']): string {
   const key =
@@ -202,7 +203,9 @@ export function PlansPage() {
                               {formatWeekday(session.date, i18n.language)}
                             </div>
                           </div>
-                          <span className="shrink-0 rounded-[3px] bg-accent-muted px-1.5 py-px text-[11px] text-accent-text">
+                          <span
+                            className={`shrink-0 rounded-[3px] px-1.5 py-px text-[11px] font-medium ${sessionStatusChipClass(session.status)}`}
+                          >
                             {t(statusKey(session.status))}
                           </span>
                         </div>

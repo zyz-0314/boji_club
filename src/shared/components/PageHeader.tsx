@@ -36,7 +36,7 @@ export function PageHeader({
           </button>
         )}
         <div className="min-w-0">
-          <h1 className="page-title truncate">{title}</h1>
+          <h1 className="page-title line-clamp-2 break-words">{title}</h1>
           {meta && <p className="mt-0.5 text-[11px] text-text-3">{meta}</p>}
           {description && (
             <p className="mt-1 max-w-[64ch] text-small text-text-2">{description}</p>

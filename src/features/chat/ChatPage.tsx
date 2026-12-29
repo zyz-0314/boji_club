@@ -129,7 +129,7 @@ function UserImages({ images }: { images?: ChatImage[] }) {
           key={image.id}
           src={imageDataUrl(image)}
           alt={image.name ?? ''}
-          className="max-h-44 max-w-full rounded-[2px] border border-white/20 object-contain"
+          className="max-h-44 max-w-full rounded-[2px] border border-bg/20 object-contain"
         />
       ))}
     </div>
@@ -150,11 +150,11 @@ function AttachmentCard({
           ? `/race/${attachment.activityId}`
           : `/activity/${attachment.activityId}`
       }
-      className="flex items-center gap-1.5 rounded-[2px] border border-white/25 px-1.5 py-1 text-[11px] text-white/90 transition-colors hover:bg-white/10"
+      className="flex items-center gap-1.5 rounded-[2px] border border-bg/25 px-1.5 py-1 text-[11px] text-bg/90 transition-colors hover:bg-bg/10"
     >
       <Paperclip size={11} strokeWidth={1.8} className="shrink-0" />
       <span className="min-w-0 flex-1 truncate">{attachment.title}</span>
-      <span className="shrink-0 text-white/70 num">
+      <span className="shrink-0 text-bg/70 num">
         {formatDay(attachment.startAt, language)}
       </span>
     </Link>
@@ -196,6 +196,7 @@ export function ChatPage() {
   );
   const abortRef = useRef<AbortController | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
+  const composerRef = useRef<HTMLTextAreaElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const proposalsRef = useRef<ProfileProposal[]>([]);
   const activityProposalsRef = useRef<ActivityProposal[]>([]);
@@ -231,6 +232,13 @@ export function ChatPage() {
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: 'end' });
   }, [messages, streamText, toolName, failure]);
+
+  useEffect(() => {
+    const el = composerRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
+  }, [draft]);
 
   useEffect(() => {
     const onApplied = () => {
@@ -833,7 +841,7 @@ export function ChatPage() {
                   aria-label={t('common.save')}
                   title={t('common.save')}
                   className={cn(
-                    'tap-expand flex shrink-0 items-center justify-center rounded-[2px] text-text-2 transition-colors hover:bg-surface-2 hover:text-text',
+                    'touch-target flex shrink-0 items-center justify-center rounded-[2px] text-text-2 transition-colors hover:bg-surface-2 hover:text-text',
                     mobile ? 'h-9 w-9' : 'h-7 w-6',
                   )}
                 >
@@ -845,7 +853,7 @@ export function ChatPage() {
                   aria-label={t('common.cancel')}
                   title={t('common.cancel')}
                   className={cn(
-                    'tap-expand flex shrink-0 items-center justify-center rounded-[2px] text-text-2 transition-colors hover:bg-surface-2 hover:text-text',
+                    'touch-target flex shrink-0 items-center justify-center rounded-[2px] text-text-2 transition-colors hover:bg-surface-2 hover:text-text',
                     mobile ? 'h-9 w-9' : 'h-7 w-6',
                   )}
                 >
@@ -911,7 +919,7 @@ export function ChatPage() {
                 <span className={cn('truncate text-[12px]', active && 'font-semibold')}>
                   {title}
                 </span>
-                <span className="text-[10.5px] text-text-3 num">
+                <span className="text-[11px] text-text-3 num">
                   {threadTimeLabel(thread.updatedAt, i18n.language)}
                 </span>
               </button>
@@ -922,9 +930,9 @@ export function ChatPage() {
                 aria-label={`${t('chat.editThreadTitle')}：${title}`}
                 title={t('chat.editThreadTitle')}
                 className={cn(
-                  'tap-expand shrink-0 rounded-[2px] text-text-3 transition-colors hover:bg-surface-2 hover:text-text disabled:opacity-40',
+                  'touch-target shrink-0 rounded-[2px] text-text-3 transition-colors hover:bg-surface-2 hover:text-text disabled:opacity-40',
                   mobile
-                    ? 'inline-flex h-9 items-center gap-1 px-2 text-[11.5px]'
+                    ? 'inline-flex h-9 items-center justify-center gap-1 px-2 text-[11.5px]'
                     : 'flex h-7 w-6 items-center justify-center',
                 )}
               >
@@ -942,9 +950,9 @@ export function ChatPage() {
                 aria-label={`${t('chat.deleteThread')}：${title}`}
                 title={t('chat.deleteThread')}
                 className={cn(
-                  'tap-expand mr-1 shrink-0 rounded-[2px] text-text-3 transition-colors hover:bg-danger/10 hover:text-danger disabled:opacity-40',
+                  'touch-target mr-1 shrink-0 rounded-[2px] text-text-3 transition-colors hover:bg-danger/10 hover:text-danger disabled:opacity-40',
                   mobile
-                    ? 'inline-flex h-9 items-center gap-1 px-2 text-[11.5px]'
+                    ? 'inline-flex h-9 items-center justify-center gap-1 px-2 text-[11.5px]'
                     : 'flex h-7 w-6 items-center justify-center',
                 )}
               >
@@ -981,12 +989,12 @@ export function ChatPage() {
         </aside>
 
         <div className="flex min-h-[calc(100dvh-9rem)] min-w-0 flex-1 flex-col lg:min-h-[calc(100dvh-8rem)]">
-          <div className="sticky top-0 z-20 -mx-4 mb-3 flex items-center justify-between gap-2 border-b border-border-soft bg-bg/95 px-4 py-2 backdrop-blur lg:hidden">
+          <div className="sticky top-0 z-20 -mx-4 mb-3 flex items-center justify-between gap-2 border-b border-border-soft bg-bg/95 px-4 py-2 backdrop-blur md:mx-0 md:px-0 lg:hidden">
             <div className="min-w-0 flex-1">
               <h1 className="truncate text-[17px] font-semibold leading-tight tracking-[-0.01em] text-text">
                 {t('chat.title')}
               </h1>
-              <p className="truncate text-[10.5px] leading-tight text-text-3">
+              <p className="truncate text-[11px] leading-tight text-text-3">
                 {configured ? `${coachLabel} · ${coach.model ?? ''}` : coachLabel}
               </p>
             </div>
@@ -1047,7 +1055,7 @@ export function ChatPage() {
                 {editing ? (
                   <>
                     {hasMedia && (
-                      <div className="flex max-w-[85%] flex-col gap-1.5 rounded-lg rounded-br-sm bg-accent px-3 py-2 text-[13px] text-white">
+                      <div className="flex max-w-[85%] flex-col gap-1.5 rounded-lg rounded-br-sm bg-accent px-3 py-2 text-[13px] text-bg">
                         <UserImages images={message.images} />
                         {message.attachment && (
                           <AttachmentCard
@@ -1098,7 +1106,7 @@ export function ChatPage() {
                   </>
                 ) : (
                   <>
-                    <div className="max-w-[85%] rounded-lg rounded-br-sm bg-accent px-3 py-2 text-[13px] text-white">
+                    <div className="max-w-[85%] rounded-lg rounded-br-sm bg-accent px-3 py-2 text-[13px] text-bg">
                       {message.images && message.images.length > 0 && (
                         <div
                           className={
@@ -1158,7 +1166,7 @@ export function ChatPage() {
                             type="button"
                             onClick={() => startEdit(message)}
                             disabled={busy || !configured}
-                            className="tap-expand inline-flex items-center gap-1 rounded-[2px] px-1.5 py-1 text-[11px] text-text-3 transition-colors hover:bg-surface-2 hover:text-text disabled:opacity-40"
+                            className="touch-target inline-flex items-center justify-center gap-1 rounded-[2px] px-1.5 py-1 text-[11px] text-text-3 transition-colors hover:bg-surface-2 hover:text-text disabled:opacity-40"
                           >
                             <Pencil size={11} strokeWidth={1.8} />
                             {t('chat.edit')}
@@ -1171,7 +1179,7 @@ export function ChatPage() {
                               !configured ||
                               (!message.content.trim() && !message.images?.length)
                             }
-                            className="tap-expand inline-flex items-center gap-1 rounded-[2px] px-1.5 py-1 text-[11px] text-text-3 transition-colors hover:bg-surface-2 hover:text-text disabled:opacity-40"
+                            className="touch-target inline-flex items-center justify-center gap-1 rounded-[2px] px-1.5 py-1 text-[11px] text-text-3 transition-colors hover:bg-surface-2 hover:text-text disabled:opacity-40"
                           >
                             <RotateCcw size={11} strokeWidth={1.8} />
                             {t('chat.resendMessage')}
@@ -1180,7 +1188,7 @@ export function ChatPage() {
                             type="button"
                             onClick={() => requestDelete(message)}
                             disabled={busy}
-                            className="tap-expand inline-flex items-center gap-1 rounded-[2px] px-1.5 py-1 text-[11px] text-text-3 transition-colors hover:bg-surface-2 hover:text-danger disabled:opacity-40"
+                            className="touch-target inline-flex items-center justify-center gap-1 rounded-[2px] px-1.5 py-1 text-[11px] text-text-3 transition-colors hover:bg-surface-2 hover:text-danger disabled:opacity-40"
                           >
                             <Trash2 size={11} strokeWidth={1.8} />
                             {t('chat.delete')}
@@ -1290,7 +1298,9 @@ export function ChatPage() {
       <div
         className={cn(
           'sticky mt-auto flex flex-col gap-2 bg-bg/95 pb-1 pt-2 backdrop-blur lg:bottom-0',
-          keyboardOpen ? 'bottom-0' : 'bottom-[58px]',
+          keyboardOpen
+            ? 'bottom-0'
+            : 'bottom-[calc(72px_+_env(safe-area-inset-bottom,0px))]',
         )}
       >
         {attachment && (
@@ -1308,7 +1318,7 @@ export function ChatPage() {
               onClick={detach}
               disabled={busy}
               aria-label={t('chat.removeAttachment')}
-              className="tap-expand shrink-0 text-text-3 transition-colors hover:text-text disabled:opacity-40"
+              className="-m-1.5 tap-expand shrink-0 p-1.5 text-text-3 transition-colors hover:text-text disabled:opacity-40"
             >
               <X size={12} strokeWidth={2} />
             </button>
@@ -1331,9 +1341,9 @@ export function ChatPage() {
                   onClick={() => removeImage(image.id)}
                   disabled={busy}
                   aria-label={t('chat.removeImage')}
-                  className="absolute right-0 top-0 flex h-5 w-5 items-center justify-center bg-bg/80 text-text-2 transition-colors hover:text-text disabled:opacity-40"
+                  className="absolute right-0 top-0 flex h-7 w-7 items-center justify-center bg-bg/80 text-text-2 transition-colors hover:text-text disabled:opacity-40"
                 >
-                  <X size={11} strokeWidth={2} />
+                  <X size={12} strokeWidth={2} />
                 </button>
               </div>
             ))}
@@ -1376,6 +1386,7 @@ export function ChatPage() {
             <ImagePlus size={16} strokeWidth={1.8} />
           </button>
           <textarea
+            ref={composerRef}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKeyDown}
@@ -1400,7 +1411,7 @@ export function ChatPage() {
               onClick={() => void send()}
               aria-label={t('chat.send')}
               disabled={(!draft.trim() && !pendingImages.length) || !configured}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-accent text-white transition-colors hover:bg-accent-hover disabled:opacity-40 sm:h-8 sm:w-8"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-accent text-bg transition-colors hover:bg-accent-hover disabled:opacity-40 sm:h-8 sm:w-8"
             >
               <Send size={14} strokeWidth={1.8} />
             </button>

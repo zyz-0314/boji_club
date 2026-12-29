@@ -156,7 +156,7 @@ function GoalCard({
       className="panel flex w-full items-stretch text-left transition-colors duration-150 ease-standard hover:border-text-3"
     >
       <span className="flex w-[72px] shrink-0 flex-col justify-center border-r border-dashed border-border px-2.5 py-2">
-        <span className="text-[10px] text-text-3 num">{date.year ?? '—'}</span>
+        <span className="text-[11px] text-text-3 num">{date.year ?? '—'}</span>
         <span className="mt-0.5 text-[18px] font-semibold leading-none text-text num">
           {date.monthDay ?? '—'}
         </span>
@@ -213,7 +213,7 @@ function RecordsBoard({
   }, [records, primarySport]);
 
   return (
-    <section className="rounded-[2px] bg-[#14161A] text-[#F2F1EC]">
+    <section className="rounded-[2px] border border-[#22252B] bg-[#14161A] text-[#F2F1EC]">
       <div className="flex items-center justify-between gap-3 border-b border-[#22252B] px-4 py-2.5">
         <div className="min-w-0">
           <h2 className="text-[13.5px] font-semibold tracking-[0.01em]">{t('profile.records')}</h2>
@@ -222,7 +222,7 @@ function RecordsBoard({
         <button
           type="button"
           onClick={onAdd}
-          className="flex h-8 shrink-0 items-center gap-1 rounded-[2px] px-2 text-[11.5px] font-semibold text-[#F2F1EC] transition-colors hover:bg-[#22252B]"
+          className="touch-target flex h-8 shrink-0 items-center gap-1 rounded-[2px] px-2 text-[11.5px] font-semibold text-[#F2F1EC] transition-colors hover:bg-[#22252B]"
         >
           <Plus size={13} strokeWidth={2} />
           {t('profile.addRecord')}
@@ -284,12 +284,12 @@ function RecordsBoard({
                         <span className="flex items-center gap-1.5">
                           <span className="truncate text-[13px]">{recordDisplayLabel(record, language)}</span>
                           {record.source === 'manual' && (
-                            <span className="shrink-0 rounded-[2px] border border-[#4A4F57] px-1 py-px text-[10px] text-[#9BA0A8]">
+                            <span className="shrink-0 rounded-[2px] border border-[#4A4F57] px-1 py-px text-[11px] text-[#9BA0A8]">
                               {t('profile.recordManual')}
                             </span>
                           )}
                           {record.manual && record.automatic && (
-                            <span className="shrink-0 rounded-[2px] border border-[#4A4F57] px-1 py-px text-[10px] text-[#9BA0A8]">
+                            <span className="shrink-0 rounded-[2px] border border-[#4A4F57] px-1 py-px text-[11px] text-[#9BA0A8]">
                               {t('profile.recordOverrides')}
                             </span>
                           )}
@@ -305,7 +305,7 @@ function RecordsBoard({
                       </span>
                       <span className="flex shrink-0 items-baseline gap-1">
                         <span className="text-[18px] font-semibold leading-none num">{value}</span>
-                        {unit && <span className="text-[10px] text-[#9BA0A8]">{unit}</span>}
+                        {unit && <span className="text-[11px] text-[#9BA0A8]">{unit}</span>}
                       </span>
                     </button>
                     {record.source === 'race' && (
@@ -314,7 +314,7 @@ function RecordsBoard({
                         onClick={() => onHide(record)}
                         aria-label={t('profile.recordHide')}
                         title={t('profile.recordHide')}
-                        className="flex w-9 shrink-0 items-center justify-center text-[#9BA0A8] transition-colors hover:bg-[#1B1E24] hover:text-[#F2F1EC]"
+                        className="touch-target flex w-9 shrink-0 items-center justify-center text-[#9BA0A8] transition-colors hover:bg-[#1B1E24] hover:text-[#F2F1EC]"
                       >
                         <EyeOff size={14} strokeWidth={1.8} />
                       </button>
@@ -387,7 +387,7 @@ function LedgerRow({
         <span className="text-[15px] font-semibold text-text num">{value}</span>
         {unit && <span className="text-[11px] text-text-3">{unit}</span>}
         {tags?.map((tag) => (
-          <span key={tag} className="tag shrink-0 text-[10px] text-text-3">
+          <span key={tag} className="tag shrink-0 text-[11px] text-text-3">
             {tag}
           </span>
         ))}
@@ -530,7 +530,7 @@ function BodyPanel({
         <button
           type="button"
           onClick={onEdit}
-          className="text-[11px] text-text-2 hover:text-text"
+          className="touch-target inline-flex items-center px-1 text-[11px] text-text-2 hover:text-text"
         >
           {t('profile.edit')}
         </button>
@@ -1047,7 +1047,7 @@ export function ProfilePage({ onBack }: { onBack: () => void }) {
                 <button
                   type="button"
                   onClick={beginEdit}
-                  className="text-[11px] text-text-2 hover:text-text"
+                  className="touch-target inline-flex items-center px-1 text-[11px] text-text-2 hover:text-text"
                 >
                   {t('profile.limitsAdd')}
                 </button>

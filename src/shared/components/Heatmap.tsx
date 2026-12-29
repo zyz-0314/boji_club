@@ -237,7 +237,7 @@ export function Heatmap({ days, weeks = 52 }: HeatmapProps) {
                 <span className="truncate text-[11.5px] font-medium text-text">
                   {tipMonthDay} · {tipWeekday}
                 </span>
-                <span className="shrink-0 font-mono text-[10.5px] text-text-3">
+                <span className="shrink-0 font-mono text-[11px] text-text-3">
                   {tip.day.date.slice(0, 4)}
                 </span>
               </div>
@@ -255,7 +255,7 @@ export function Heatmap({ days, weeks = 52 }: HeatmapProps) {
                       <span className="min-w-0 flex-1 truncate">
                         {t(`sports.${entry.sport}`)}
                       </span>
-                      <span className="shrink-0 font-mono text-[10.5px] text-text-3">
+                      <span className="shrink-0 font-mono text-[11px] text-text-3">
                         {[
                           entry.distanceM != null ? formatDistance(entry.distanceM) : null,
                           entry.durationSec > 0 ? formatDuration(entry.durationSec) : null,
@@ -270,7 +270,7 @@ export function Heatmap({ days, weeks = 52 }: HeatmapProps) {
                 <p className="py-1.5 text-[11px] text-text-3">{t('home.heatmapNoRecord')}</p>
               )}
               {(tip.day.load > 0 || tip.day.hasRace) && (
-                <div className="flex items-center justify-between gap-2 border-t border-border-soft pt-1.5 text-[10.5px] text-text-3">
+                <div className="flex items-center justify-between gap-2 border-t border-border-soft pt-1.5 text-[11px] text-text-3">
                   <span>
                     {t('activity.load')}{' '}
                     <span className="font-mono text-[11px] text-text-2">{tip.day.load}</span>

@@ -67,8 +67,8 @@ export function ConfirmDialog({
       />
       <div
         className={cn(
-          'relative w-full border border-border bg-[var(--glass)] backdrop-blur-[20px] backdrop-saturate-150',
-          'rounded-t-[2px] sm:max-w-[360px] sm:rounded-[2px]',
+          'relative w-full border border-border bg-[var(--glass)] backdrop-blur-[20px] backdrop-saturate-150 pb-[env(safe-area-inset-bottom,0px)]',
+          'rounded-t-[2px] sm:max-w-[360px] sm:rounded-[2px] sm:pb-0',
           'animate-[dialog-in_150ms_cubic-bezier(0.2,0,0,1)]',
         )}
       >

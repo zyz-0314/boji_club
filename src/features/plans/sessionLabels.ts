@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import type { PlanSession } from '@/core/models';
+import type { PlanSession, SessionStatus } from '@/core/models';
 
 type SessionLabelInput = Pick<PlanSession, 'sessionType' | 'focus'>;
 
@@ -9,4 +9,21 @@ export function sessionTypeLabel(session: SessionLabelInput, t: TFunction): stri
     return focus.map((key) => t(`plans.sessionFocus.${key}`)).join(' / ');
   }
   return t(`plans.sessionTypes.${session.sessionType}`);
+}
+
+export function sessionStatusChipClass(status: SessionStatus): string {
+  switch (status) {
+    case 'planned':
+      return 'bg-accent-muted text-accent-text';
+    case 'completed':
+      return 'bg-success/10 text-success';
+    case 'partial':
+      return 'bg-warning/10 text-warning';
+    case 'missed':
+      return 'bg-danger/10 text-danger';
+    case 'skipped':
+      return 'bg-surface-2 text-text-3';
+    case 'rescheduled':
+      return 'bg-[#E4572E] text-[#14161A]';
+  }
 }

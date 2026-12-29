@@ -147,7 +147,7 @@ export function RefereeEventsPanel({
                         <h2 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-text mono">
                           {event.name}
                         </h2>
-                        <span className="shrink-0 rounded-[2px] border border-border px-1.5 py-px text-[10.5px] font-medium text-text-2">
+                        <span className="shrink-0 rounded-[2px] border border-border px-1.5 py-px text-[11px] font-medium text-text-2">
                           {t(`refereeEvents.formats.${event.format}`)}
                         </span>
                       </div>
@@ -217,7 +217,7 @@ export function RefereeEventsPanel({
                       {t('refereeEvents.total')}
                       {effective.manual && (
                         <>
-                          <span className="rounded-[2px] bg-accent-muted px-1.5 py-px text-[10.5px] font-medium text-accent-text">
+                          <span className="rounded-[2px] bg-accent-muted px-1.5 py-px text-[11px] font-medium text-accent-text">
                             {t('refereeEvents.manualBadge')}
                           </span>
                           <button

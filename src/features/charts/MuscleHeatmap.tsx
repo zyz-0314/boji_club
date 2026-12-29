@@ -357,7 +357,7 @@ export function MuscleHeatmapCard({ activities }: { activities: Activity[] }) {
           aria-expanded={!collapsed}
           aria-label={t('charts.muscleHeatmap')}
           onClick={() => setCollapsed((value) => !value)}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded text-text-3 transition-colors hover:bg-surface-2 hover:text-text"
+          className="touch-target flex h-8 w-8 shrink-0 items-center justify-center rounded text-text-3 transition-colors hover:bg-surface-2 hover:text-text"
         >
           <ChevronDown
             size={14}
@@ -381,7 +381,7 @@ export function MuscleHeatmapCard({ activities }: { activities: Activity[] }) {
             >
               <ChevronLeft size={15} strokeWidth={1.8} />
             </button>
-            <span className="min-w-0 flex-1 text-center text-[11.5px] text-text-2 num">
+            <span className="flex-1 whitespace-nowrap text-center text-[11.5px] text-text-2 num">
               {rangeLabel}
             </span>
             <button
@@ -416,7 +416,7 @@ export function MuscleHeatmapCard({ activities }: { activities: Activity[] }) {
           <div className="flex items-center justify-between border-t border-border-soft px-4 py-2">
             <span className="micro">{t('charts.muscleLegend')}</span>
             <div className="flex items-center gap-1">
-              <span className="mr-0.5 text-[10.5px] text-text-3">{t('home.legendLess')}</span>
+              <span className="mr-0.5 text-[11px] text-text-3">{t('home.legendLess')}</span>
               {LEVEL_FILL.map((opacity) => (
                 <span
                   key={opacity}
@@ -424,24 +424,24 @@ export function MuscleHeatmapCard({ activities }: { activities: Activity[] }) {
                   style={{ backgroundColor: `rgb(var(--sport-strength-rgb) / ${opacity})` }}
                 />
               ))}
-              <span className="ml-0.5 text-[10.5px] text-text-3">{t('home.legendMore')}</span>
+              <span className="ml-0.5 text-[11px] text-text-3">{t('home.legendMore')}</span>
             </div>
           </div>
 
-          <div className="grid grid-cols-3 border-t border-border-soft px-5 py-3">
-            <div className="pr-4">
+          <div className="grid grid-cols-3 items-stretch border-t border-border-soft px-4 py-3">
+            <div className="flex flex-col justify-between pr-4">
               <div className="micro">{t('charts.muscleSessions')}</div>
               <div className="mt-1 text-[20px] font-semibold leading-none text-text num">
                 {load.sessions}
               </div>
             </div>
-            <div className="border-l border-border-soft px-4">
+            <div className="flex flex-col justify-between border-l border-border-soft px-4">
               <div className="micro">{t('charts.muscleTotalSets')}</div>
               <div className="mt-1 text-[20px] font-semibold leading-none text-text num">
                 {load.totalSets}
               </div>
             </div>
-            <div className="border-l border-border-soft pl-4">
+            <div className="flex flex-col justify-between border-l border-border-soft pl-4">
               <div className="micro">{t('charts.muscleGroupsTrained')}</div>
               <div className="mt-1 text-[20px] font-semibold leading-none text-text num">
                 {trainedGroups}

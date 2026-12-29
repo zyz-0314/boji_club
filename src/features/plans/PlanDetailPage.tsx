@@ -28,16 +28,7 @@ import { Sheet } from '@/shared/components/Sheet';
 import { StatTile } from '@/shared/components/StatTile';
 import { cn } from '@/shared/cn';
 import { SessionEditorSheet, type SessionDraftValue } from './SessionEditorSheet';
-import { sessionTypeLabel } from './sessionLabels';
-
-const STATUS_STYLE: Record<SessionStatus, string> = {
-  planned: 'bg-accent-muted text-accent-text',
-  completed: 'bg-success/10 text-success',
-  partial: 'bg-warning/10 text-warning',
-  missed: 'bg-danger/10 text-danger',
-  skipped: 'bg-surface-2 text-text-3',
-  rescheduled: 'bg-surface-2 text-text-2',
-};
+import { sessionStatusChipClass, sessionTypeLabel } from './sessionLabels';
 
 function statusKey(status: SessionStatus): string {
   return `plans.status${status.charAt(0).toUpperCase()}${status.slice(1)}`;
@@ -316,7 +307,7 @@ export function PlanDetailPage() {
                                 <span
                                   className={cn(
                                     'shrink-0 rounded-[3px] px-1.5 py-px text-[11px] font-medium',
-                                    STATUS_STYLE[session.status],
+                                    sessionStatusChipClass(session.status),
                                   )}
                                 >
                                   {t(statusKey(session.status))}

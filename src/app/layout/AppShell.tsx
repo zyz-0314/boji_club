@@ -100,10 +100,12 @@ function Sidebar() {
 
 function MobileTopBar() {
   return (
-    <header className="flex h-11 items-center border-b border-border bg-surface px-4 lg:hidden">
-      <div className="flex items-baseline gap-1.5">
-        <span className="font-mono text-[12px] font-semibold tracking-[0.1em] text-text">BOJI</span>
-        <span className="font-mono text-[12px] tracking-[0.1em] text-text-3">CLUB</span>
+    <header className="border-b border-border bg-surface pt-[env(safe-area-inset-top,0px)] lg:hidden">
+      <div className="flex h-11 items-center px-4">
+        <div className="flex items-baseline gap-1.5">
+          <span className="font-mono text-[12px] font-semibold tracking-[0.1em] text-text">BOJI</span>
+          <span className="font-mono text-[12px] tracking-[0.1em] text-text-3">CLUB</span>
+        </div>
       </div>
     </header>
   );
@@ -132,10 +134,19 @@ function BottomTab({ item }: { item: NavItem }) {
   );
 }
 
+function hideBottomNav(pathname: string): boolean {
+  return (
+    pathname === '/add' ||
+    pathname.startsWith('/add/') ||
+    pathname === '/plans/new' ||
+    /^\/activity\/[^/]+\/edit$/.test(pathname)
+  );
+}
+
 function BottomNav() {
   const { t } = useTranslation();
   const location = useLocation();
-  const isAdd = location.pathname.startsWith('/add');
+  if (hideBottomNav(location.pathname)) return null;
 
   return (
     <nav
@@ -146,17 +157,15 @@ function BottomNav() {
         {BOTTOM_LEFT.map((item) => (
           <BottomTab key={item.to} item={item} />
         ))}
-        {!isAdd && (
-          <div className="relative flex w-14 items-center justify-center">
-            <Link
-              to="/add"
-              aria-label={t('nav.record')}
-              className="absolute -top-4 flex h-11 w-11 items-center justify-center rounded-[2px] bg-accent text-bg transition-colors duration-150 ease-standard hover:bg-accent-hover active:opacity-90"
-            >
-              <Plus size={20} strokeWidth={2.2} />
-            </Link>
-          </div>
-        )}
+        <div className="relative flex w-14 items-center justify-center">
+          <Link
+            to="/add"
+            aria-label={t('nav.record')}
+            className="absolute -top-4 flex h-11 w-11 items-center justify-center rounded-[2px] bg-accent text-bg transition-colors duration-150 ease-standard hover:bg-accent-hover active:opacity-90"
+          >
+            <Plus size={20} strokeWidth={2.2} />
+          </Link>
+        </div>
         {BOTTOM_RIGHT.map((item) => (
           <BottomTab key={item.to} item={item} />
         ))}
@@ -167,6 +176,8 @@ function BottomNav() {
 
 export function AppShell() {
   const keyboardOpen = useKeyboardOpen();
+  const location = useLocation();
+  const navHidden = hideBottomNav(location.pathname);
 
   useEffect(() => {
     const onApplied = () => {
@@ -186,8 +197,12 @@ export function AppShell() {
         <main>
           <div
             className={cn(
-              'safe-bottom mx-auto w-full max-w-content px-4 pt-5 md:px-6 md:pt-7 md:pb-7 lg:pb-16',
-              keyboardOpen ? 'pb-1' : 'pb-24',
+              'mx-auto w-full max-w-content px-4 pt-5 md:px-6 md:pt-7',
+              keyboardOpen
+                ? 'pb-1'
+                : navHidden
+                  ? 'pb-[calc(1.5rem_+_env(safe-area-inset-bottom,0px))]'
+                  : 'pb-[calc(6rem_+_env(safe-area-inset-bottom,0px))] lg:pb-16',
             )}
           >
             <Outlet />

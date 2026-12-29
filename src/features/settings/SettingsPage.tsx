@@ -1021,7 +1021,7 @@ function AiSettingsSection() {
         </div>
       </Group>
 
-      <div className="sticky bottom-[58px] z-10 flex items-center justify-between gap-3 rounded-[2px] border border-border bg-surface px-3 py-2 lg:bottom-0">
+      <div className="sticky bottom-[calc(72px_+_env(safe-area-inset-bottom,0px))] z-10 flex items-center justify-between gap-3 rounded-[2px] border border-border bg-surface px-3 py-2 lg:bottom-0">
         <span role="status" className="min-w-0 flex-1 text-[11.5px]">
           {saveError ? (
             <span className="text-danger">{t('settings.saveError')}</span>

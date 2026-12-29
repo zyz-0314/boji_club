@@ -29,7 +29,7 @@ export function FormSection({
             type="button"
             onClick={() => setCollapsed((value) => !value)}
             aria-expanded={!collapsed}
-            className="flex w-full items-center justify-between gap-1.5 py-0.5 text-left transition-colors hover:text-accent-text"
+            className="touch-target -my-2.5 flex w-full items-center justify-between gap-1.5 py-0.5 text-left transition-colors hover:text-accent-text"
           >
             <span className="flex min-w-0 items-center gap-1.5">
               {dotColor && (

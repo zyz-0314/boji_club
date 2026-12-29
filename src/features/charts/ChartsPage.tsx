@@ -58,7 +58,7 @@ function ChartCard({
               type="button"
               aria-expanded={!collapsed}
               onClick={() => setCollapsed((value) => !value)}
-              className="flex w-full items-center justify-between gap-2 py-0.5 text-left transition-colors hover:text-accent-text"
+              className="touch-target -my-2.5 flex w-full items-center justify-between gap-2 py-0.5 text-left transition-colors hover:text-accent-text"
             >
               <span className="truncate">{title}</span>
               <ChevronDown
@@ -317,24 +317,27 @@ export function ChartsPage() {
     };
   }, [activities, range, theme, i18n.language, t]);
 
+  const rangeControl = (
+    <SegmentedControl
+      ariaLabel={t('history.filterTime')}
+      value={range}
+      onChange={setRange}
+      options={[
+        { value: '4w', label: t('charts.range4w') },
+        { value: '12w', label: t('charts.range12w') },
+        { value: 'year', label: t('charts.rangeYear') },
+        { value: 'all', label: t('charts.rangeAll') },
+      ]}
+    />
+  );
+
   return (
     <div>
       <PageHeader
         title={t('charts.title')}
-        actions={
-          <SegmentedControl
-            ariaLabel={t('history.filterTime')}
-            value={range}
-            onChange={setRange}
-            options={[
-              { value: '4w', label: t('charts.range4w') },
-              { value: '12w', label: t('charts.range12w') },
-              { value: 'year', label: t('charts.rangeYear') },
-              { value: 'all', label: t('charts.rangeAll') },
-            ]}
-          />
-        }
+        actions={<div className="hidden sm:block">{rangeControl}</div>}
       />
+      <div className="-mt-3 mb-4 overflow-x-auto no-scrollbar sm:hidden">{rangeControl}</div>
 
       <div className="flex flex-col gap-3">
         <ChartCard
@@ -437,14 +440,14 @@ export function ChartsPage() {
                   <span className="flex min-w-0 items-center gap-1.5">
                     <span className="truncate text-[11.5px] text-text-3">{label}</span>
                     {record.source === 'manual' && (
-                      <span className="tag shrink-0 text-[10px]">{t('profile.recordManual')}</span>
+                      <span className="tag shrink-0 text-[11px]">{t('profile.recordManual')}</span>
                     )}
                   </span>
                   <span className="flex shrink-0 items-baseline gap-2">
                     <span className="text-[18px] font-semibold tracking-[-0.01em] text-text num">
                       {value}
                     </span>
-                    {unit && <span className="text-[10px] text-text-3">{unit}</span>}
+                    {unit && <span className="text-[11px] text-text-3">{unit}</span>}
                     <span className="text-[11px] text-text-3 num">{date}</span>
                   </span>
                 </>

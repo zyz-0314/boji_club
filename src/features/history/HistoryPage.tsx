@@ -166,23 +166,23 @@ export function HistoryPage() {
 
       {!eventsView && (
         <div key="records-top" className={viewClass}>
-          <section className="mb-4 grid grid-cols-3 border-y border-border">
-            <div className="py-3 pr-4">
+          <section className="mb-4 grid grid-cols-3 items-stretch border-y border-border">
+            <div className="flex flex-col justify-between py-3 pr-3 sm:pr-4">
               <div className="micro">{t('history.totalSessions')}</div>
-              <div className="mt-1 text-[34px] font-semibold leading-none tracking-[-0.02em] text-text num">
+              <div className="mt-1 whitespace-nowrap text-[28px] font-semibold leading-none tracking-[-0.02em] text-text num md:text-[34px]">
                 {totals.count}
               </div>
             </div>
-            <div className="border-l border-border px-4 py-3">
+            <div className="flex flex-col justify-between border-l border-border px-3 py-3 sm:px-4">
               <div className="micro">{t('history.totalDistance')}</div>
-              <div className="mt-1 whitespace-nowrap text-[34px] font-semibold leading-none tracking-[-0.02em] text-text num">
+              <div className="mt-1 whitespace-nowrap text-[28px] font-semibold leading-none tracking-[-0.02em] text-text num md:text-[34px]">
                 {totals.distanceKm}
                 <span className="ml-1 text-[12px] font-normal text-text-3">km</span>
               </div>
             </div>
-            <div className="border-l border-border py-3 pl-4">
+            <div className="flex flex-col justify-between border-l border-border py-3 pl-3 sm:pl-4">
               <div className="micro">{t('history.totalRaces')}</div>
-              <div className="mt-1 text-[34px] font-semibold leading-none tracking-[-0.02em] text-text num">
+              <div className="mt-1 whitespace-nowrap text-[28px] font-semibold leading-none tracking-[-0.02em] text-text num md:text-[34px]">
                 {totals.races}
               </div>
             </div>
@@ -217,7 +217,7 @@ export function HistoryPage() {
       )}
 
       <div className="mb-2 flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center">
-        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+        <div className="no-scrollbar -mx-4 flex min-w-0 items-center gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
           {(['all', 'running', 'football', 'referee', 'strength', 'hiking'] as const).map((s) => (
             <Chip
               key={s}
@@ -227,7 +227,7 @@ export function HistoryPage() {
                 setSport(s);
                 if (s !== 'referee') setRefereeTab('records');
               }}
-              className="h-7"
+              className="h-7 shrink-0"
             >
               {s === 'all' ? t('common.all') : t(`sports.${s}`)}
             </Chip>
@@ -238,7 +238,7 @@ export function HistoryPage() {
           className={cn('flex min-w-0 flex-wrap items-center gap-1.5 sm:flex-1', viewClass)}
         >
           <span className="hidden h-4 w-px bg-border sm:mx-1 sm:block" />
-          <ListFilter size={13} strokeWidth={1.8} className="shrink-0 text-text-3" />
+          <ListFilter size={13} strokeWidth={1.8} className="hidden shrink-0 text-text-3 sm:block" />
           <Select
             size="sm"
             value={time}

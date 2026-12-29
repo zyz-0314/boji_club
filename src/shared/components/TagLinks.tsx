@@ -9,7 +9,7 @@ export function TagLinks({ tags }: { tags: string[] }) {
           key={tag}
           type="button"
           onClick={() => navigate(`/history?tag=${encodeURIComponent(tag)}`)}
-          className="tag transition-colors hover:border-text-3 hover:text-text"
+          className="chip"
         >
           {tag}
         </button>

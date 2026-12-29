@@ -43,7 +43,7 @@ export function Sheet({ open, onClose, title, children, footer }: SheetProps) {
       />
       <div
         className={cn(
-          'relative w-full max-w-lg overflow-hidden rounded-t-[2px] border border-border',
+          'relative w-full max-w-lg overflow-hidden rounded-t-[2px] border border-border pb-[env(safe-area-inset-bottom,0px)] sm:rounded-[2px] sm:pb-0',
           'bg-[var(--glass)] shadow-sheet backdrop-blur-[20px] backdrop-saturate-150',
           'sm:rounded-[2px]',
           'animate-[sheet-in_150ms_cubic-bezier(0.2,0,0,1)]',

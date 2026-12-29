@@ -19,7 +19,7 @@ export function SplitsPanel({ splits, sport }: SplitsPanelProps) {
         <span className="block-meta">{t('activity.splitCount', { count: splits.length })}</span>
       </div>
       <div className="overflow-x-auto px-4 py-2">
-        <table className="w-full min-w-[360px] border-collapse text-[11.5px]">
+        <table className="w-full min-w-[280px] border-collapse text-[11.5px]">
           <thead>
             <tr className="border-b border-border-soft text-left text-[11px] text-text-3">
               <th className="w-10 py-1.5 pr-2 font-medium">{t('add.splitIndex')}</th>

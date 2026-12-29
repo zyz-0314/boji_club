@@ -29,7 +29,9 @@
     "paste": "Paste from clipboard",
     "pasteFailed": "Could not read the clipboard — long-press the field to paste",
     "showSecret": "Show content",
-    "hideSecret": "Hide content"
+    "hideSecret": "Hide content",
+    "moveUp": "Move up",
+    "moveDown": "Move down"
   },
   "datePicker": {
     "placeholder": "Select date",

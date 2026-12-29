@@ -346,7 +346,7 @@ export function PlanEditorPage() {
         </section>
       )}
 
-      <div className="sticky bottom-2 z-10 flex gap-1.5 rounded-[2px] border border-border bg-[var(--glass)] p-2 backdrop-blur-[14px]">
+      <div className="sticky bottom-[calc(8px_+_env(safe-area-inset-bottom,0px))] z-20 flex gap-1.5 rounded-[2px] border border-border bg-[var(--glass)] p-2 backdrop-blur-[14px]">
         <button
           type="button"
           className="btn-secondary flex-1"

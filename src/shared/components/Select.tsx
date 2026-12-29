@@ -8,7 +8,8 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronDown, GripVertical, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { ChevronDown, ChevronUp, GripVertical, X } from 'lucide-react';
 import { cn } from '@/shared/cn';
 import { useDismiss } from '@/shared/useDismiss';
 import { useAnchoredPanel } from '@/shared/useAnchoredPanel';
@@ -57,6 +58,16 @@ export function Select({
   reorderLabel,
   removeLabel,
 }: SelectProps) {
+  const { t } = useTranslation();
+  const [coarsePointer, setCoarsePointer] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches,
+  );
+  useEffect(() => {
+    const media = window.matchMedia('(pointer: coarse)');
+    const onChange = () => setCoarsePointer(media.matches);
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const [draggingValue, setDraggingValue] = useState<string | null>(null);
@@ -261,7 +272,7 @@ export function Select({
                     : undefined
                 }
               >
-                {canReorder && option.reorderable && (
+                {canReorder && option.reorderable && !coarsePointer && (
                   <button
                     type="button"
                     draggable
@@ -298,6 +309,40 @@ export function Select({
                     <GripVertical size={11} strokeWidth={2} />
                   </button>
                 )}
+                {canReorder && option.reorderable && coarsePointer && (
+                  <span className="flex shrink-0 items-center">
+                    <button
+                      type="button"
+                      aria-label={`${t('common.moveUp')} ${option.label}`}
+                      title={t('common.moveUp')}
+                      disabled={sortableOptions[0]?.value === option.value}
+                      onMouseDown={(event) => event.stopPropagation()}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        stepOption(option.value, 'up');
+                      }}
+                      className="flex h-11 w-8 items-center justify-center rounded text-text-2 hover:bg-surface-2 hover:text-text disabled:pointer-events-none disabled:opacity-30"
+                    >
+                      <ChevronUp size={14} strokeWidth={2} />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`${t('common.moveDown')} ${option.label}`}
+                      title={t('common.moveDown')}
+                      disabled={
+                        sortableOptions[sortableOptions.length - 1]?.value === option.value
+                      }
+                      onMouseDown={(event) => event.stopPropagation()}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        stepOption(option.value, 'down');
+                      }}
+                      className="flex h-11 w-8 items-center justify-center rounded text-text-2 hover:bg-surface-2 hover:text-text disabled:pointer-events-none disabled:opacity-30"
+                    >
+                      <ChevronDown size={14} strokeWidth={2} />
+                    </button>
+                  </span>
+                )}
                 <span
                   className={cn(
                     'h-1.5 w-1.5 shrink-0',
@@ -311,7 +356,7 @@ export function Select({
                 />
                 <span className="min-w-0 flex-1 truncate">{option.label}</span>
                 {option.badge && (
-                  <span className="tag shrink-0 px-1 py-0 text-[9.5px] leading-4">{option.badge}</span>
+                  <span className="tag shrink-0 px-1 py-0 text-[11px] leading-4">{option.badge}</span>
                 )}
                 {option.onRemove && (
                   <button

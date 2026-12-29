@@ -88,7 +88,7 @@ export function OnboardingPage() {
     <div className="flex min-h-dvh flex-col bg-bg px-4 py-6">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
         <div className="mb-8 flex items-center gap-2">
-          <span className="inline-flex h-[22px] w-[22px] items-center justify-center rounded bg-accent text-[11px] font-bold text-white">
+          <span className="inline-flex h-[22px] w-[22px] items-center justify-center rounded bg-accent text-[11px] font-bold text-bg">
             B
           </span>
           <span className="text-[12.5px] font-semibold text-text">{t('common.appName')}</span>

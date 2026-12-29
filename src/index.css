@@ -484,8 +484,33 @@
   }
 
   .cal-day {
-    height: 38px;
+    height: 44px;
     font-size: 13px;
+  }
+
+  .cal-panel {
+    width: min(324px, calc(100vw - 16px));
+  }
+
+  input[type='range'].range {
+    height: 44px;
+    background: transparent;
+  }
+
+  input[type='range'].range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 2px;
+    background: var(--range-bg, var(--surface-2));
+  }
+
+  input[type='range'].range::-webkit-slider-thumb {
+    margin-top: -4px;
+  }
+
+  input[type='range'].range::-moz-range-track {
+    height: 6px;
+    border-radius: 2px;
+    background: var(--range-bg, var(--surface-2));
   }
 
   .touch-target {

@@ -437,7 +437,7 @@ export function RefereeEventSheet({
                             {title}
                           </span>
                           {activity.raceTypeLabel && (
-                            <span className="shrink-0 rounded-[2px] border border-border px-1 py-px text-[10px] text-text-2">
+                            <span className="shrink-0 rounded-[2px] border border-border px-1 py-px text-[11px] text-text-2">
                               {activity.raceTypeLabel}
                             </span>
                           )}

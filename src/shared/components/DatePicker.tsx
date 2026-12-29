@@ -184,14 +184,14 @@ export function DatePicker({
                   }
                 : { top: 0, left: 0, visibility: 'hidden' }
             }
-            className="pop-panel fixed z-[70] mt-0 w-[272px] max-w-[calc(100vw-16px)] overflow-y-auto py-0"
+            className="cal-panel pop-panel fixed z-[70] mt-0 w-[272px] max-w-[calc(100vw-16px)] overflow-y-auto py-0"
           >
             <div className="flex items-center justify-between border-b border-border-soft px-1.5 py-1">
               <button
                 type="button"
                 aria-label={t('datePicker.previousMonth')}
                 onClick={() => shiftMonth(-1)}
-                className="flex h-7 w-7 items-center justify-center rounded-[2px] text-text-2 transition-colors duration-100 hover:bg-surface-hover hover:text-text"
+                className="touch-target flex h-7 w-7 items-center justify-center rounded-[2px] text-text-2 transition-colors duration-100 hover:bg-surface-hover hover:text-text"
               >
                 <ChevronLeft size={14} strokeWidth={1.8} />
               </button>
@@ -200,7 +200,7 @@ export function DatePicker({
                 type="button"
                 aria-label={t('datePicker.nextMonth')}
                 onClick={() => shiftMonth(1)}
-                className="flex h-7 w-7 items-center justify-center rounded-[2px] text-text-2 transition-colors duration-100 hover:bg-surface-hover hover:text-text"
+                className="touch-target flex h-7 w-7 items-center justify-center rounded-[2px] text-text-2 transition-colors duration-100 hover:bg-surface-hover hover:text-text"
               >
                 <ChevronRight size={14} strokeWidth={1.8} />
               </button>
@@ -254,7 +254,7 @@ export function DatePicker({
               <button
                 type="button"
                 onClick={() => commit(today)}
-                className="font-mono text-[11px] uppercase tracking-[0.1em] text-text-2 transition-colors duration-100 hover:text-text"
+                className="touch-target inline-flex items-center font-mono text-[11px] uppercase tracking-[0.1em] text-text-2 transition-colors duration-100 hover:text-text"
               >
                 {t('common.today')}
               </button>

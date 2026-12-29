@@ -70,8 +70,6 @@ import { DatePicker } from '@/shared/components/DatePicker';
 import { Chip } from '@/shared/components/Chip';
 import { SegmentedControl } from '@/shared/components/SegmentedControl';
 import { SportIcon, sportColorVar } from '@/shared/components/SportIcon';
-import { useKeyboardOpen } from '@/shared/hooks/useKeyboardOpen';
-import { cn } from '@/shared/cn';
 import { FormSection, RatingScale } from './parts';
 
 const WORKOUT_TYPES = ['easy', 'long', 'tempo', 'interval', 'recovery', 'race_pace', 'other'] as const;
@@ -232,7 +230,6 @@ const IMPROVEMENTS = [
 export function AddActivityPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const keyboardOpen = useKeyboardOpen();
   const { sport: sportParam, id: editId } = useParams();
   const [params] = useSearchParams();
   const editing = editId ? allActivities().find((entry) => entry.id === editId) : undefined;
@@ -923,7 +920,7 @@ export function AddActivityPage() {
           type="button"
           onClick={() => navigate(-1)}
           aria-label={t('common.back')}
-          className="flex h-8 w-8 items-center justify-center rounded-[2px] text-text-2 transition-colors hover:bg-surface-2 hover:text-text"
+          className="touch-target flex h-8 w-8 items-center justify-center rounded-[2px] text-text-2 transition-colors hover:bg-surface-2 hover:text-text"
         >
           <ChevronLeft size={18} strokeWidth={1.8} />
         </button>
@@ -1539,7 +1536,7 @@ export function AddActivityPage() {
                           type="button"
                           aria-label={t('common.delete')}
                           onClick={() => removeExercise(index)}
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded text-text-3 transition-colors hover:bg-surface-2 hover:text-text"
+                          className="touch-target flex h-8 w-8 shrink-0 items-center justify-center rounded text-text-3 transition-colors hover:bg-surface-2 hover:text-text"
                         >
                           <Trash2 size={13} strokeWidth={1.8} />
                         </button>
@@ -1547,7 +1544,7 @@ export function AddActivityPage() {
                       {draft.custom && (
                         <div className="mt-2 flex flex-col gap-1 pl-5">
                           <div className="flex items-center gap-1.5">
-                            <span className="w-[4.5rem] shrink-0 text-[10.5px] text-text-3">
+                            <span className="w-[4.5rem] shrink-0 text-[11px] text-text-3">
                               {t('add.customExerciseName')} *
                             </span>
                             <TextInput
@@ -1559,27 +1556,27 @@ export function AddActivityPage() {
                             />
                           </div>
                           <div className="flex items-center gap-1.5">
-                            <span className="w-[4.5rem] shrink-0 text-[10.5px] text-text-3">
+                            <span className="w-[4.5rem] shrink-0 text-[11px] text-text-3">
                               {t('add.exerciseMeasure')}
                             </span>
                             <Chip
                               active={draft.measure === 'reps'}
                               onClick={() => updateExercise(index, { measure: 'reps' })}
-                              className="h-6 px-1.5 text-[10.5px]"
+                              className="h-6 px-1.5 text-[11px]"
                             >
                               {t('add.measureReps')}
                             </Chip>
                             <Chip
                               active={draft.measure === 'duration'}
                               onClick={() => updateExercise(index, { measure: 'duration' })}
-                              className="h-6 px-1.5 text-[10.5px]"
+                              className="h-6 px-1.5 text-[11px]"
                             >
                               {t('add.measureDuration')}
                             </Chip>
                           </div>
-                          <p className="text-[10.5px] text-text-3">{t('add.customExerciseHint')}</p>
+                          <p className="text-[11px] text-text-3">{t('add.customExerciseHint')}</p>
                           {customDraftIncomplete(draft) && (
-                            <p className="text-[10.5px] text-danger">
+                            <p className="text-[11px] text-danger">
                               {t('add.customExerciseRequired')}
                             </p>
                           )}
@@ -1587,32 +1584,36 @@ export function AddActivityPage() {
                       )}
                       {!draft.custom && draft.exerciseId && customIds.has(draft.exerciseId) && (
                         <div className="mt-1 pl-5">
-                          <span className="tag text-[9.5px]">{t('add.customExerciseTag')}</span>
+                          <span className="tag text-[11px]">{t('add.customExerciseTag')}</span>
                         </div>
                       )}
                       {!draft.custom && draft.name && (draft.nameEn || draft.targetsZh) && (
-                        <div className="mt-1 flex flex-wrap gap-x-2 pl-5 text-[10.5px] text-text-3">
+                        <div className="mt-1 flex flex-wrap gap-x-2 pl-5 text-[11px] text-text-3">
                           {draft.nameEn && <span>{draft.nameEn}</span>}
                           {i18n.language.startsWith('en')
                             ? draft.targetsEn && <span>{draft.targetsEn}</span>
                             : draft.targetsZh && <span>{draft.targetsZh}</span>}
                         </div>
                       )}
-                      <div className="mt-2 flex flex-wrap items-center gap-1.5 pl-5">
-                        <span className="text-[11px] text-text-3">{t('add.exerciseFeeling')}</span>
-                        {EXERCISE_FEELINGS.map((feeling) => (
-                          <Chip
-                            key={feeling}
-                            active={draft.feeling === feeling}
-                            onClick={() => toggleExerciseFeeling(index, feeling)}
-                            className="h-6 px-1.5 text-[10.5px]"
-                          >
-                            {t(`exerciseFeelings.${feeling}`)}
-                          </Chip>
-                        ))}
+                      <div className="mt-2 flex items-start gap-1.5 pl-5">
+                        <span className="shrink-0 self-center text-[11px] text-text-3">
+                          {t('add.exerciseFeeling')}
+                        </span>
+                        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+                          {EXERCISE_FEELINGS.map((feeling) => (
+                            <Chip
+                              key={feeling}
+                              active={draft.feeling === feeling}
+                              onClick={() => toggleExerciseFeeling(index, feeling)}
+                              className="h-6 px-1.5 text-[11px]"
+                            >
+                              {t(`exerciseFeelings.${feeling}`)}
+                            </Chip>
+                          ))}
+                        </div>
                       </div>
                       <div className="mt-2 flex flex-col gap-1 pl-5">
-                        <div className="flex items-center gap-1.5 text-[10.5px] text-text-3">
+                        <div className="flex items-center gap-1.5 text-[11px] text-text-3">
                           <span className="w-6 shrink-0">{t('add.set')}</span>
                           <span className="flex-1">
                             {draft.measure === 'duration' ? t('add.setDuration') : t('add.reps')}
@@ -1663,7 +1664,7 @@ export function AddActivityPage() {
                               aria-label={t('common.delete')}
                               disabled={draft.sets.length <= 1}
                               onClick={() => removeSet(index, setIndex)}
-                              className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-text-3 transition-colors hover:bg-surface-2 hover:text-text disabled:cursor-not-allowed disabled:opacity-30"
+                              className="touch-target flex h-7 w-7 shrink-0 items-center justify-center rounded text-text-3 transition-colors hover:bg-surface-2 hover:text-text disabled:cursor-not-allowed disabled:opacity-30"
                             >
                               <X size={12} strokeWidth={1.8} />
                             </button>
@@ -1673,7 +1674,7 @@ export function AddActivityPage() {
                       <button
                         type="button"
                         onClick={() => addSet(index)}
-                        className="ml-5 mt-1.5 inline-flex items-center gap-1 text-[11px] text-text-3 transition-colors hover:text-text"
+                        className="touch-target ml-5 mt-1.5 inline-flex items-center gap-1 text-[11px] text-text-3 transition-colors hover:text-text"
                       >
                         <Plus size={12} strokeWidth={1.8} />
                         {t('add.addSet')}
@@ -1739,7 +1740,7 @@ export function AddActivityPage() {
                             type="button"
                             aria-label={t('common.delete')}
                             onClick={() => setSplits((prev) => prev.filter((_, i) => i !== index))}
-                            className="flex h-7 w-7 items-center justify-center rounded text-text-3 hover:bg-surface-2 hover:text-text"
+                            className="touch-target flex h-7 w-7 items-center justify-center rounded text-text-3 hover:bg-surface-2 hover:text-text"
                           >
                             <Trash2 size={13} strokeWidth={1.8} />
                           </button>
@@ -1829,14 +1830,7 @@ export function AddActivityPage() {
         </FormSection>
       </div>
 
-      <div
-        className={cn(
-          'sticky z-20 mt-4 -mx-4 flex gap-1.5 border-t border-border bg-bg/95 px-4 py-2.5 backdrop-blur md:-mx-6 md:px-6 lg:bottom-0',
-          keyboardOpen
-            ? 'bottom-0'
-            : 'bottom-[calc(52px_+_env(safe-area-inset-bottom,0px))]',
-        )}
-      >
+      <div className="sticky bottom-0 z-20 mt-4 -mx-4 flex gap-1.5 border-t border-border bg-bg/95 px-4 pb-[calc(10px_+_env(safe-area-inset-bottom,0px))] pt-2.5 backdrop-blur md:-mx-6 md:px-6">
         <button type="button" className="btn-secondary flex-1" onClick={() => navigate(-1)}>
           {t('common.cancel')}
         </button>
