@@ -26,7 +26,6 @@
     "none": "暂无",
     "example": "示例",
     "previewOnly": "当前为界面预览，功能尚未接入",
-    "previewBadge": "界面预览",
     "paste": "从剪贴板粘贴",
     "pasteFailed": "无法读取剪贴板，请长按输入框后选择粘贴",
     "showSecret": "显示内容",

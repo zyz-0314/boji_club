@@ -393,9 +393,6 @@ export function HomePage() {
             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-text-3">
               {now.getFullYear()}.{pad2(now.getMonth() + 1)}.{pad2(now.getDate())} · W{isoWeek(now)}
             </span>
-            <span className="hidden rounded-[2px] border border-border-soft bg-surface-raised px-1.5 py-0.5 text-[11px] text-text-3 md:inline">
-              {t('common.previewBadge')}
-            </span>
           </div>
           <h1 className="mt-2 text-[30px] font-semibold leading-none tracking-[-0.01em] text-text">
             {t(greetingKey(), { name: profile.nickname?.trim() || t('profile.you') })}

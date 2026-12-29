@@ -26,7 +26,6 @@
     "none": "None",
     "example": "Example",
     "previewOnly": "UI preview only — functionality is not wired yet",
-    "previewBadge": "UI preview",
     "paste": "Paste from clipboard",
     "pasteFailed": "Could not read the clipboard — long-press the field to paste",
     "showSecret": "Show content",

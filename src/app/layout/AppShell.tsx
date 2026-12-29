@@ -99,16 +99,12 @@ function Sidebar() {
 }
 
 function MobileTopBar() {
-  const { t } = useTranslation();
   return (
-    <header className="flex h-11 items-center justify-between border-b border-border bg-surface px-4 lg:hidden">
+    <header className="flex h-11 items-center border-b border-border bg-surface px-4 lg:hidden">
       <div className="flex items-baseline gap-1.5">
         <span className="font-mono text-[12px] font-semibold tracking-[0.1em] text-text">BOJI</span>
         <span className="font-mono text-[12px] tracking-[0.1em] text-text-3">CLUB</span>
       </div>
-      <span className="rounded-[2px] border border-border-soft bg-surface-raised px-1.5 py-0.5 text-[11px] text-text-3">
-        {t('common.previewBadge')}
-      </span>
     </header>
   );
 }
