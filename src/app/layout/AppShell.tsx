@@ -178,6 +178,7 @@ export function AppShell() {
   const keyboardOpen = useKeyboardOpen();
   const location = useLocation();
   const navHidden = hideBottomNav(location.pathname);
+  const isChat = location.pathname === '/chat';
 
   useEffect(() => {
     const onApplied = () => {
@@ -202,7 +203,9 @@ export function AppShell() {
                 ? 'pb-1'
                 : navHidden
                   ? 'pb-[calc(1.5rem_+_env(safe-area-inset-bottom,0px))]'
-                  : 'pb-[calc(6rem_+_env(safe-area-inset-bottom,0px))] lg:pb-16',
+                  : isChat
+                    ? 'pb-0 lg:pb-16'
+                    : 'pb-[calc(6rem_+_env(safe-area-inset-bottom,0px))] lg:pb-16',
             )}
           >
             <Outlet />

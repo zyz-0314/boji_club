@@ -988,7 +988,7 @@ export function ChatPage() {
           </nav>
         </aside>
 
-        <div className="flex min-h-[calc(100dvh-9rem)] min-w-0 flex-1 flex-col lg:min-h-[calc(100dvh-8rem)]">
+        <div className="flex min-h-[calc(100dvh-4rem)] min-w-0 flex-1 flex-col md:min-h-[calc(100dvh-4.5rem)] lg:min-h-[calc(100dvh-8rem)]">
           <div className="sticky top-0 z-20 -mx-4 mb-3 flex items-center justify-between gap-2 border-b border-border-soft bg-bg/95 px-4 py-2 backdrop-blur md:mx-0 md:px-0 lg:hidden">
             <div className="min-w-0 flex-1">
               <h1 className="truncate text-[17px] font-semibold leading-tight tracking-[-0.01em] text-text">
@@ -1297,10 +1297,10 @@ export function ChatPage() {
 
       <div
         className={cn(
-          'sticky mt-auto flex flex-col gap-2 bg-bg/95 pb-1 pt-2 backdrop-blur lg:bottom-0',
+          'sticky bottom-0 z-10 mt-auto flex flex-col gap-2 bg-bg/95 pt-2 backdrop-blur lg:bottom-0 lg:pb-1',
           keyboardOpen
-            ? 'bottom-0'
-            : 'bottom-[calc(72px_+_env(safe-area-inset-bottom,0px))]',
+            ? 'pb-1'
+            : 'pb-[calc(72px_+_env(safe-area-inset-bottom,0px))] lg:pb-1',
         )}
       >
         {attachment && (
