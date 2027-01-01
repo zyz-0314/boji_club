@@ -15,6 +15,7 @@ const draftSchema = z.object({
   date: z.string(),
   firstHalf: z.string(),
   secondHalf: z.string(),
+  halvesEdited: z.tuple([z.boolean(), z.boolean()]).optional(),
   duration: z.string(),
   actualTimeTouched: z.boolean(),
   distance: z.string(),

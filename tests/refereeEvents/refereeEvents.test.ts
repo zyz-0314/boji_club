@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Activity, RefereeRole } from '../../src/core/models/activity';
 import type { RefereeEvent } from '../../src/core/refereeEvents/types';
+import { loadSavedActivities, preserveLegacyRefereeDivisions, renameLinkedEventActivities, saveActivity } from '../../src/core/dev/savedActivities';
 import {
   assignActivityToEvent,
   eventForActivity,
   indexRefereeEventsByActivity,
   loadRefereeEvents,
   removeRefereeEvent,
+  renameRefereeEventDivisions,
   saveRefereeEvent,
 } from '../../src/core/refereeEvents/store';
 import {
@@ -19,9 +21,11 @@ import {
   formatEventDateRange,
   formatFeeAmount,
   isSameRefereeTeam,
+  refereeDivisionsForEvent,
   refereeEventTitle,
   refereeEventsSummary,
   refereeMatchDisplay,
+  refereeMatchDefaults,
   refereeMatchFeeWarning,
   refereeMatchupLabel,
   refereeTeamNames,
@@ -64,6 +68,8 @@ function makeActivity(
     secondHalfSec?: number;
     homeTeam?: string;
     awayTeam?: string;
+    division?: string;
+    createdAt?: string;
     sport?: Activity['sport'];
     kind?: Activity['kind'];
   },
@@ -89,11 +95,12 @@ function makeActivity(
         matchSecondHalfSec: options.secondHalfSec,
         homeTeam: options.homeTeam,
         awayTeam: options.awayTeam,
+        subEvent: options.division,
       },
     },
     race: { eventName: id, importance: 1 },
     raceType: options.raceType,
-    createdAt: '2026-12-01T00:00:00.000Z',
+    createdAt: options.createdAt ?? '2026-12-01T00:00:00.000Z',
     updatedAt: '2026-12-01T00:00:00.000Z',
     schemaVersion: 1,
   };
@@ -112,6 +119,97 @@ function makeEvent(overrides: Partial<RefereeEvent> = {}): RefereeEvent {
     ...overrides,
   };
 }
+
+describe('referee event divisions', () => {
+  it('inherits blank fields from the first division and keeps explicit zero rates', () => {
+    const event = makeEvent({
+      format: '11v11', fees: { main: 300, single: 100 }, matchFirstHalfSec: 2700,
+      divisions: [
+        { name: '甲组', format: '5v5', fees: { single: 120 }, matchFirstHalfSec: 1200, matchSecondHalfSec: 1200 },
+        { name: '乙组', fees: { single: 0 }, matchSecondHalfSec: 1500 },
+        { name: '丙组', format: '8v8' },
+      ],
+    });
+    expect(refereeMatchDefaults(event, '乙组')).toEqual({
+      format: '5v5', fees: { single: 0, main: 300 }, matchFirstHalfSec: 1200, matchSecondHalfSec: 1500,
+    });
+    expect(refereeMatchDefaults(event, '丙组')).toMatchObject({ format: '8v8', fees: { main: 300 } });
+    expect(refereeMatchDefaults(event).format).toBe('11v11');
+    expect(refereeMatchDefaults(event, '新分项').fees.single).toBe(120);
+    event.divisions![0].matchFirstHalfSec = 1800;
+    expect(refereeMatchDefaults(event, '乙组').matchFirstHalfSec).toBe(1800);
+    expect(refereeMatchDefaults(event, '乙组').matchSecondHalfSec).toBe(1500);
+  });
+
+  it('settles mixed formats by division and keeps matches without a division on the main event rates', () => {
+    const startAt = '2026-12-10T00:00:00.000Z';
+    const activities = [
+      makeActivity('a', { startAt, division: '甲组', role: 'first', raceType: 'referee_5v5', firstHalfSec: 1200 }),
+      makeActivity('b', { startAt, division: '乙组', role: 'assistant2', raceType: 'referee_8v8', secondHalfSec: 1800 }),
+      makeActivity('c', { startAt, division: '新分项', role: 'second', raceType: 'referee_5v5' }),
+      makeActivity('d', { startAt, role: 'main', raceType: 'referee_11v11' }),
+    ];
+    const event = makeEvent({
+      activityIds: activities.map(({ id }) => id),
+      divisions: [{ name: '甲组', format: '5v5', fees: { single: 90 } }, { name: '乙组', format: '8v8', fees: { assistant: 110 } }],
+    });
+    const fee = eventAutoFee(event, activities);
+    expect(fee.groups.map(({ name, autoTotal, totalMatchSec }) => [name, autoTotal, totalMatchSec])).toEqual([
+      ['甲组', 90, 1200], ['乙组', 110, 1800], ['新分项', 90, 0], [undefined, 300, 0],
+    ]);
+    expect(fee.autoTotal).toBe(590);
+    expect(fee.unmatchedCount).toBe(0);
+    expect(eventEffectiveTotal({ ...event, manualTotal: 600 }, activities)).toEqual({ total: 600, manual: true });
+  });
+
+  it('registers legacy divisions by record creation order and appends future divisions independently of match dates', () => {
+    const legacy = makeEvent({ activityIds: ['a', 'b'] });
+    const a = makeActivity('a', { startAt: '2026-12-14', createdAt: '2026-12-15', division: '先建' });
+    const b = makeActivity('b', { startAt: '2026-12-10', createdAt: '2026-12-16', division: '后建' });
+    const c = makeActivity('c', { startAt: '2026-12-01', createdAt: '2026-12-17', division: '追加' });
+    expect(refereeDivisionsForEvent(legacy, [b, a]).map(({ name }) => name)).toEqual(['先建', '后建']);
+
+    saveRefereeEvent(legacy);
+    assignActivityToEvent(c.id, legacy.id, [c, b, a]);
+    assignActivityToEvent(a.id, null, [c, b, a]);
+    expect(loadRefereeEvents()[0].divisions).toEqual([{ name: '先建' }, { name: '后建' }, { name: '追加' }]);
+  });
+
+  it('round-trips partial settings and preserves the settings when a division is renamed', () => {
+    const event = saveRefereeEvent(makeEvent({
+      matchFirstHalfSec: 2400,
+      divisions: [{ name: ' 甲组 ', format: '8v8', fees: { main: 0 }, matchSecondHalfSec: 1800 }, { name: '乙组' }],
+    }));
+    renameRefereeEventDivisions('甲组', '甲级');
+    const loaded = loadRefereeEvents()[0];
+    expect(loaded.id).toBe(event.id);
+    expect(loaded.divisions).toEqual([
+      { name: '甲级', format: '8v8', fees: { main: 0 }, matchSecondHalfSec: 1800 }, { name: '乙组' },
+    ]);
+    expect(refereeMatchDefaults(loaded, '乙组')).toMatchObject({ format: '8v8', matchFirstHalfSec: 2400, matchSecondHalfSec: 1800 });
+  });
+
+  it('keeps the division embedded in a legacy record when the main event is renamed', () => {
+    const record = makeActivity('old', { startAt: '2026-12-05' });
+    saveActivity({ ...record, title: '旧联赛 - 甲组', race: { eventName: '旧联赛 - 甲组', importance: 1 } });
+    renameLinkedEventActivities([record.id], '新联赛', '旧联赛');
+    expect(refereeMatchDisplay(loadSavedActivities()[0], '新联赛')).toEqual({
+      eventName: '新联赛', subEvent: '甲组', title: '新联赛 - 甲组',
+    });
+  });
+
+  it('preserves a legacy division before assigning a record to a different main event', () => {
+    const record = makeActivity('legacy-move', { startAt: '2026-12-05', role: 'main' });
+    saveActivity({ ...record, title: '旧联赛 - 甲组', race: { eventName: '旧联赛 - 甲组', importance: 1 } });
+    const target = saveRefereeEvent(makeEvent({ name: '新联赛', divisions: [{ name: '甲组', fees: { main: 120 } }] }));
+    expect(refereeDivisionsForEvent({ ...target, activityIds: [record.id], divisions: [] }, loadSavedActivities(), () => '旧联赛'))
+      .toEqual([{ name: '甲组' }]);
+    preserveLegacyRefereeDivisions(new Set([record.id]), () => '旧联赛');
+    assignActivityToEvent(record.id, target.id, loadSavedActivities());
+    expect(eventAutoFee(loadRefereeEvents()[0], loadSavedActivities()).autoTotal).toBe(120);
+    expect(refereeMatchDisplay(loadSavedActivities()[0], '新联赛').title).toBe('新联赛 - 甲组');
+  });
+});
 
 describe('referee match entry', () => {
   it('shows the current linked event and keeps the division from a legacy title', () => {

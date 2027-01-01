@@ -1,6 +1,9 @@
 import { v4 as uuidv4 } from 'uuid';
+import type { Activity } from '../models/activity';
+import { refereeDivisionsForEvent } from './calc';
 import type {
   RefereeEvent,
+  RefereeEventDivision,
   RefereeEventDraft,
   RefereeEventFees,
   RefereeEventFormat,
@@ -12,8 +15,8 @@ function finiteNonNegative(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
 }
 
-function readFormat(value: unknown): RefereeEventFormat {
-  return value === '5v5' || value === '8v8' || value === '11v11' ? value : '5v5';
+function readFormat(value: unknown): RefereeEventFormat | undefined {
+  return value === '5v5' || value === '8v8' || value === '11v11' ? value : undefined;
 }
 
 function readFees(value: unknown): RefereeEventFees {
@@ -29,6 +32,37 @@ function readFees(value: unknown): RefereeEventFees {
   if (assistant != null) fees.assistant = assistant;
   if (fourth != null) fees.fourth = fourth;
   return fees;
+}
+
+function readHalves(record: { matchFirstHalfSec?: unknown; matchSecondHalfSec?: unknown }) {
+  const positiveSeconds = (value: unknown) =>
+    typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : undefined;
+  const first = positiveSeconds(record.matchFirstHalfSec);
+  const second = positiveSeconds(record.matchSecondHalfSec);
+  return {
+    ...(first != null ? { matchFirstHalfSec: first } : {}),
+    ...(second != null ? { matchSecondHalfSec: second } : {}),
+  };
+}
+
+function readDivisions(value: unknown): RefereeEventDivision[] {
+  if (!Array.isArray(value)) return [];
+  const divisions = new Map<string, RefereeEventDivision>();
+  for (const item of value) {
+    if (!item || typeof item !== 'object') continue;
+    const raw = item as Record<string, unknown>;
+    const name = typeof raw.name === 'string' ? raw.name.trim() : '';
+    if (!name || divisions.has(name)) continue;
+    const format = readFormat(raw.format);
+    const fees = readFees(raw.fees);
+    divisions.set(name, {
+      name,
+      ...(format ? { format } : {}),
+      ...(Object.keys(fees).length ? { fees } : {}),
+      ...readHalves(raw),
+    });
+  }
+  return [...divisions.values()];
 }
 
 function readEvent(value: unknown): RefereeEvent | undefined {
@@ -53,14 +87,17 @@ function readEvent(value: unknown): RefereeEvent | undefined {
       : [];
   const now = new Date().toISOString();
   const manualTotal = finiteNonNegative(raw.manualTotal);
+  const divisions = readDivisions(raw.divisions);
   return {
     id: raw.id,
     name: raw.name,
     ...(venues.length ? { venues } : {}),
     ...(typeof raw.startDate === 'string' && raw.startDate ? { startDate: raw.startDate } : {}),
     ...(typeof raw.endDate === 'string' && raw.endDate ? { endDate: raw.endDate } : {}),
-    format: readFormat(raw.format),
+    format: readFormat(raw.format) ?? '5v5',
     fees: readFees(raw.fees),
+    ...readHalves(raw),
+    ...(divisions.length ? { divisions } : {}),
     activityIds,
     ...(manualTotal != null ? { manualTotal } : {}),
     createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : now,
@@ -112,6 +149,7 @@ export function saveRefereeEvent(input: RefereeEventDraft): RefereeEvent {
   ];
   const fees = readFees(input.fees);
   const manualTotal = finiteNonNegative(input.manualTotal);
+  const divisions = readDivisions(input.divisions ?? existing?.divisions);
   const event: RefereeEvent = {
     id,
     name: input.name.trim(),
@@ -120,6 +158,8 @@ export function saveRefereeEvent(input: RefereeEventDraft): RefereeEvent {
     ...(input.endDate ? { endDate: input.endDate } : {}),
     format: input.format,
     fees,
+    ...readHalves(input),
+    ...(divisions.length ? { divisions } : {}),
     activityIds,
     ...(manualTotal != null ? { manualTotal } : {}),
     createdAt: existing?.createdAt ?? now,
@@ -155,7 +195,7 @@ export function removeRefereeEvent(eventId: string): void {
 }
 
 /** 将记录归入指定赛事；eventId 为 null 时解除归属。 */
-export function assignActivityToEvent(activityId: string, eventId: string | null): void {
+export function assignActivityToEvent(activityId: string, eventId: string | null, activities: Activity[] = []): void {
   const events = readAllEvents();
   const now = new Date().toISOString();
   let changed = false;
@@ -163,17 +203,39 @@ export function assignActivityToEvent(activityId: string, eventId: string | null
     if (event.deletedAt) return event;
     const has = event.activityIds.includes(activityId);
     const shouldHave = event.id === eventId;
-    if (has === shouldHave) return event;
+    const activityIds = has === shouldHave ? event.activityIds : shouldHave
+      ? [...event.activityIds, activityId]
+      : event.activityIds.filter((id) => id !== activityId);
+    const divisions = shouldHave
+      ? refereeDivisionsForEvent({ ...event, activityIds }, activities)
+      : event.divisions;
+    if (has === shouldHave && (divisions?.length ?? 0) === (event.divisions?.length ?? 0)) return event;
     changed = true;
     return {
       ...event,
-      activityIds: shouldHave
-        ? [...event.activityIds, activityId]
-        : event.activityIds.filter((id) => id !== activityId),
+      activityIds,
+      ...(divisions?.length ? { divisions } : {}),
       updatedAt: now,
     };
   });
   if (changed) writeEvents(next);
+}
+
+export function renameRefereeEventDivisions(oldName: string, newName: string): void {
+  const now = new Date().toISOString();
+  let changed = false;
+  const events = readAllEvents().map((event) => {
+    const source = event.divisions?.find((division) => division.name === oldName);
+    if (event.deletedAt || !source || !event.divisions) return event;
+    const target = event.divisions.find((division) => division.name === newName);
+    const merged = { ...source, ...target, name: newName, fees: { ...source.fees, ...target?.fees } };
+    const divisions = readDivisions(event.divisions.map((division) =>
+      division === source || division === target ? merged : division,
+    ));
+    changed = true;
+    return { ...event, divisions, updatedAt: now };
+  });
+  if (changed) writeEvents(events);
 }
 
 export function eventForActivity(

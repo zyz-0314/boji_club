@@ -31,11 +31,14 @@ import {
   REFEREE_ROLES_STANDARD,
   eventTeamNames,
   isSameRefereeTeam,
+  refereeDivisionsForEvent,
   refereeEventTitle,
+  refereeMatchDefaults,
   refereeMatchDisplay,
   refereeMatchFeeWarning,
   sortRefereeEvents,
 } from '@/core/refereeEvents/calc';
+import type { RefereeEvent } from '@/core/refereeEvents/types';
 import { clearRefereeMatchDraft, loadRefereeMatchDraft, saveRefereeMatchDraft } from '@/core/refereeEvents/matchDraft';
 import { raceTypeOptionsFor, recordRaceTypeSelection } from '@/core/raceTypes/store';
 import { computeStrengthLoad } from '@/core/utils/format';
@@ -208,7 +211,7 @@ function durationInput(totalSeconds: number): string {
 }
 
 function minutesInput(totalSeconds?: number): string {
-  return totalSeconds != null && totalSeconds > 0 ? String(Math.round(totalSeconds / 60)) : '';
+  return totalSeconds != null && totalSeconds > 0 ? String(Number((totalSeconds / 60).toFixed(4))) : '';
 }
 
 function parseMinutes(input: string): number | undefined {
@@ -276,11 +279,20 @@ export function AddActivityPage() {
   );
   const [homeTeam, setHomeTeam] = useState(editingReferee?.homeTeam ?? '');
   const [awayTeam, setAwayTeam] = useState(editingReferee?.awayTeam ?? '');
+  const [subEvent, setSubEvent] = useState(() =>
+    editingReferee && editing ? (refereeMatchDisplay(editing, linkedEditingEvent?.name).subEvent ?? '') : '',
+  );
+  const [halvesEdited, setHalvesEdited] = useState<[boolean, boolean]>([Boolean(editing), Boolean(editing)]);
   const [eventId, setEventId] = useState<string>(() => linkedEditingEvent?.id ?? '');
   const selectedEvent = events.find((event) => event.id === eventId);
+  const divisions = useMemo(
+    () => selectedEvent ? refereeDivisionsForEvent(selectedEvent, allActivities()) : [],
+    [selectedEvent],
+  );
+  const matchDefaults = selectedEvent ? refereeMatchDefaults(selectedEvent, subEvent) : undefined;
   const refereeFormat = raceType.replace('referee_', '') as NonNullable<RefereeData['format']>;
-  const feeWarning = isRefereeRace && selectedEvent
-    ? refereeMatchFeeWarning(selectedEvent.format, refereeFormat, refereeRoleValue)
+  const feeWarning = isRefereeRace && matchDefaults
+    ? refereeMatchFeeWarning(matchDefaults.format, refereeFormat, refereeRoleValue)
     : undefined;
   const sameTeam = isRefereeRace && isSameRefereeTeam(homeTeam, awayTeam);
   const [refereeSaveAttempted, setRefereeSaveAttempted] = useState(false);
@@ -358,9 +370,6 @@ export function AddActivityPage() {
   }, [kind, sport]);
   const [raceName, setRaceName] = useState(
     linkedEditingEvent?.name ?? editing?.race?.eventName ?? '',
-  );
-  const [subEvent, setSubEvent] = useState(() =>
-    editingReferee && editing ? (refereeMatchDisplay(editing, linkedEditingEvent?.name).subEvent ?? '') : '',
   );
   const [venue, setVenue] = useState(editing?.locationName ?? '');
   const refereeRecordEmpty = isRefereeRace && !(
@@ -473,7 +482,7 @@ export function AddActivityPage() {
   function selectSport(next: SportType) {
     if (next === sport) return;
     setSport(next);
-    setRaceTypeKey(next === 'referee' && selectedEvent ? `referee_${selectedEvent.format}` : null);
+    setRaceTypeKey(next === 'referee' && matchDefaults ? `referee_${matchDefaults.format}` : null);
     setShortcutEdit(null);
   }
 
@@ -505,7 +514,20 @@ export function AddActivityPage() {
     const [first = '', second = ''] = value.split('+');
     setMatchFirst(first.trim());
     setMatchSecond(second.trim());
+    setHalvesEdited([true, true]);
     syncActualTime(first.trim(), second.trim());
+  }
+
+  function applyRefereeDefaults(event: RefereeEvent | undefined, division: string, eventChanged = false) {
+    const defaults = event ? refereeMatchDefaults(event, division) : undefined;
+    if (defaults && (eventChanged || defaults.format !== matchDefaults?.format)) {
+      setRaceTypeKey(`referee_${defaults.format}`);
+    }
+    const first = halvesEdited[0] ? matchFirst : minutesInput(defaults?.matchFirstHalfSec);
+    const second = halvesEdited[1] ? matchSecond : minutesInput(defaults?.matchSecondHalfSec);
+    setMatchFirst(first);
+    setMatchSecond(second);
+    if (!editing) syncActualTime(first, second);
   }
 
   function setMainEvent(value: string) {
@@ -513,8 +535,18 @@ export function AddActivityPage() {
     const matched = selectedEvent?.name.trim() === value.trim()
       ? selectedEvent
       : events.find((entry) => entry.name.trim() === value.trim());
-    if (matched && matched.id !== eventId) setRaceTypeKey(`referee_${matched.format}`);
+    if ((matched?.id ?? '') !== eventId) {
+      const options = matched ? refereeDivisionsForEvent(matched, allActivities()) : [];
+      const division = options.length === 1 && !subEvent.trim() ? options[0].name : subEvent;
+      setSubEvent(division);
+      applyRefereeDefaults(matched, division, true);
+    }
     setEventId(matched?.id ?? '');
+  }
+
+  function selectDivision(division: string) {
+    setSubEvent(division);
+    if (selectedEvent) applyRefereeDefaults(selectedEvent, division);
   }
 
   function resumeRefereeDraft() {
@@ -531,6 +563,7 @@ export function AddActivityPage() {
     setDate(savedDraft.date);
     setMatchFirst(savedDraft.firstHalf);
     setMatchSecond(savedDraft.secondHalf);
+    setHalvesEdited(savedDraft.halvesEdited ?? [Boolean(savedDraft.firstHalf), Boolean(savedDraft.secondHalf)]);
     setDuration(savedDraft.duration);
     setActualTimeTouched(savedDraft.actualTimeTouched);
     setDistance(savedDraft.distance);
@@ -549,7 +582,7 @@ export function AddActivityPage() {
   function handleSaveDraft() {
     const draft = {
       id: uuidv4(), eventId, eventName: raceName, raceType, role: refereeRoleValue,
-      subEvent, homeTeam, awayTeam, venue, date, firstHalf: matchFirst, secondHalf: matchSecond,
+      subEvent, homeTeam, awayTeam, venue, date, firstHalf: matchFirst, secondHalf: matchSecond, halvesEdited,
       duration, actualTimeTouched, distance, avgHr, maxHr, calories, rpe, feeling, journal, tags,
     };
     if (!saveRefereeMatchDraft(draft)) {
@@ -960,7 +993,7 @@ export function AddActivityPage() {
 
     saveActivity(activity);
     if (isRefereeRace) {
-      assignActivityToEvent(activity.id, effectiveEventId || null);
+      assignActivityToEvent(activity.id, effectiveEventId || null, allActivities());
       if (activeDraftId) clearRefereeMatchDraft(activeDraftId);
     } else if (linkedEditingEvent) {
       assignActivityToEvent(activity.id, null);
@@ -1129,17 +1162,29 @@ export function AddActivityPage() {
               <div className="sm:col-span-2">
                 <Field
                   label={t('add.subEvent')}
-                  hint={t('add.subEventHint')}
+                  hint={t(selectedEvent ? 'add.linkedDivisionHint' : 'add.subEventHint')}
                   optional
                   optionalLabel={t('common.optional')}
                 >
-                  <TextInput
-                    value={subEvent}
-                    onChange={(e) => setSubEvent(e.target.value)}
-                    placeholder={t('add.subEventPlaceholder')}
-                  />
+                  {selectedEvent ? (
+                    <EventNameCombobox
+                      value={subEvent}
+                      onChange={selectDivision}
+                      suggestions={divisions.map((division) => division.name)}
+                      suggestionsLabel={t('add.showDivisions')}
+                      emptyText={t('add.noDivisions')}
+                      placeholder={t('add.subEventPlaceholder')}
+                      ariaLabel={t('add.subEvent')}
+                    />
+                  ) : (
+                    <TextInput
+                      value={subEvent}
+                      onChange={(e) => selectDivision(e.target.value)}
+                      placeholder={t('add.subEventPlaceholder')}
+                    />
+                  )}
                 </Field>
-                {renderShortcuts('subEvents', shortcuts.subEvents, setSubEvent, subEvent)}
+                {!selectedEvent && renderShortcuts('subEvents', shortcuts.subEvents, selectDivision, subEvent)}
               </div>
             )}
             {sport === 'referee' && (
@@ -1203,9 +1248,10 @@ export function AddActivityPage() {
                       value={matchFirst}
                       onChange={(e) => {
                         setMatchFirst(e.target.value);
+                        setHalvesEdited([true, halvesEdited[1]]);
                         syncActualTime(e.target.value, matchSecond);
                       }}
-                      inputMode="numeric"
+                      inputMode="decimal"
                       placeholder="45"
                       aria-label={t('add.firstHalf')}
                       className="flex-1"
@@ -1215,9 +1261,10 @@ export function AddActivityPage() {
                       value={matchSecond}
                       onChange={(e) => {
                         setMatchSecond(e.target.value);
+                        setHalvesEdited([halvesEdited[0], true]);
                         syncActualTime(matchFirst, e.target.value);
                       }}
-                      inputMode="numeric"
+                      inputMode="decimal"
                       placeholder="45"
                       aria-label={t('add.secondHalf')}
                       className="flex-1"

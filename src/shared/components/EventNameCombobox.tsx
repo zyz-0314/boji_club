@@ -13,6 +13,7 @@ interface EventNameComboboxProps {
   suggestions: string[];
   placeholder: string;
   ariaLabel: string;
+  suggestionsLabel?: string;
   emptyText?: string;
 }
 
@@ -22,6 +23,7 @@ export function EventNameCombobox({
   suggestions,
   placeholder,
   ariaLabel,
+  suggestionsLabel,
   emptyText,
 }: EventNameComboboxProps) {
   const { t } = useTranslation();
@@ -84,7 +86,7 @@ export function EventNameCombobox({
         <button
           type="button"
           tabIndex={-1}
-          aria-label={t('refereeEvents.showNameSuggestions')}
+          aria-label={suggestionsLabel ?? t('refereeEvents.showNameSuggestions')}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => setOpen((prev) => !prev)}
           className="absolute right-1 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-text-3 transition-colors hover:text-text"

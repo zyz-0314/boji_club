@@ -1,5 +1,5 @@
 import type { Activity, RefereeData, RefereeRole } from '../models/activity';
-import type { RefereeEvent, RefereeEventFormat } from './types';
+import type { RefereeEvent, RefereeEventDivision, RefereeEventFormat, RefereeMatchDefaults } from './types';
 
 export type RefereeRoleStatKey = RefereeRole | 'unknown';
 
@@ -39,10 +39,21 @@ export interface RefereeEventFeeLine {
   subtotal: number;
 }
 
-export interface RefereeEventAutoFee {
+interface RefereeFeeBreakdown {
   lines: RefereeEventFeeLine[];
   autoTotal: number;
   unmatchedCount: number;
+}
+
+export interface RefereeEventFeeGroup extends RefereeFeeBreakdown {
+  name?: string;
+  settings: RefereeMatchDefaults;
+  activities: Activity[];
+  totalMatchSec: number;
+}
+
+export interface RefereeEventAutoFee extends RefereeFeeBreakdown {
+  groups: RefereeEventFeeGroup[];
 }
 
 export interface RefereeEventEffectiveTotal {
@@ -106,7 +117,7 @@ export function dateKeyFromIso(iso: string): string {
 }
 
 export function associatedRefereeActivities(
-  event: RefereeEvent,
+  event: Pick<RefereeEvent, 'activityIds'>,
   activities: Activity[],
 ): Activity[] {
   const ids = new Set(event.activityIds);
@@ -117,6 +128,41 @@ export function associatedRefereeActivities(
       activity.sport === 'referee' &&
       !activity.deletedAt,
   );
+}
+
+export function refereeDivisionsForEvent(
+  event: Pick<RefereeEvent, 'name' | 'activityIds' | 'divisions'>,
+  activities: Activity[],
+  previousEventName?: (activityId: string) => string | undefined,
+): RefereeEventDivision[] {
+  const configured = event.divisions ?? [];
+  const names = new Set(configured.map((division) => division.name));
+  const discovered: RefereeEventDivision[] = [];
+  const linked = associatedRefereeActivities(event, activities).sort((a, b) =>
+    (a.createdAt || a.startAt).localeCompare(b.createdAt || b.startAt) || a.id.localeCompare(b.id),
+  );
+  for (const activity of linked) {
+    const name = refereeMatchDisplay(activity, previousEventName?.(activity.id) ?? event.name).subEvent;
+    if (!name || names.has(name)) continue;
+    names.add(name);
+    discovered.push({ name });
+  }
+  return discovered.length ? [...configured, ...discovered] : configured;
+}
+
+export function refereeMatchDefaults(
+  event: RefereeMatchDefaults & Pick<RefereeEvent, 'divisions'>,
+  divisionName?: string,
+): RefereeMatchDefaults {
+  const name = divisionName?.trim();
+  const first = name ? event.divisions?.[0] : undefined;
+  const division = name ? event.divisions?.find((entry) => entry.name === name) : undefined;
+  return {
+    format: division?.format ?? first?.format ?? event.format,
+    fees: { ...event.fees, ...first?.fees, ...division?.fees },
+    matchFirstHalfSec: division?.matchFirstHalfSec ?? first?.matchFirstHalfSec ?? event.matchFirstHalfSec,
+    matchSecondHalfSec: division?.matchSecondHalfSec ?? first?.matchSecondHalfSec ?? event.matchSecondHalfSec,
+  };
 }
 
 /** 裁判记录展示标题：有分项时拼成「赛事 - 分项」。 */
@@ -199,14 +245,11 @@ export function eventStats(event: RefereeEvent, activities: Activity[]): Referee
   );
   const roleCounts = new Map<RefereeRoleStatKey, number>();
   const formatCounts = new Map<RefereeFormatKey, number>();
-  let totalMatchSec = 0;
   for (const activity of linked) {
     const role = roleOf(activity);
     roleCounts.set(role, (roleCounts.get(role) ?? 0) + 1);
     const format = refereeFormatOf(activity);
     formatCounts.set(format, (formatCounts.get(format) ?? 0) + 1);
-    const data = refereeData(activity);
-    totalMatchSec += (data?.matchFirstHalfSec ?? 0) + (data?.matchSecondHalfSec ?? 0);
   }
   const roleOrder: RefereeRoleStatKey[] = [...ROLE_ORDER, 'unknown'];
   const roleStats = roleOrder
@@ -220,7 +263,7 @@ export function eventStats(event: RefereeEvent, activities: Activity[]): Referee
     matchCount: linked.length,
     roleStats,
     formatStats,
-    totalMatchSec,
+    totalMatchSec: matchTimeTotal(linked),
   };
 }
 
@@ -291,8 +334,14 @@ export function refereeMatchFeeWarning(
   return undefined;
 }
 
-export function eventAutoFee(event: RefereeEvent, activities: Activity[]): RefereeEventAutoFee {
-  const linked = associatedRefereeActivities(event, activities);
+function matchTimeTotal(activities: Activity[]): number {
+  return activities.reduce((total, activity) => {
+    const data = refereeData(activity);
+    return total + (data?.matchFirstHalfSec ?? 0) + (data?.matchSecondHalfSec ?? 0);
+  }, 0);
+}
+
+function calculateFees(event: RefereeMatchDefaults, linked: Activity[]): RefereeFeeBreakdown {
   const feeOf = (value: number | undefined) => value ?? 0;
   if (event.format === '5v5') {
     const count = linked.length;
@@ -326,6 +375,29 @@ export function eventAutoFee(event: RefereeEvent, activities: Activity[]): Refer
     lines,
     autoTotal: lines.reduce((sum, line) => sum + line.subtotal, 0),
     unmatchedCount: unmatched,
+  };
+}
+
+export function eventAutoFee(event: RefereeEvent, activities: Activity[]): RefereeEventAutoFee {
+  const linked = associatedRefereeActivities(event, activities);
+  const divisions = refereeDivisionsForEvent(event, activities);
+  const grouped = new Map<string | undefined, Activity[]>(divisions.map(({ name }) => [name, []]));
+  for (const activity of linked) {
+    const name = refereeMatchDisplay(activity, event.name).subEvent;
+    const matches = grouped.get(name);
+    if (matches) matches.push(activity);
+    else grouped.set(name, [activity]);
+  }
+  if (grouped.size === 0) grouped.set(undefined, []);
+  const groups = [...grouped].map(([name, matches]) => {
+    const settings = refereeMatchDefaults(event, name);
+    return { name, settings, activities: matches, totalMatchSec: matchTimeTotal(matches), ...calculateFees(settings, matches) };
+  });
+  return {
+    groups,
+    lines: groups.flatMap((group) => group.lines),
+    autoTotal: groups.reduce((sum, group) => sum + group.autoTotal, 0),
+    unmatchedCount: groups.reduce((sum, group) => sum + group.unmatchedCount, 0),
   };
 }
 

@@ -1,5 +1,5 @@
 import type { Activity, SportType } from '../models/activity';
-import { refereeEventTitle } from '../refereeEvents/calc';
+import { refereeEventTitle, refereeMatchDisplay } from '../refereeEvents/calc';
 import { mockActivities } from './mockData';
 
 const STORAGE_KEY = 'boji.activities.v1';
@@ -73,11 +73,11 @@ export function updateSavedActivities(updater: (activity: Activity) => Activity)
   if (changed) persist(next);
 }
 
-function withEventName(activity: Activity, newName: string, now: string): Activity {
-  const subEvent =
-    activity.sport === 'referee' && activity.sportData.sport === 'referee'
-      ? activity.sportData.data.subEvent
-      : undefined;
+function withEventName(activity: Activity, newName: string, now: string, previousEventName?: string): Activity {
+  const referee = activity.sport === 'referee' && activity.sportData.sport === 'referee'
+    ? activity.sportData
+    : undefined;
+  const subEvent = referee ? refereeMatchDisplay(activity, previousEventName).subEvent : undefined;
   const oldEventName = activity.race?.eventName ?? activity.title ?? '';
   const oldDisplay = refereeEventTitle(oldEventName, subEvent);
   const nextDisplay = refereeEventTitle(newName, subEvent);
@@ -87,6 +87,9 @@ function withEventName(activity: Activity, newName: string, now: string): Activi
     ...activity,
     title: titleFollowsEvent ? nextDisplay : activity.title,
     race: activity.race ? { ...activity.race, eventName: newName } : activity.race,
+    sportData: referee && subEvent && !referee.data.subEvent?.trim()
+      ? { sport: 'referee', data: { ...referee.data, subEvent } }
+      : activity.sportData,
     updatedAt: now,
   };
 }
@@ -104,7 +107,26 @@ export function renameSavedEventActivities(
   });
 }
 
-export function renameLinkedEventActivities(activityIds: string[], newName: string): void {
+export function preserveLegacyRefereeDivisions(
+  activityIds: ReadonlySet<string>,
+  previousEventName: (activityId: string) => string | undefined,
+): void {
+  const now = new Date().toISOString();
+  updateSavedActivities((activity) => {
+    if (!activityIds.has(activity.id) || activity.sportData.sport !== 'referee' || activity.sportData.data.subEvent?.trim()) {
+      return activity;
+    }
+    const subEvent = refereeMatchDisplay(activity, previousEventName(activity.id)).subEvent;
+    if (!subEvent) return activity;
+    return {
+      ...activity,
+      sportData: { sport: 'referee', data: { ...activity.sportData.data, subEvent } },
+      updatedAt: now,
+    };
+  });
+}
+
+export function renameLinkedEventActivities(activityIds: string[], newName: string, previousEventName?: string): void {
   if (activityIds.length === 0) return;
   const ids = new Set(activityIds);
   const now = new Date().toISOString();
@@ -116,7 +138,7 @@ export function renameLinkedEventActivities(activityIds: string[], newName: stri
     ) {
       return activity;
     }
-    return withEventName(activity, newName, now);
+    return withEventName(activity, newName, now, previousEventName);
   });
 }
 

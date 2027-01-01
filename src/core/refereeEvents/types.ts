@@ -13,14 +13,25 @@ export interface RefereeEventFees {
   fourth?: number;
 }
 
-export interface RefereeEvent {
+export interface RefereeMatchDefaults {
+  format: RefereeEventFormat;
+  fees: RefereeEventFees;
+  matchFirstHalfSec?: number;
+  matchSecondHalfSec?: number;
+}
+
+export interface RefereeEventDivision extends Partial<RefereeMatchDefaults> {
+  name: string;
+}
+
+export interface RefereeEvent extends RefereeMatchDefaults {
   id: string;
   name: string;
   venues?: string[];
   startDate?: string;
   endDate?: string;
-  format: RefereeEventFormat;
-  fees: RefereeEventFees;
+  /** Ordered by creation. The first division supplies defaults to later ones. */
+  divisions?: RefereeEventDivision[];
   activityIds: string[];
   manualTotal?: number;
   createdAt: string;

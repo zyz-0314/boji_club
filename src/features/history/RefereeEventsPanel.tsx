@@ -7,12 +7,12 @@ import type { RefereeEvent } from '@/core/refereeEvents/types';
 import {
   eventAutoFee,
   eventEffectiveTime,
-  eventEffectiveTotal,
   eventStats,
   formatEventDateRange,
   formatFeeAmount,
   refereeEventsSummary,
   sortRefereeEvents,
+  type RefereeEventFeeGroup,
   type RefereeRoleStatKey,
 } from '@/core/refereeEvents/calc';
 import { removeRefereeEvent, saveRefereeEvent } from '@/core/refereeEvents/store';
@@ -29,6 +29,47 @@ interface RefereeEventsPanelProps {
   onChanged: () => void;
   onCreate: () => void;
   onEdit: (event: RefereeEvent) => void;
+}
+
+function FeeBreakdown({ group, grouped }: { group: RefereeEventFeeGroup; grouped: boolean }) {
+  const { t } = useTranslation();
+  const { settings } = group;
+  const halves = [settings.matchFirstHalfSec, settings.matchSecondHalfSec];
+  return (
+    <div className={cn('space-y-1.5', grouped && 'rounded-md border border-border-soft px-3 py-2')}>
+      {grouped && (
+        <div className="flex flex-wrap items-baseline justify-between gap-1.5">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <h3 className="break-words text-[13px] font-medium text-text">{group.name ?? t('refereeEvents.noDivision')}</h3>
+            <span className="text-[11px] text-text-3">{t(`refereeEvents.formats.${settings.format}`)}</span>
+            <span className="text-[11px] text-text-3">{t('refereeEvents.divisionMatches', { count: group.activities.length })}</span>
+          </div>
+          <span className="font-medium text-text num">{formatFeeAmount(group.autoTotal)}</span>
+        </div>
+      )}
+      {halves.some(Boolean) && (
+        <p className="text-[11px] text-text-3 num">
+          {t('refereeEvents.divisionMatchTime', {
+            time: halves.map((seconds) => seconds ? formatDuration(seconds) : '—').join(' + '),
+          })}
+        </p>
+      )}
+      {grouped && group.totalMatchSec > 0 && (
+        <p className="text-[11px] text-text-3 num">
+          {t('refereeEvents.divisionRecordedTime', { time: formatDuration(group.totalMatchSec) })}
+        </p>
+      )}
+      {group.lines.map((line) => (
+        <div key={line.key} className="flex items-center justify-between gap-3 text-[12px]">
+          <span className="flex min-w-0 items-center gap-1.5 text-text-2">
+            <span className="truncate">{t(`refereeEvents.fees.${line.key}`)}</span>
+            <span className="shrink-0 text-[11px] text-text-3 num">{formatFeeAmount(line.fee ?? 0)} × {line.count}</span>
+          </span>
+          <span className="shrink-0 font-medium text-text num">{formatFeeAmount(line.subtotal)}</span>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 export function RefereeEventsPanel({
@@ -57,14 +98,8 @@ export function RefereeEventsPanel({
 
   function resetManual(event: RefereeEvent) {
     saveRefereeEvent({
-      id: event.id,
-      name: event.name,
-      venues: event.venues,
-      startDate: event.startDate,
-      endDate: event.endDate,
-      format: event.format,
-      fees: event.fees,
-      activityIds: event.activityIds,
+      ...event,
+      manualTotal: undefined,
     });
     onChanged();
   }
@@ -131,7 +166,9 @@ export function RefereeEventsPanel({
             const time = eventEffectiveTime(event, activities);
             const timeLabel = formatEventDateRange(time);
             const autoFee = eventAutoFee(event, activities);
-            const effective = eventEffectiveTotal(event, activities);
+            const effective = { total: event.manualTotal ?? autoFee.autoTotal, manual: event.manualTotal != null };
+            const hasDivisions = autoFee.groups.some((group) => group.name);
+            const formats = [...new Set(autoFee.groups.map((group) => group.settings.format))];
             const isOpen = expanded.has(event.id);
             return (
               <section key={event.id} className="panel">
@@ -148,7 +185,7 @@ export function RefereeEventsPanel({
                           {event.name}
                         </h2>
                         <span className="shrink-0 rounded-[2px] border border-border px-1.5 py-px text-[11px] font-medium text-text-2">
-                          {t(`refereeEvents.formats.${event.format}`)}
+                          {formats.map((format) => t(`refereeEvents.formats.${format}`)).join(' · ')}
                         </span>
                       </div>
                       <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11.5px] text-text-3">
@@ -193,22 +230,9 @@ export function RefereeEventsPanel({
                 </div>
 
                 <div className="px-4 pb-3">
-                  <div className="space-y-1.5">
-                    {autoFee.lines.map((line) => (
-                      <div
-                        key={line.key}
-                        className="flex items-center justify-between gap-3 text-[12px]"
-                      >
-                        <span className="flex min-w-0 items-center gap-1.5 text-text-2">
-                          <span className="truncate">{t(`refereeEvents.fees.${line.key}`)}</span>
-                          <span className="shrink-0 text-[11px] text-text-3 num">
-                            {formatFeeAmount(line.fee ?? 0)} × {line.count}
-                          </span>
-                        </span>
-                        <span className="shrink-0 font-medium text-text num">
-                          {formatFeeAmount(line.subtotal)}
-                        </span>
-                      </div>
+                  <div className="space-y-2.5">
+                    {autoFee.groups.map((group) => (
+                      <FeeBreakdown key={group.name ?? ''} group={group} grouped={hasDivisions} />
                     ))}
                   </div>
 
@@ -287,16 +311,19 @@ export function RefereeEventsPanel({
                         <span className="text-[11px] text-text-3 num">{stats.matchCount}</span>
                       </div>
                       {stats.activities.length > 0 ? (
-                        <div className="divide-y divide-border-soft">
-                          {[...stats.activities].reverse().map((activity) => (
-                            <ActivityRow
-                              key={activity.id}
-                              activity={activity}
-                              refereeEventName={event.name}
-                              onClick={() => navigate(`/race/${activity.id}`)}
-                            />
-                          ))}
-                        </div>
+                        autoFee.groups.filter((group) => group.activities.length > 0).map((group) => (
+                          <div key={group.name ?? ''} className="divide-y divide-border-soft">
+                            {hasDivisions && <p className="pt-2 text-[11px] text-text-3">{group.name ?? t('refereeEvents.noDivision')}</p>}
+                            {[...group.activities].sort((a, b) => b.startAt.localeCompare(a.startAt)).map((activity) => (
+                              <ActivityRow
+                                key={activity.id}
+                                activity={activity}
+                                refereeEventName={event.name}
+                                onClick={() => navigate(`/race/${activity.id}`)}
+                              />
+                            ))}
+                          </div>
+                        ))
                       ) : (
                         <p className="py-2 text-[11.5px] text-text-3">
                           {t('refereeEvents.noRecordsHint')}

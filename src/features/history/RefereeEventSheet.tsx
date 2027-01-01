@@ -1,22 +1,25 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, X } from 'lucide-react';
+import { ChevronDown, Plus, X } from 'lucide-react';
 import type { Activity } from '@/core/models/activity';
 import type {
   RefereeEvent,
+  RefereeEventDivision,
   RefereeEventDraft,
-  RefereeEventFormat,
+  RefereeMatchDefaults,
 } from '@/core/refereeEvents/types';
-import { REFEREE_EVENT_FORMATS } from '@/core/refereeEvents/types';
 import {
   dateKeyFromIso,
+  refereeDivisionsForEvent,
   refereeFormatOf,
+  refereeMatchDefaults,
   refereeMatchDisplay,
   refereeMatchFeeWarning,
   refereeMatchupLabel,
 } from '@/core/refereeEvents/calc';
 import { indexRefereeEventsByActivity, saveRefereeEvent } from '@/core/refereeEvents/store';
 import {
+  preserveLegacyRefereeDivisions,
   renameLinkedEventActivities,
   renameSavedEventActivities,
 } from '@/core/dev/savedActivities';
@@ -26,6 +29,12 @@ import { DatePicker } from '@/shared/components/DatePicker';
 import { EventNameCombobox } from '@/shared/components/EventNameCombobox';
 import { Field, TextInput } from '@/shared/components/Field';
 import { Sheet } from '@/shared/components/Sheet';
+import {
+  matchSettingsInput,
+  parseMatchSettingsInput,
+  RefereeMatchSettingsFields,
+  type MatchSettingsInput,
+} from './RefereeMatchSettingsFields';
 
 interface RefereeEventSheetProps {
   event?: RefereeEvent;
@@ -34,6 +43,27 @@ interface RefereeEventSheetProps {
   events: RefereeEvent[];
   onClose: () => void;
   onSaved: () => void;
+}
+
+interface DivisionInput {
+  name: string;
+  value: MatchSettingsInput;
+}
+
+function divisionInput(division: RefereeEventDivision): DivisionInput {
+  return { name: division.name, value: matchSettingsInput(division) };
+}
+
+function parseDivisions(inputs: DivisionInput[], defaults: RefereeMatchDefaults) {
+  const divisions: RefereeEventDivision[] = [];
+  let error: { name: string; reason: 'errorFee' | 'errorHalfDuration' } | undefined;
+  for (const { name, value } of inputs) {
+    const inherited = refereeMatchDefaults({ ...defaults, divisions }, name);
+    const parsed = parseMatchSettingsInput(value, value.format || inherited.format);
+    if (parsed.error && !error) error = { name, reason: parsed.error };
+    divisions.push({ name, ...parsed.settings });
+  }
+  return { divisions, error };
 }
 
 function feeInput(value: number | undefined): string {
@@ -65,11 +95,12 @@ export function RefereeEventSheet({
   const [venueInput, setVenueInput] = useState('');
   const [startDate, setStartDate] = useState(event?.startDate ?? '');
   const [endDate, setEndDate] = useState(event?.endDate ?? '');
-  const [format, setFormat] = useState<RefereeEventFormat>(event?.format ?? '11v11');
-  const [singleFee, setSingleFee] = useState(feeInput(event?.fees.single));
-  const [mainFee, setMainFee] = useState(feeInput(event?.fees.main));
-  const [assistantFee, setAssistantFee] = useState(feeInput(event?.fees.assistant));
-  const [fourthFee, setFourthFee] = useState(feeInput(event?.fees.fourth));
+  const [settingsInput, setSettingsInput] = useState(() => matchSettingsInput(event ?? { format: '11v11' }));
+  const [divisionInputs, setDivisionInputs] = useState<DivisionInput[]>(() =>
+    event ? refereeDivisionsForEvent(event, activities).map(divisionInput) : [],
+  );
+  const [divisionName, setDivisionName] = useState('');
+  const [openDivision, setOpenDivision] = useState<string>();
   const [manualTotal, setManualTotal] = useState(feeInput(event?.manualTotal));
   const [selectedIds, setSelectedIds] = useState<Set<string>>(
     () => new Set(event?.activityIds ?? (presetActivityId ? [presetActivityId] : [])),
@@ -85,17 +116,37 @@ export function RefereeEventSheet({
   );
 
   const linkedEvents = useMemo(() => indexRefereeEventsByActivity(events), [events]);
-  const warnings = useMemo(() => {
+  const selectedDivisions = refereeDivisionsForEvent(
+    { name: event?.name ?? name, activityIds: [...selectedIds] },
+    refereeActivities,
+    (activityId) => linkedEvents.get(activityId)?.name,
+  );
+  const selectedDivisionNames = new Set(selectedDivisions.map((division) => division.name));
+  const configuredNames = new Set(divisionInputs.map((division) => division.name));
+  const visibleDivisions = [
+    ...divisionInputs,
+    ...selectedDivisions.filter((division) => !configuredNames.has(division.name)).map(divisionInput),
+  ];
+  const pendingDivisionName = divisionName.trim();
+  const divisionExists = visibleDivisions.some((division) => division.name === pendingDivisionName);
+  const parentFormat = settingsInput.format || '11v11';
+  const parentSettings = parseMatchSettingsInput(settingsInput, parentFormat);
+  const settings = { ...parentSettings.settings, format: parentFormat, fees: parentSettings.settings.fees ?? {} };
+  const parsedDivisions = parseDivisions(visibleDivisions, settings);
+  const liveSettings = { ...settings, divisions: parsedDivisions.divisions };
+  const warnings = (() => {
     let roleMismatchCount = 0;
     let formatMismatchCount = 0;
     for (const activity of refereeActivities) {
       if (!selectedIds.has(activity.id) || activity.sportData.sport !== 'referee') continue;
+      const division = refereeMatchDisplay(activity, linkedEvents.get(activity.id)?.name ?? event?.name ?? name).subEvent;
+      const { format } = refereeMatchDefaults(liveSettings, division);
       const warning = refereeMatchFeeWarning(format, refereeFormatOf(activity), activity.sportData.data.role);
       if (warning === 'roleMismatchWarning') roleMismatchCount += 1;
       if (warning === 'formatMismatchWarning') formatMismatchCount += 1;
     }
     return { roleMismatchCount, formatMismatchCount };
-  }, [format, refereeActivities, selectedIds]);
+  })();
 
   const nameSuggestions = useMemo(() => {
     const names = new Set<string>();
@@ -144,6 +195,13 @@ export function RefereeEventSheet({
     });
   }
 
+  function addDivision() {
+    if (!pendingDivisionName || divisionExists) return;
+    setDivisionInputs([...visibleDivisions, divisionInput({ name: pendingDivisionName })]);
+    setOpenDivision(pendingDivisionName);
+    setDivisionName('');
+  }
+
   function handleSave() {
     if (!name.trim()) {
       setError(t('refereeEvents.errorName'));
@@ -153,17 +211,14 @@ export function RefereeEventSheet({
       setError(t('refereeEvents.errorDates'));
       return;
     }
-    const single = parseAmount(singleFee);
-    const main = parseAmount(mainFee);
-    const assistant = parseAmount(assistantFee);
-    const fourth = parseAmount(fourthFee);
-    if (format === '5v5') {
-      if (single === null) {
-        setError(t('refereeEvents.errorFee'));
-        return;
-      }
-    } else if (main === null || assistant === null || fourth === null) {
-      setError(t('refereeEvents.errorFee'));
+    if (parentSettings.error) {
+      setError(t(`refereeEvents.${parentSettings.error}`));
+      return;
+    }
+    if (parsedDivisions.error) {
+      const { name: division, reason } = parsedDivisions.error;
+      setOpenDivision(division);
+      setError(t('refereeEvents.divisionError', { name: division, reason: t(`refereeEvents.${reason}`) }));
       return;
     }
     const manual = parseAmount(manualTotal);
@@ -171,32 +226,27 @@ export function RefereeEventSheet({
       setError(t('refereeEvents.errorTotal'));
       return;
     }
-    const fees =
-      format === '5v5'
-        ? { ...(single != null ? { single } : {}) }
-        : {
-            ...(main != null ? { main } : {}),
-            ...(assistant != null ? { assistant } : {}),
-            ...(fourth != null ? { fourth } : {}),
-          };
+    const divisions = pendingDivisionName && !divisionExists
+      ? [...parsedDivisions.divisions, { name: pendingDivisionName }]
+      : parsedDivisions.divisions;
     const draft: RefereeEventDraft = {
       ...(event ? { id: event.id } : {}),
       name: name.trim(),
       venues: [...new Set([...venues, ...splitVenues(venueInput)])],
       startDate: startDate || undefined,
       endDate: endDate || undefined,
-      format,
-      fees,
+      ...settings,
+      divisions,
       activityIds: [...selectedIds],
       ...(manual != null ? { manualTotal: manual } : {}),
     };
+    const affectedActivityIds = new Set([...selectedIds, ...(event?.activityIds ?? [])]);
+    preserveLegacyRefereeDivisions(affectedActivityIds, (activityId) => linkedEvents.get(activityId)?.name ?? name.trim());
     const savedEvent = saveRefereeEvent(draft);
-    if (event) {
-      renameLinkedEventActivities(savedEvent.activityIds, savedEvent.name);
-      if (event.name.trim() !== savedEvent.name) {
-        renameSavedEventActivities('referee', event.name, savedEvent.name);
-        renameRaceShortcut('referee', 'events', event.name, savedEvent.name);
-      }
+    if (event && event.name.trim() !== savedEvent.name) {
+      renameLinkedEventActivities(event.activityIds, savedEvent.name, event.name);
+      renameSavedEventActivities('referee', event.name, savedEvent.name);
+      renameRaceShortcut('referee', 'events', event.name, savedEvent.name);
     }
     onSaved();
     setError(null);
@@ -217,6 +267,7 @@ export function RefereeEventSheet({
               <p>{t('refereeEvents.formatMismatchCount', { count: warnings.formatMismatchCount })}</p>
             )}
           </div>
+          {error && <p role="alert" className="text-[11.5px] text-danger">{error}</p>}
           <div className="flex items-center justify-end gap-2">
             <button type="button" className="btn-secondary" onClick={onClose}>
               {t('common.cancel')}
@@ -338,62 +389,81 @@ export function RefereeEventSheet({
           <p className="mt-1 text-[11px] text-text-3">{t('refereeEvents.timeHint')}</p>
         </div>
 
-        <div className="sm:col-span-2">
-          <span className="field-label">{t('refereeEvents.format')}</span>
-          <div className="flex flex-wrap gap-1.5">
-            {REFEREE_EVENT_FORMATS.map((value) => (
-              <Chip key={value} active={format === value} onClick={() => setFormat(value)}>
-                {t(`refereeEvents.formats.${value}`)}
-              </Chip>
-            ))}
-          </div>
-        </div>
+        <fieldset className="min-w-0 border-t border-border-soft pt-2 sm:col-span-2">
+          <legend className="field-label pr-2">{t('refereeEvents.parentSettings')}</legend>
+          <RefereeMatchSettingsFields value={settingsInput} onChange={(next) => {
+            setSettingsInput(next);
+            setError(null);
+          }} />
+        </fieldset>
 
-        <div className="sm:col-span-2">
-          <div className="field-label">{t('refereeEvents.feeSection')}</div>
-          <p className="mb-2 mt-0.5 text-[11px] text-text-3">
-            {format === '5v5' ? t('refereeEvents.fee5v5Hint') : t('refereeEvents.feeStandardHint')}
-          </p>
-          {format === '5v5' ? (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <Field label={t('refereeEvents.fees.single')}>
-                <TextInput
-                  value={singleFee}
-                  onChange={(e) => setSingleFee(e.target.value)}
-                  inputMode="decimal"
-                  placeholder="200"
-                />
-              </Field>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <Field label={t('refereeEvents.fees.main')}>
-                <TextInput
-                  value={mainFee}
-                  onChange={(e) => setMainFee(e.target.value)}
-                  inputMode="decimal"
-                  placeholder="300"
-                />
-              </Field>
-              <Field label={t('refereeEvents.fees.assistant')}>
-                <TextInput
-                  value={assistantFee}
-                  onChange={(e) => setAssistantFee(e.target.value)}
-                  inputMode="decimal"
-                  placeholder="150"
-                />
-              </Field>
-              <Field label={t('refereeEvents.fees.fourth')}>
-                <TextInput
-                  value={fourthFee}
-                  onChange={(e) => setFourthFee(e.target.value)}
-                  inputMode="decimal"
-                  placeholder="100"
-                />
-              </Field>
-            </div>
-          )}
-        </div>
+        <section className="min-w-0 space-y-2 border-t border-border-soft pt-3 sm:col-span-2">
+          <h3 className="field-label">{t('refereeEvents.divisions')}</h3>
+          <p className="text-[11.5px] text-text-3">{t('refereeEvents.divisionsHint')}</p>
+          <div className="flex items-center gap-2">
+            <TextInput
+              value={divisionName}
+              onChange={(e) => setDivisionName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing) addDivision();
+              }}
+              aria-label={t('refereeEvents.divisionName')}
+              placeholder={t('add.subEventPlaceholder')}
+              className="min-w-0 flex-1"
+            />
+            <button type="button" className="btn-secondary shrink-0" disabled={!pendingDivisionName || divisionExists} onClick={addDivision}>
+              <Plus size={13} aria-hidden />{t('refereeEvents.addDivision')}
+            </button>
+          </div>
+          {visibleDivisions.map(({ name: division, value }, index) => {
+            const isOpen = openDivision === division;
+            const inherited = index === 0 ? settings : refereeMatchDefaults(liveSettings, visibleDivisions[0].name);
+            return (
+              <div key={division} className="panel">
+                <div className="flex items-center gap-1 px-2">
+                  <button
+                    type="button"
+                    onClick={() => setOpenDivision(isOpen ? undefined : division)}
+                    aria-expanded={isOpen}
+                    className="flex min-h-11 min-w-0 flex-1 items-center gap-2 px-1 text-left text-[12.5px]"
+                  >
+                    <ChevronDown size={14} className={isOpen ? 'shrink-0 rotate-180' : 'shrink-0'} aria-hidden />
+                    <span className="truncate font-medium">{division}</span>
+                    {index === 0 && <span className="tag shrink-0">{t('refereeEvents.divisionDefaults')}</span>}
+                    <span className="ml-auto shrink-0 text-text-3">{t(`refereeEvents.formats.${value.format || inherited.format}`)}</span>
+                  </button>
+                  {!selectedDivisionNames.has(division) && (
+                    <button
+                      type="button"
+                      onClick={() => setDivisionInputs(visibleDivisions.filter((item) => item.name !== division))}
+                      aria-label={t('refereeEvents.removeDivision', { name: division })}
+                      className="touch-target flex h-8 w-8 shrink-0 items-center justify-center text-text-3 hover:text-danger"
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
+                </div>
+                {isOpen && (
+                  <fieldset aria-label={division} className="min-w-0 space-y-2 border-t border-border-soft px-3 py-2.5">
+                    <p className="text-[11px] text-text-3">
+                      {index === 0
+                        ? t('refereeEvents.inheritParent')
+                        : t('refereeEvents.inheritDivision', { name: visibleDivisions[0].name })}
+                    </p>
+                    <RefereeMatchSettingsFields
+                      value={value}
+                      inherited={inherited}
+                      onChange={(next) => {
+                        setDivisionInputs(visibleDivisions.map((item) => item.name === division ? { name: division, value: next } : item));
+                        setError(null);
+                      }}
+                    />
+                  </fieldset>
+                )}
+              </div>
+            );
+          })}
+        </section>
 
         <Field
           label={t('refereeEvents.manualTotal')}
@@ -484,11 +554,6 @@ export function RefereeEventSheet({
           )}
         </div>
 
-        {error && (
-          <p role="alert" className="text-[11.5px] text-danger sm:col-span-2">
-            {error}
-          </p>
-        )}
       </div>
     </Sheet>
   );

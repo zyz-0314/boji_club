@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ListFilter, Search } from 'lucide-react';
-import { allActivities } from '@/core/dev/savedActivities';
+import { allActivities, preserveLegacyRefereeDivisions } from '@/core/dev/savedActivities';
 import type { Activity } from '@/core/models';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { ActivityRow } from '@/shared/components/ActivityRow';
@@ -23,6 +23,7 @@ import {
 import {
   eventOverlapsDateRange,
   refereeFormatOf,
+  refereeMatchDefaults,
   refereeMatchDisplay,
   refereeMatchFeeWarning,
   refereeMatchupLabel,
@@ -93,7 +94,10 @@ export function HistoryPage() {
   }
 
   function commitAssignment(activityId: string, eventId: string) {
-    assignActivityToEvent(activityId, eventId || null);
+    const previousEvent = linkedEvents.get(activityId);
+    if (previousEvent?.id === eventId) return;
+    preserveLegacyRefereeDivisions(new Set([activityId]), () => previousEvent?.name ?? events.find((event) => event.id === eventId)?.name);
+    assignActivityToEvent(activityId, eventId || null, allActivities());
     reloadEvents();
   }
 
@@ -104,8 +108,9 @@ export function HistoryPage() {
     }
     const event = events.find((entry) => entry.id === value);
     if (event && activity.sportData.sport === 'referee') {
+      const division = refereeMatchDisplay(activity, linkedEvents.get(activity.id)?.name ?? event.name).subEvent;
       const warning = refereeMatchFeeWarning(
-        event.format,
+        refereeMatchDefaults(event, division).format,
         refereeFormatOf(activity),
         activity.sportData.data.role,
       );

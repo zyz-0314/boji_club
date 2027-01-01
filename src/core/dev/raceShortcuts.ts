@@ -1,5 +1,5 @@
 import type { SportType } from '@/core/models';
-import { renameRefereeEvents } from '../refereeEvents/store';
+import { renameRefereeEventDivisions, renameRefereeEvents } from '../refereeEvents/store';
 import {
   renameSavedEventActivities,
   renameSavedSubEventActivities,
@@ -166,6 +166,7 @@ export function renameRaceShortcut(
     renameSavedTeamActivities(sport, oldName, trimmed);
   } else if (field === 'subEvents') {
     renameSavedSubEventActivities(sport, oldName, trimmed);
+    if (sport === 'referee') renameRefereeEventDivisions(oldName, trimmed);
   }
 }
 
