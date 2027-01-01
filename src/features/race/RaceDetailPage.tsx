@@ -4,7 +4,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Pencil, Sparkles, Trash2 } from 'lucide-react';
 import { allActivities, removeSavedActivity } from '@/core/dev/savedActivities';
 import type { Activity } from '@/core/models';
-import { refereeMatchupLabel } from '@/core/refereeEvents/calc';
+import { refereeMatchDisplay, refereeMatchupLabel } from '@/core/refereeEvents/calc';
+import { eventForActivity, loadRefereeEvents } from '@/core/refereeEvents/store';
 import { formatDayLong, formatDistance, formatDuration, formatPace } from '@/core/utils/format';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { PageHeader } from '@/shared/components/PageHeader';
@@ -60,6 +61,8 @@ export function RaceDetailPage() {
   if (activity.sport === 'referee') {
     const referee =
       activity.sportData.sport === 'referee' ? activity.sportData.data : undefined;
+    const linkedEvent = eventForActivity(loadRefereeEvents(), activity.id);
+    const match = refereeMatchDisplay(activity, linkedEvent?.name);
     const matchTimeLabel = referee?.matchFirstHalfSec
       ? `${Math.round(referee.matchFirstHalfSec / 60)}' + ${Math.round(
           (referee.matchSecondHalfSec ?? 0) / 60,
@@ -68,7 +71,7 @@ export function RaceDetailPage() {
     return (
       <div className="pb-6">
         <PageHeader
-          title={activity.title ?? race?.eventName ?? t('race.detailTitle')}
+          title={match.title ?? t('race.detailTitle')}
           meta={`${t('common.race')} · ${raceLabel} · ${formatDayLong(activity.startAt, i18n.language)}`}
           back
           actions={
@@ -77,7 +80,7 @@ export function RaceDetailPage() {
                 type="button"
                 aria-label={t('activity.edit')}
                 title={t('activity.edit')}
-                onClick={() => navigate(`/activity/${activity.id}/edit`)}
+                onClick={() => navigate(`/activity/${activity.id}/edit`, { state: { fromRaceDetail: true } })}
                 className="touch-target flex h-8 w-8 items-center justify-center rounded-md text-text-2 transition-colors hover:bg-surface-2 hover:text-text"
               >
                 <Pencil size={15} strokeWidth={1.8} />
@@ -107,14 +110,14 @@ export function RaceDetailPage() {
                   {t('add.eventMain')}
                 </div>
                 <div className="truncate text-[15px] font-medium text-text">
-                  {race?.eventName ?? activity.title ?? '—'}
+                  {match.eventName ?? match.title ?? '—'}
                 </div>
               </div>
             </div>
             <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border-soft pt-3 sm:grid-cols-3">
               <StatTile
                 label={t('add.subEvent')}
-                value={referee?.subEvent?.trim() || '—'}
+                value={match.subEvent || '—'}
               />
               <StatTile label={t('add.raceType')} value={raceLabel} />
               <StatTile

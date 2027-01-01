@@ -183,6 +183,16 @@ export function eventForActivity(
   return events.find((event) => event.activityIds.includes(activityId));
 }
 
+export function indexRefereeEventsByActivity(events: RefereeEvent[]): Map<string, RefereeEvent> {
+  const linked = new Map<string, RefereeEvent>();
+  for (const event of events) {
+    for (const activityId of event.activityIds) {
+      if (!linked.has(activityId)) linked.set(activityId, event);
+    }
+  }
+  return linked;
+}
+
 export function renameRefereeEvents(oldName: string, newName: string): void {
   const from = oldName.trim();
   const to = newName.trim();

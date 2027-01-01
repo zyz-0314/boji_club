@@ -4,6 +4,7 @@ import type { RefereeEvent } from '../../src/core/refereeEvents/types';
 import {
   assignActivityToEvent,
   eventForActivity,
+  indexRefereeEventsByActivity,
   loadRefereeEvents,
   removeRefereeEvent,
   saveRefereeEvent,
@@ -17,12 +18,21 @@ import {
   eventTeamNames,
   formatEventDateRange,
   formatFeeAmount,
+  isSameRefereeTeam,
   refereeEventTitle,
   refereeEventsSummary,
+  refereeMatchDisplay,
+  refereeMatchFeeWarning,
   refereeMatchupLabel,
   refereeTeamNames,
   sortRefereeEvents,
 } from '../../src/core/refereeEvents/calc';
+import {
+  clearRefereeMatchDraft,
+  loadRefereeMatchDraft,
+  saveRefereeMatchDraft,
+  type RefereeMatchDraft,
+} from '../../src/core/refereeEvents/matchDraft';
 
 class MemoryStorage {
   private store = new Map<string, string>();
@@ -102,6 +112,60 @@ function makeEvent(overrides: Partial<RefereeEvent> = {}): RefereeEvent {
     ...overrides,
   };
 }
+
+describe('referee match entry', () => {
+  it('shows the current linked event and keeps the division from a legacy title', () => {
+    const activity = {
+      ...makeActivity('record', { startAt: '2026-12-05T00:00:00.000Z' }),
+      title: '旧杯赛 - 甲组',
+      race: { eventName: '旧杯赛', importance: 1 },
+    };
+    const first = saveRefereeEvent(makeEvent({ name: '旧杯赛', activityIds: [activity.id] }));
+    const second = saveRefereeEvent(makeEvent({ id: 'event-2', name: '新联赛' }));
+    assignActivityToEvent(activity.id, second.id);
+
+    const linked = indexRefereeEventsByActivity(loadRefereeEvents());
+    expect(linked.get(activity.id)?.id).toBe(second.id);
+    expect(loadRefereeEvents().find((event) => event.id === first.id)?.activityIds).toEqual([]);
+    expect(refereeMatchDisplay(activity, linked.get(activity.id)?.name)).toEqual({
+      eventName: '新联赛', subEvent: '甲组', title: '新联赛 - 甲组',
+    });
+    expect(refereeMatchDisplay(activity).title).toBe('旧杯赛 - 甲组');
+  });
+
+  it('distinguishes fee exclusion from a format mismatch with an applicable fee', () => {
+    expect(refereeMatchFeeWarning('11v11', '5v5', 'first')).toBe('roleMismatchWarning');
+    expect(refereeMatchFeeWarning('11v11', '11v11', undefined)).toBe('roleMismatchWarning');
+    expect(refereeMatchFeeWarning('11v11', '8v8', 'main')).toBe('formatMismatchWarning');
+    expect(refereeMatchFeeWarning('5v5', '8v8', 'main')).toBe('formatMismatchWarning');
+    expect(refereeMatchFeeWarning('8v8', '8v8', 'assistant2')).toBeUndefined();
+  });
+
+  it('allows an optional opponent and recognizes matching names with harmless spelling differences', () => {
+    expect(isSameRefereeTeam('', '')).toBe(false);
+    expect(isSameRefereeTeam('北岸队', '')).toBe(false);
+    expect(isSameRefereeTeam('北岸队', '南岸队')).toBe(false);
+    expect(isSameRefereeTeam(' Ｂｏｊｉ　 Club ', 'boji club')).toBe(true);
+  });
+
+  it('keeps an unfinished draft outside of matches and only clears the saved revision', () => {
+    const draft: RefereeMatchDraft = {
+      id: 'draft-1', eventId: '', eventName: '', raceType: 'referee_5v5', role: 'first',
+      subEvent: '', homeTeam: '北岸队', awayTeam: '', venue: '', date: '2026-12-05',
+      firstHalf: '', secondHalf: '', duration: '', actualTimeTouched: false,
+      distance: '', avgHr: '', maxHr: '', calories: '', rpe: 5, feeling: 7, journal: '待补时长', tags: '',
+    };
+    expect(saveRefereeMatchDraft(draft)).toBe(true);
+    expect(loadRefereeMatchDraft()).toEqual(draft);
+    expect(loadRefereeEvents()).toEqual([]);
+    expect(localStorage.getItem('boji.activities.v1')).toBeNull();
+    saveRefereeMatchDraft({ ...draft, id: 'draft-2' });
+    clearRefereeMatchDraft('draft-1');
+    expect(loadRefereeMatchDraft()?.id).toBe('draft-2');
+    clearRefereeMatchDraft('draft-2');
+    expect(loadRefereeMatchDraft()).toBeNull();
+  });
+});
 
 describe('referee event store', () => {
   it('saves, trims and loads events', () => {

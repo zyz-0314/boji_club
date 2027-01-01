@@ -8,6 +8,7 @@ import { applySessionDate, nextOrderForDate } from '@/core/plans/draft';
 import { planStore } from '@/core/plans/localStore';
 import { activityFromPlanSession } from '@/core/dev/planActivity';
 import { allActivities, findSavedActivityByPlanSession, removeSavedActivity, saveActivity } from '@/core/dev/savedActivities';
+import { indexRefereeEventsByActivity, loadRefereeEvents } from '@/core/refereeEvents/store';
 import { loadProfile } from '@/core/profile/store';
 import { formatPace, computeLoad, computeStrengthLoad } from '@/core/utils/format';
 import { activityRowMeta, activityRowTitle } from '@/shared/components/ActivityRow';
@@ -164,6 +165,7 @@ export function HomePage() {
   });
   const [todayState, setTodayState] = useState<TodayState>('planned');
   const activities = allActivities();
+  const linkedRefereeEvents = indexRefereeEventsByActivity(loadRefereeEvents());
 
   function refreshPlanSessions() {
     if (!activePlan) return;
@@ -344,7 +346,7 @@ export function HomePage() {
       ts: date.getTime(),
       time: dateLabel(date, t),
       seq: `#${String(dayOfYear(date)).padStart(3, '0')}`,
-      title: activityRowTitle(activity, sportLabel),
+      title: activityRowTitle(activity, sportLabel, linkedRefereeEvents.get(activity.id)?.name),
       meta: activityRowMeta(activity, t, sportLabel),
       value: '',
       status: 'done',

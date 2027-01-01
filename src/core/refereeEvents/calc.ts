@@ -5,6 +5,9 @@ export type RefereeRoleStatKey = RefereeRole | 'unknown';
 
 export type RefereeFormatKey = RefereeEventFormat | 'other';
 
+export const REFEREE_ROLES_FUTSAL: readonly RefereeRole[] = ['first', 'second'];
+export const REFEREE_ROLES_STANDARD: readonly RefereeRole[] = ['main', 'assistant1', 'assistant2', 'fourth'];
+
 export interface RefereeEventRoleStat {
   role: RefereeRoleStatKey;
   count: number;
@@ -84,7 +87,7 @@ function roleOf(activity: Activity): RefereeRoleStatKey {
   return isValidRole(role) ? role : 'unknown';
 }
 
-function formatKeyOf(activity: Activity): RefereeFormatKey {
+export function refereeFormatOf(activity: Activity): RefereeFormatKey {
   const raw = activity.raceType ?? '';
   if (raw === 'referee_5v5') return '5v5';
   if (raw === 'referee_8v8') return '8v8';
@@ -122,6 +125,32 @@ export function refereeEventTitle(eventName: string, subEvent?: string): string 
   const sub = subEvent?.trim();
   if (!main) return sub ?? '';
   return sub ? `${main} - ${sub}` : main;
+}
+
+function legacySubEvent(title: string | undefined, eventName: string | undefined): string | undefined {
+  const trimmed = title?.trim();
+  if (!eventName || !trimmed?.startsWith(eventName)) return undefined;
+  return trimmed.slice(eventName.length).match(/^\s*[-–—·]\s*(.+)$/)?.[1].trim();
+}
+
+export function refereeMatchDisplay(activity: Activity, linkedEventName?: string) {
+  const recordedName = activity.race?.eventName?.trim();
+  const mainName = linkedEventName?.trim();
+  const subEvent = refereeData(activity)?.subEvent?.trim() ||
+    legacySubEvent(recordedName, mainName) ||
+    legacySubEvent(activity.title, recordedName) ||
+    legacySubEvent(activity.title, mainName);
+  return {
+    eventName: mainName || recordedName,
+    subEvent,
+    title: mainName ? refereeEventTitle(mainName, subEvent) : activity.title || recordedName,
+  };
+}
+
+export function isSameRefereeTeam(homeTeam: string, awayTeam: string): boolean {
+  const normalize = (team: string) => team.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+  const home = normalize(homeTeam);
+  return home !== '' && home === normalize(awayTeam);
 }
 
 /** 对阵展示文本：主队 vs 客队；只填一方显示该队名。 */
@@ -174,7 +203,7 @@ export function eventStats(event: RefereeEvent, activities: Activity[]): Referee
   for (const activity of linked) {
     const role = roleOf(activity);
     roleCounts.set(role, (roleCounts.get(role) ?? 0) + 1);
-    const format = formatKeyOf(activity);
+    const format = refereeFormatOf(activity);
     formatCounts.set(format, (formatCounts.get(format) ?? 0) + 1);
     const data = refereeData(activity);
     totalMatchSec += (data?.matchFirstHalfSec ?? 0) + (data?.matchSecondHalfSec ?? 0);
@@ -244,6 +273,24 @@ export function eventOverlapsDateRange(
   return true;
 }
 
+function feeKeyForRole(format: RefereeEventFormat, role: RefereeRoleStatKey | undefined) {
+  if (format === '5v5') return 'single';
+  if (role === 'main') return 'main';
+  if (role === 'assistant1' || role === 'assistant2') return 'assistant';
+  if (role === 'fourth') return 'fourth';
+  return undefined;
+}
+
+export function refereeMatchFeeWarning(
+  eventFormat: RefereeEventFormat,
+  matchFormat: RefereeFormatKey,
+  role: RefereeRole | undefined,
+): 'roleMismatchWarning' | 'formatMismatchWarning' | undefined {
+  if (!feeKeyForRole(eventFormat, role)) return 'roleMismatchWarning';
+  if (eventFormat !== matchFormat) return 'formatMismatchWarning';
+  return undefined;
+}
+
 export function eventAutoFee(event: RefereeEvent, activities: Activity[]): RefereeEventAutoFee {
   const linked = associatedRefereeActivities(event, activities);
   const feeOf = (value: number | undefined) => value ?? 0;
@@ -261,10 +308,10 @@ export function eventAutoFee(event: RefereeEvent, activities: Activity[]): Refer
   let fourth = 0;
   let unmatched = 0;
   for (const activity of linked) {
-    const role = roleOf(activity);
-    if (role === 'main') main += 1;
-    else if (role === 'assistant1' || role === 'assistant2') assistant += 1;
-    else if (role === 'fourth') fourth += 1;
+    const feeKey = feeKeyForRole(event.format, roleOf(activity));
+    if (feeKey === 'main') main += 1;
+    else if (feeKey === 'assistant') assistant += 1;
+    else if (feeKey === 'fourth') fourth += 1;
     else unmatched += 1;
   }
   const mainFee = feeOf(event.fees.main);

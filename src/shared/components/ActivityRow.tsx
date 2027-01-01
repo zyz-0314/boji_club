@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import clsx from 'clsx';
 import type { Activity } from '@/core/models';
+import { refereeMatchDisplay, refereeMatchupLabel } from '@/core/refereeEvents/calc';
 import { formatDistance, formatDuration, formatPace } from '@/core/utils/format';
 import { SportIcon } from './SportIcon';
 
@@ -27,7 +28,10 @@ function isRaceLike(activity: Activity): boolean {
   return activity.kind === 'race' || activity.sport === 'referee';
 }
 
-export function activityRowTitle(activity: Activity, sportLabel: string): string {
+export function activityRowTitle(activity: Activity, sportLabel: string, refereeEventName?: string): string {
+  if (activity.sport === 'referee') {
+    return refereeMatchDisplay(activity, refereeEventName).title ?? sportLabel;
+  }
   if (isRaceLike(activity)) return activity.title ?? activity.race?.eventName ?? sportLabel;
   if (activity.sport === 'running' || activity.sport === 'football') return sportLabel;
   return activity.title ?? sportLabel;
@@ -89,18 +93,20 @@ export function activityRowMeta(
 
 interface ActivityRowProps {
   activity: Activity;
+  refereeEventName?: string;
   onClick?: () => void;
   showDate?: boolean;
   className?: string;
 }
 
-export function ActivityRow({ activity, onClick, showDate = true, className }: ActivityRowProps) {
+export function ActivityRow({ activity, refereeEventName, onClick, showDate = true, className }: ActivityRowProps) {
   const { t } = useTranslation();
   const sportLabel = t(`sports.${activity.sport}`);
   const isRace = activity.kind === 'race';
   const meta = activityRowMeta(activity, t, sportLabel);
   const tags = activity.tags ?? [];
   const visibleTags = tags.slice(0, 4);
+  const matchup = activity.sportData.sport === 'referee' ? refereeMatchupLabel(activity.sportData.data) : '';
 
   return (
     <button
@@ -116,7 +122,7 @@ export function ActivityRow({ activity, onClick, showDate = true, className }: A
         <span className="flex items-center justify-between gap-2">
           <span className="flex min-w-0 items-center gap-1.5">
             <span className="truncate text-[13.5px] font-semibold text-text">
-              {activityRowTitle(activity, sportLabel)}
+              {activityRowTitle(activity, sportLabel, refereeEventName)}
             </span>
             {isRace && (
               <span className="shrink-0 rounded-[2px] border border-alert px-1.5 py-px text-[11px] font-medium text-alert-text">
@@ -130,6 +136,7 @@ export function ActivityRow({ activity, onClick, showDate = true, className }: A
             )}
           </span>
         </span>
+        {matchup && <span className="mt-0.5 block truncate text-[12.5px] text-text-2">{matchup}</span>}
         <span className="mt-0.5 flex items-center justify-between gap-2">
           <span className="truncate text-[11.5px] text-text-3 num">{meta}</span>
           {showDate && (

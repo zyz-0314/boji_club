@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ChevronLeft, Pin, Plus, Trash2, X } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 import {
@@ -26,7 +26,17 @@ import {
   eventForActivity,
   loadRefereeEvents,
 } from '@/core/refereeEvents/store';
-import { eventTeamNames, refereeEventTitle, sortRefereeEvents } from '@/core/refereeEvents/calc';
+import {
+  REFEREE_ROLES_FUTSAL,
+  REFEREE_ROLES_STANDARD,
+  eventTeamNames,
+  isSameRefereeTeam,
+  refereeEventTitle,
+  refereeMatchDisplay,
+  refereeMatchFeeWarning,
+  sortRefereeEvents,
+} from '@/core/refereeEvents/calc';
+import { clearRefereeMatchDraft, loadRefereeMatchDraft, saveRefereeMatchDraft } from '@/core/refereeEvents/matchDraft';
 import { raceTypeOptionsFor, recordRaceTypeSelection } from '@/core/raceTypes/store';
 import { computeStrengthLoad } from '@/core/utils/format';
 import {
@@ -83,8 +93,6 @@ const SPORTS: { sport: SportType; enabled: boolean }[] = [
 ];
 const SPLIT_SPORTS: SportType[] = ['running', 'football', 'hiking'];
 const RACE_SPORTS: SportType[] = ['running', 'football', 'referee'];
-const REFEREE_ROLES_FUTSAL: RefereeRole[] = ['first', 'second'];
-const REFEREE_ROLES_STANDARD: RefereeRole[] = ['main', 'assistant1', 'assistant2', 'fourth'];
 
 interface SplitRow {
   distance: string;
@@ -208,13 +216,6 @@ function parseMinutes(input: string): number | undefined {
   return Number.isFinite(value) && value > 0 ? Math.round(value * 60) : undefined;
 }
 
-function deriveSubEvent(eventName: string | undefined, mainName: string | undefined): string {
-  if (!mainName) return '';
-  const raw = eventName?.trim() ?? '';
-  const main = mainName.trim();
-  if (!raw || !main || !raw.startsWith(main)) return '';
-  return raw.slice(main.length).replace(/^[\s\-–—·]+/, '').trim();
-}
 const IMPROVEMENTS = [
   'dribbling',
   'tackling',
@@ -230,6 +231,7 @@ const IMPROVEMENTS = [
 export function AddActivityPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const { state: navigationState } = useLocation();
   const { sport: sportParam, id: editId } = useParams();
   const [params] = useSearchParams();
   const editing = editId ? allActivities().find((entry) => entry.id === editId) : undefined;
@@ -243,16 +245,19 @@ export function AddActivityPage() {
     editing && editing.sportData.sport === 'strength' ? editing.sportData.data : undefined;
   const events = useMemo(() => loadRefereeEvents(), []);
   const linkedEditingEvent = editing ? eventForActivity(events, editing.id) : undefined;
-  const initialKind = (editing?.kind ?? (params.get('kind') as ActivityKind)) ?? 'training';
+  const initialKind = editing?.kind ?? (
+    sportParam === 'referee' || params.get('kind') === 'race' ? 'race' : 'training'
+  );
   const [kind, setKind] = useState<ActivityKind>(initialKind);
   const [sport, setSport] = useState<SportType>(() => {
     const initial = editing?.sport ?? (sportParam as SportType) ?? 'running';
     return initialKind === 'race' && !RACE_SPORTS.includes(initial) ? 'running' : initial;
   });
   const isRace = kind === 'race';
+  const isRefereeRace = isRace && sport === 'referee';
   const raceTypes = useMemo(() => raceTypeOptionsFor(sport), [sport]);
   const [raceTypeKey, setRaceTypeKey] = useState<string | null>(
-    editing?.raceType ?? params.get('raceType'),
+    editing?.raceType ?? (editingReferee?.format ? `referee_${editingReferee.format}` : params.get('raceType')),
   );
   const raceType = raceTypes.some((rt) => rt.key === raceTypeKey)
     ? (raceTypeKey as string)
@@ -272,16 +277,25 @@ export function AddActivityPage() {
   const [homeTeam, setHomeTeam] = useState(editingReferee?.homeTeam ?? '');
   const [awayTeam, setAwayTeam] = useState(editingReferee?.awayTeam ?? '');
   const [eventId, setEventId] = useState<string>(() => linkedEditingEvent?.id ?? '');
+  const selectedEvent = events.find((event) => event.id === eventId);
+  const refereeFormat = raceType.replace('referee_', '') as NonNullable<RefereeData['format']>;
+  const feeWarning = isRefereeRace && selectedEvent
+    ? refereeMatchFeeWarning(selectedEvent.format, refereeFormat, refereeRoleValue)
+    : undefined;
+  const sameTeam = isRefereeRace && isSameRefereeTeam(homeTeam, awayTeam);
+  const [refereeSaveAttempted, setRefereeSaveAttempted] = useState(false);
+  const [savedDraft, setSavedDraft] = useState(loadRefereeMatchDraft);
+  const [activeDraftId, setActiveDraftId] = useState<string | null>(null);
+  const [draftStatus, setDraftStatus] = useState<'saved' | 'error' | null>(null);
   const sortedEvents = useMemo(() => sortRefereeEvents(events, allActivities()), [events]);
   const eventNameSuggestions = useMemo(
     () => [...new Set(sortedEvents.map((event) => event.name.trim()).filter(Boolean))],
     [sortedEvents],
   );
-  const eventTeamSuggestions = useMemo(() => {
-    if (!eventId) return [];
-    const event = events.find((entry) => entry.id === eventId);
-    return event ? eventTeamNames(event, allActivities()) : [];
-  }, [eventId, events]);
+  const eventTeamSuggestions = useMemo(
+    () => selectedEvent ? eventTeamNames(selectedEvent, allActivities()) : [],
+    [selectedEvent],
+  );
   const [actualTimeTouched, setActualTimeTouched] = useState(
     Boolean(editing && editing.durationSec > 0),
   );
@@ -346,10 +360,14 @@ export function AddActivityPage() {
     linkedEditingEvent?.name ?? editing?.race?.eventName ?? '',
   );
   const [subEvent, setSubEvent] = useState(() =>
-    editingReferee?.subEvent ||
-    deriveSubEvent(editing?.race?.eventName, linkedEditingEvent?.name),
+    editingReferee && editing ? (refereeMatchDisplay(editing, linkedEditingEvent?.name).subEvent ?? '') : '',
   );
   const [venue, setVenue] = useState(editing?.locationName ?? '');
+  const refereeRecordEmpty = isRefereeRace && !(
+    [raceName, subEvent, homeTeam, awayTeam, venue, journal].some((value) => value.trim()) ||
+    parseMinutes(matchFirst) || parseMinutes(matchSecond) || parseDuration(duration) ||
+    (!hideRefereeMetrics && [distance, avgHr, maxHr, calories].some(parseNumber))
+  );
   const [shortcutTick, setShortcutTick] = useState(0);
   const [shortcutEdit, setShortcutEdit] = useState<ShortcutField | null>(null);
   const shortcuts = useMemo(
@@ -453,8 +471,9 @@ export function AddActivityPage() {
   }
 
   function selectSport(next: SportType) {
+    if (next === sport) return;
     setSport(next);
-    setRaceTypeKey(null);
+    setRaceTypeKey(next === 'referee' && selectedEvent ? `referee_${selectedEvent.format}` : null);
     setShortcutEdit(null);
   }
 
@@ -491,8 +510,56 @@ export function AddActivityPage() {
 
   function setMainEvent(value: string) {
     setRaceName(value);
-    const matched = events.find((entry) => entry.name.trim() === value.trim());
+    const matched = selectedEvent?.name.trim() === value.trim()
+      ? selectedEvent
+      : events.find((entry) => entry.name.trim() === value.trim());
+    if (matched && matched.id !== eventId) setRaceTypeKey(`referee_${matched.format}`);
     setEventId(matched?.id ?? '');
+  }
+
+  function resumeRefereeDraft() {
+    if (!savedDraft) return;
+    const event = events.find((entry) => entry.id === savedDraft.eventId);
+    setEventId(event?.id ?? '');
+    setRaceName(event?.name ?? savedDraft.eventName);
+    setRaceTypeKey(savedDraft.raceType);
+    setRefereeRole(savedDraft.role);
+    setSubEvent(savedDraft.subEvent);
+    setHomeTeam(savedDraft.homeTeam);
+    setAwayTeam(savedDraft.awayTeam);
+    setVenue(savedDraft.venue);
+    setDate(savedDraft.date);
+    setMatchFirst(savedDraft.firstHalf);
+    setMatchSecond(savedDraft.secondHalf);
+    setDuration(savedDraft.duration);
+    setActualTimeTouched(savedDraft.actualTimeTouched);
+    setDistance(savedDraft.distance);
+    setAvgHr(savedDraft.avgHr);
+    setMaxHr(savedDraft.maxHr);
+    setCalories(savedDraft.calories);
+    setRpe(savedDraft.rpe);
+    setFeeling(savedDraft.feeling);
+    setJournal(savedDraft.journal);
+    setTags(savedDraft.tags);
+    setRefereeSaveAttempted(false);
+    setDraftStatus(null);
+    setActiveDraftId(savedDraft.id);
+  }
+
+  function handleSaveDraft() {
+    const draft = {
+      id: uuidv4(), eventId, eventName: raceName, raceType, role: refereeRoleValue,
+      subEvent, homeTeam, awayTeam, venue, date, firstHalf: matchFirst, secondHalf: matchSecond,
+      duration, actualTimeTouched, distance, avgHr, maxHr, calories, rpe, feeling, journal, tags,
+    };
+    if (!saveRefereeMatchDraft(draft)) {
+      setDraftStatus('error');
+      return;
+    }
+    setSavedDraft(draft);
+    setActiveDraftId(draft.id);
+    setRefereeSaveAttempted(false);
+    setDraftStatus('saved');
   }
 
   function renderShortcuts(
@@ -708,6 +775,10 @@ export function AddActivityPage() {
   }
 
   function handleSave() {
+    if (sameTeam || refereeRecordEmpty) {
+      setRefereeSaveAttempted(true);
+      return;
+    }
     if (sport === 'strength' && exerciseDrafts.some(customDraftIncomplete)) {
       setStrengthError(t('add.customExerciseRequired'));
       return;
@@ -719,11 +790,8 @@ export function AddActivityPage() {
     const avgPaceSecPerKm =
       distanceM && durationSec ? Math.round(durationSec / (distanceM / 1000)) : undefined;
     const selectedRaceType = raceTypes.find((rt) => rt.key === raceType);
-    const isRefereeRace = isRace && sport === 'referee';
-    const matchedEvent = events.find((entry) => entry.name.trim() === raceName.trim());
-    const selectedEvent = events.find((entry) => entry.id === eventId) ?? matchedEvent;
     const mainEventName = isRefereeRace
-      ? raceName.trim() || selectedEvent?.name?.trim() || ''
+      ? selectedEvent?.name.trim() || raceName.trim()
       : raceName.trim();
     const fallbackEventName = `${t(`sports.${sport}`)} · ${t('common.race')}`;
     const resolvedEventName = mainEventName || fallbackEventName;
@@ -818,7 +886,7 @@ export function AddActivityPage() {
             ? {
                 sport: 'referee',
                 data: {
-                  format: raceType.replace('referee_', '') as RefereeData['format'],
+                  format: refereeFormat,
                   role: refereeRoleValue,
                   matchFirstHalfSec: parseMinutes(matchFirst),
                   matchSecondHalfSec: parseMinutes(matchSecond),
@@ -893,6 +961,9 @@ export function AddActivityPage() {
     saveActivity(activity);
     if (isRefereeRace) {
       assignActivityToEvent(activity.id, effectiveEventId || null);
+      if (activeDraftId) clearRefereeMatchDraft(activeDraftId);
+    } else if (linkedEditingEvent) {
+      assignActivityToEvent(activity.id, null);
     }
     if (isRace) {
       if (raceType) recordRaceTypeSelection(sport, raceType);
@@ -910,7 +981,12 @@ export function AddActivityPage() {
         subEvent: isRefereeRace ? subEventValue || undefined : undefined,
       });
     }
-    navigate(editing ? `/activity/${editing.id}` : '/');
+    if (editing && isRefereeRace) {
+      if (navigationState?.fromRaceDetail) navigate(-1);
+      else navigate(`/race/${editing.id}`, { replace: true });
+    } else {
+      navigate(editing ? `/activity/${editing.id}` : '/');
+    }
   }
 
   return (
@@ -1002,6 +1078,15 @@ export function AddActivityPage() {
           </div>
         </FormSection>
 
+        {isRefereeRace && !editing && savedDraft && !activeDraftId && (
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-border px-3 py-2">
+            <p className="text-[12px] text-text-2">{t('add.refereeDraftAvailable')}</p>
+            <button type="button" className="btn-secondary" onClick={resumeRefereeDraft}>
+              {t('add.resumeRefereeDraft')}
+            </button>
+          </div>
+        )}
+
         {isRace && (
           <FormSection title={t('add.raceDetail')} columns={2} dotColor="var(--alert)">
             <div className="sm:col-span-2">
@@ -1083,8 +1168,15 @@ export function AddActivityPage() {
                       value={awayTeam}
                       onChange={(e) => setAwayTeam(e.target.value)}
                       placeholder={t('add.awayTeamPlaceholder')}
+                      aria-invalid={sameTeam || undefined}
+                      aria-describedby={sameTeam ? 'referee-away-team-error' : undefined}
                     />
                   </Field>
+                  {sameTeam && (
+                    <p id="referee-away-team-error" role="alert" className="mt-1 text-[11.5px] text-danger">
+                      {t('add.refereeSameTeam')}
+                    </p>
+                  )}
                   {renderShortcuts('teams', teamShortcutEntries, setAwayTeam, awayTeam)}
                 </div>
               </>
@@ -1830,13 +1922,31 @@ export function AddActivityPage() {
         </FormSection>
       </div>
 
-      <div className="sticky bottom-0 z-20 mt-4 -mx-4 flex gap-1.5 border-t border-border bg-bg/95 px-4 pb-[calc(10px_+_env(safe-area-inset-bottom,0px))] pt-2.5 backdrop-blur md:-mx-6 md:px-6">
-        <button type="button" className="btn-secondary flex-1" onClick={() => navigate(-1)}>
-          {t('common.cancel')}
-        </button>
-        <button type="button" className="btn-primary flex-[2]" onClick={handleSave}>
-          {editing ? t('add.saveChanges') : t('add.saveRecord')}
-        </button>
+      <div className="sticky bottom-0 z-20 mt-4 -mx-4 space-y-1.5 border-t border-border bg-bg/95 px-4 pb-[calc(10px_+_env(safe-area-inset-bottom,0px))] pt-2.5 backdrop-blur md:-mx-6 md:px-6">
+        {feeWarning && <p role="status" className="text-[11.5px] text-alert-text">{t(`refereeEvents.${feeWarning}`)}</p>}
+        {isRefereeRace && refereeSaveAttempted && (sameTeam || refereeRecordEmpty) && (
+          <p role="alert" className="text-[11.5px] text-danger">
+            {t(sameTeam ? 'add.refereeSameTeam' : 'add.refereeRecordEmpty')}
+          </p>
+        )}
+        {isRefereeRace && draftStatus && (
+          <p role="status" className={draftStatus === 'error' ? 'text-[11.5px] text-danger' : 'text-[11.5px] text-text-2'}>
+            {t(draftStatus === 'saved' ? 'add.refereeDraftSaved' : 'add.refereeDraftError')}
+          </p>
+        )}
+        <div className="flex flex-wrap gap-1.5">
+          <button type="button" className="btn-secondary flex-1" onClick={() => navigate(-1)}>
+            {t('common.cancel')}
+          </button>
+          {isRefereeRace && !editing && (
+            <button type="button" className="btn-secondary flex-1" onClick={handleSaveDraft}>
+              {t(savedDraft && !activeDraftId ? 'add.replaceRefereeDraft' : 'add.saveRefereeDraft')}
+            </button>
+          )}
+          <button type="button" className="btn-primary flex-[2]" onClick={handleSave}>
+            {editing ? t('add.saveChanges') : t('add.saveRecord')}
+          </button>
+        </div>
       </div>
     </div>
   );

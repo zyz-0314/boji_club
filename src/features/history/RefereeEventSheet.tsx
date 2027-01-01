@@ -8,8 +8,14 @@ import type {
   RefereeEventFormat,
 } from '@/core/refereeEvents/types';
 import { REFEREE_EVENT_FORMATS } from '@/core/refereeEvents/types';
-import { dateKeyFromIso, refereeMatchupLabel } from '@/core/refereeEvents/calc';
-import { saveRefereeEvent } from '@/core/refereeEvents/store';
+import {
+  dateKeyFromIso,
+  refereeFormatOf,
+  refereeMatchDisplay,
+  refereeMatchFeeWarning,
+  refereeMatchupLabel,
+} from '@/core/refereeEvents/calc';
+import { indexRefereeEventsByActivity, saveRefereeEvent } from '@/core/refereeEvents/store';
 import {
   renameLinkedEventActivities,
   renameSavedEventActivities,
@@ -39,6 +45,10 @@ function parseAmount(input: string): number | undefined | null {
   if (!trimmed) return undefined;
   const value = Number(trimmed);
   return Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+function splitVenues(raw: string): string[] {
+  return raw.split(/[,，、;\n]+/).map((part) => part.trim()).filter(Boolean);
 }
 
 export function RefereeEventSheet({
@@ -74,20 +84,24 @@ export function RefereeEventSheet({
     [activities],
   );
 
-  const otherEventByActivity = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const entry of events) {
-      if (entry.id === event?.id) continue;
-      for (const activityId of entry.activityIds) map.set(activityId, entry.name);
+  const linkedEvents = useMemo(() => indexRefereeEventsByActivity(events), [events]);
+  const warnings = useMemo(() => {
+    let roleMismatchCount = 0;
+    let formatMismatchCount = 0;
+    for (const activity of refereeActivities) {
+      if (!selectedIds.has(activity.id) || activity.sportData.sport !== 'referee') continue;
+      const warning = refereeMatchFeeWarning(format, refereeFormatOf(activity), activity.sportData.data.role);
+      if (warning === 'roleMismatchWarning') roleMismatchCount += 1;
+      if (warning === 'formatMismatchWarning') formatMismatchCount += 1;
     }
-    return map;
-  }, [events, event?.id]);
+    return { roleMismatchCount, formatMismatchCount };
+  }, [format, refereeActivities, selectedIds]);
 
   const nameSuggestions = useMemo(() => {
     const names = new Set<string>();
     for (const activity of activities) {
       if (activity.kind !== 'race' || activity.sport !== 'referee') continue;
-      const eventName = activity.race?.eventName?.trim();
+      const eventName = refereeMatchDisplay(activity, linkedEvents.get(activity.id)?.name).eventName;
       if (eventName) names.add(eventName);
     }
     for (const entry of events) {
@@ -96,7 +110,7 @@ export function RefereeEventSheet({
       if (entryName) names.add(entryName);
     }
     return [...names].sort((a, b) => a.localeCompare(b, 'zh-CN'));
-  }, [activities, events, event?.id]);
+  }, [activities, events, event?.id, linkedEvents]);
 
   const availableVenues = useMemo(() => {
     const names = new Set<string>();
@@ -117,15 +131,7 @@ export function RefereeEventSheet({
   }, [activities, events, venues]);
 
   function addVenues(raw: string) {
-    const parts = raw
-      .split(/[,，、;\n]+/)
-      .map((part) => part.trim())
-      .filter(Boolean);
-    if (parts.length === 0) {
-      setVenueInput('');
-      return;
-    }
-    setVenues((prev) => [...new Set([...prev, ...parts])]);
+    setVenues((prev) => [...new Set([...prev, ...splitVenues(raw)])]);
     setVenueInput('');
   }
 
@@ -176,7 +182,7 @@ export function RefereeEventSheet({
     const draft: RefereeEventDraft = {
       ...(event ? { id: event.id } : {}),
       name: name.trim(),
-      venues,
+      venues: [...new Set([...venues, ...splitVenues(venueInput)])],
       startDate: startDate || undefined,
       endDate: endDate || undefined,
       format,
@@ -202,13 +208,23 @@ export function RefereeEventSheet({
       onClose={onClose}
       title={event ? t('refereeEvents.editEvent') : t('refereeEvents.newEvent')}
       footer={
-        <div className="flex items-center justify-end gap-2">
-          <button type="button" className="btn-secondary" onClick={onClose}>
-            {t('common.cancel')}
-          </button>
-          <button type="button" className="btn-primary" onClick={handleSave}>
-            {t('common.save')}
-          </button>
+        <div className="space-y-1.5">
+          <div aria-live="polite" className="text-[11.5px] text-alert-text">
+            {warnings.roleMismatchCount > 0 && (
+              <p>{t('refereeEvents.roleMismatchCount', { count: warnings.roleMismatchCount })}</p>
+            )}
+            {warnings.formatMismatchCount > 0 && (
+              <p>{t('refereeEvents.formatMismatchCount', { count: warnings.formatMismatchCount })}</p>
+            )}
+          </div>
+          <div className="flex items-center justify-end gap-2">
+            <button type="button" className="btn-secondary" onClick={onClose}>
+              {t('common.cancel')}
+            </button>
+            <button type="button" className="btn-primary" onClick={handleSave}>
+              {t('common.save')}
+            </button>
+          </div>
         </div>
       }
     >
@@ -252,7 +268,7 @@ export function RefereeEventSheet({
                 value={venueInput}
                 onChange={(e) => setVenueInput(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
+                  if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
                     e.preventDefault();
                     addVenues(venueInput);
                   } else if (e.key === 'Backspace' && !venueInput && venues.length > 0) {
@@ -260,6 +276,7 @@ export function RefereeEventSheet({
                   }
                 }}
                 placeholder={t('refereeEvents.venuePlaceholder')}
+                aria-label={t('refereeEvents.venue')}
                 className="min-w-0 flex-1"
               />
               <button
@@ -413,13 +430,13 @@ export function RefereeEventSheet({
                 {refereeActivities.map((activity) => {
                   const data =
                     activity.sportData.sport === 'referee' ? activity.sportData.data : undefined;
-                  const title =
-                    activity.title ?? activity.race?.eventName ?? t('sports.referee');
+                  const currentEvent = linkedEvents.get(activity.id);
+                  const title = refereeMatchDisplay(activity, currentEvent?.name).title ?? t('sports.referee');
                   const roleLabel = data?.role
                     ? t(`refereeRoles.${data.role}`)
                     : t('refereeEvents.unknownRole');
                   const matchup = refereeMatchupLabel(data);
-                  const otherName = otherEventByActivity.get(activity.id);
+                  const otherName = currentEvent?.id === event?.id ? undefined : currentEvent?.name;
                   return (
                     <label
                       key={activity.id}

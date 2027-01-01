@@ -292,6 +292,7 @@ export function RefereeEventsPanel({
                             <ActivityRow
                               key={activity.id}
                               activity={activity}
+                              refereeEventName={event.name}
                               onClick={() => navigate(`/race/${activity.id}`)}
                             />
                           ))}

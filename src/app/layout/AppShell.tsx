@@ -183,7 +183,7 @@ export function AppShell() {
   useEffect(() => {
     const onApplied = () => {
       const path = window.location.pathname;
-      if (path === '/add' || path.startsWith('/plans/new') || path === '/chat') return;
+      if (path === '/add' || path.startsWith('/add/') || path.startsWith('/plans/new') || path === '/chat') return;
       window.location.reload();
     };
     window.addEventListener(SYNC_APPLIED_EVENT, onApplied);

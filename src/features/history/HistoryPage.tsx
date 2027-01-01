@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ListFilter, Search } from 'lucide-react';
 import { allActivities } from '@/core/dev/savedActivities';
-import type { SportType } from '@/core/models';
+import type { Activity } from '@/core/models';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { ActivityRow } from '@/shared/components/ActivityRow';
 import { Chip } from '@/shared/components/Chip';
 import { EmptyState } from '@/shared/components/EmptyState';
+import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { SegmentedControl } from '@/shared/components/SegmentedControl';
 import { Select } from '@/shared/components/Select';
 import { DatePicker } from '@/shared/components/DatePicker';
@@ -16,19 +17,24 @@ import { cn } from '@/shared/cn';
 import type { RefereeEvent } from '@/core/refereeEvents/types';
 import {
   assignActivityToEvent,
-  eventForActivity,
+  indexRefereeEventsByActivity,
   loadRefereeEvents,
 } from '@/core/refereeEvents/store';
 import {
   eventOverlapsDateRange,
+  refereeFormatOf,
+  refereeMatchDisplay,
+  refereeMatchFeeWarning,
+  refereeMatchupLabel,
   sortRefereeEvents,
 } from '@/core/refereeEvents/calc';
 import { RefereeEventsPanel } from './RefereeEventsPanel';
 import { RefereeEventSheet } from './RefereeEventSheet';
 
-type KindFilter = 'all' | 'training' | 'race';
-type TimeFilter = 'all' | 'thisMonth' | 'last3Months' | 'thisYear' | 'custom';
 type RefereeTab = 'records' | 'events';
+const HISTORY_SPORTS = ['all', 'running', 'football', 'referee', 'strength', 'hiking'] as const;
+const HISTORY_KINDS = ['all', 'training', 'race'] as const;
+const HISTORY_TIMES = ['all', 'thisMonth', 'last3Months', 'thisYear', 'custom'] as const;
 
 function dateInput(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
@@ -39,24 +45,30 @@ function dateInput(date: Date): string {
 export function HistoryPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const [search, setSearch] = useState(params.get('tag') ?? '');
-  const [sport, setSport] = useState<SportType | 'all'>('all');
-  const [kind, setKind] = useState<KindFilter>('all');
-  const [time, setTime] = useState<TimeFilter>('all');
-  const [rangeFrom, setRangeFrom] = useState('');
-  const [rangeTo, setRangeTo] = useState('');
-  const [refereeTab, setRefereeTab] = useState<RefereeTab>('records');
+  const [params, setParams] = useSearchParams();
+  const search = params.get('q') ?? params.get('tag') ?? '';
+  const sport = HISTORY_SPORTS.find((value) => value === params.get('sport')) ?? 'all';
+  const kind = HISTORY_KINDS.find((value) => value === params.get('kind')) ?? 'all';
+  const time = HISTORY_TIMES.find((value) => value === params.get('time')) ?? 'all';
+  const rangeFrom = params.get('from') ?? '';
+  const rangeTo = params.get('to') ?? '';
+  const refereeTab: RefereeTab = params.get('view') === 'events' ? 'events' : 'records';
   const [viewSwitched, setViewSwitched] = useState(false);
   const [events, setEvents] = useState<RefereeEvent[]>(() => loadRefereeEvents());
+  const [pendingAssignment, setPendingAssignment] = useState<{
+    activityId: string;
+    eventId: string;
+    warning: NonNullable<ReturnType<typeof refereeMatchFeeWarning>>;
+  } | null>(null);
   const [eventSheet, setEventSheet] = useState<{
     event?: RefereeEvent;
     presetActivityId?: string;
   } | null>(null);
-  const activities = useMemo(() => allActivities(), []);
+  const [activities, setActivities] = useState(allActivities);
   const eventsView = sport === 'referee' && refereeTab === 'events';
   const viewClass = viewSwitched ? 'view-in' : undefined;
   const sortedEvents = useMemo(() => sortRefereeEvents(events, activities), [events, activities]);
+  const linkedEvents = useMemo(() => indexRefereeEventsByActivity(events), [events]);
   const eventOptions = useMemo(
     () => [
       { value: '', label: t('refereeEvents.unassigned') },
@@ -68,15 +80,41 @@ export function HistoryPage() {
 
   function reloadEvents() {
     setEvents(loadRefereeEvents());
+    setActivities(allActivities());
   }
 
-  function assignEvent(activityId: string, value: string) {
+  function updateFilters(changes: Record<string, string>) {
+    const next = new URLSearchParams(params);
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    setParams(next, { replace: true });
+  }
+
+  function commitAssignment(activityId: string, eventId: string) {
+    assignActivityToEvent(activityId, eventId || null);
+    reloadEvents();
+  }
+
+  function assignEvent(activity: Activity, value: string) {
     if (value === '__new__') {
-      setEventSheet({ presetActivityId: activityId });
+      setEventSheet({ presetActivityId: activity.id });
       return;
     }
-    assignActivityToEvent(activityId, value || null);
-    reloadEvents();
+    const event = events.find((entry) => entry.id === value);
+    if (event && activity.sportData.sport === 'referee') {
+      const warning = refereeMatchFeeWarning(
+        event.format,
+        refereeFormatOf(activity),
+        activity.sportData.data.role,
+      );
+      if (warning) {
+        setPendingAssignment({ activityId: activity.id, eventId: value, warning });
+        return;
+      }
+    }
+    commitAssignment(activity.id, value);
   }
 
   const totals = useMemo(() => {
@@ -93,6 +131,7 @@ export function HistoryPage() {
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
     const threeMonthsAgo = now.getTime() - 90 * 86400000;
     const yearStart = new Date(now.getFullYear(), 0, 1).getTime();
+    const query = search.trim().toLowerCase();
 
     return activities
       .filter((a) => (sport === 'all' ? true : a.sport === sport))
@@ -109,12 +148,16 @@ export function HistoryPage() {
         return true;
       })
       .filter((a) => {
-        if (!search.trim()) return true;
-        const q = search.trim().toLowerCase();
-        return [a.title, a.notes, ...a.tags].some((v) => v?.toLowerCase().includes(q));
+        if (!query) return true;
+        const matches = (value: string | undefined) => value?.toLowerCase().includes(query);
+        if (a.sportData.sport !== 'referee') return [a.title, a.notes, ...a.tags].some(matches);
+        const match = refereeMatchDisplay(a, linkedEvents.get(a.id)?.name);
+        return [
+          match.title, match.eventName, match.subEvent, refereeMatchupLabel(a.sportData.data), a.notes, ...a.tags,
+        ].some(matches);
       })
       .sort((a, b) => new Date(b.startAt).getTime() - new Date(a.startAt).getTime());
-  }, [activities, sport, kind, time, rangeFrom, rangeTo, search]);
+  }, [activities, sport, kind, time, rangeFrom, rangeTo, search, linkedEvents]);
 
   const groups = useMemo(() => {
     const map = new Map<string, typeof filtered>();
@@ -155,9 +198,7 @@ export function HistoryPage() {
   );
 
   function clearTimeFilter() {
-    setTime('all');
-    setRangeFrom('');
-    setRangeTo('');
+    updateFilters({ time: '', from: '', to: '' });
   }
 
   return (
@@ -197,15 +238,15 @@ export function HistoryPage() {
               />
               <input
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder={t('history.searchPlaceholder')}
+                onChange={(e) => updateFilters({ q: e.target.value, tag: '' })}
+                placeholder={t(sport === 'referee' ? 'history.refereeSearchPlaceholder' : 'history.searchPlaceholder')}
                 className="input h-9 bg-surface-raised pl-8 text-[12.5px]"
               />
             </div>
             <SegmentedControl
               ariaLabel={t('history.filterKind')}
               value={kind}
-              onChange={setKind}
+              onChange={(value) => updateFilters({ kind: value === 'all' ? '' : value })}
               options={[
                 { value: 'all', label: t('common.all') },
                 { value: 'training', label: t('record.training') },
@@ -218,15 +259,14 @@ export function HistoryPage() {
 
       <div className="mb-2 flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center">
         <div className="no-scrollbar -mx-4 flex min-w-0 items-center gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-          {(['all', 'running', 'football', 'referee', 'strength', 'hiking'] as const).map((s) => (
+          {HISTORY_SPORTS.map((s) => (
             <Chip
               key={s}
               active={sport === s}
               dotColor={s === 'all' ? undefined : `var(${sportColorVar(s)})`}
-              onClick={() => {
-                setSport(s);
-                if (s !== 'referee') setRefereeTab('records');
-              }}
+              onClick={() => updateFilters(
+                s === 'referee' ? { sport: s } : { sport: s === 'all' ? '' : s, view: '' },
+              )}
               className="h-7 shrink-0"
             >
               {s === 'all' ? t('common.all') : t(`sports.${s}`)}
@@ -243,15 +283,14 @@ export function HistoryPage() {
             size="sm"
             value={time}
             onChange={(value) => {
-              const next = value as TimeFilter;
-              if (next === 'custom' && !rangeFrom && !rangeTo) {
+              if (value === 'custom' && !rangeFrom && !rangeTo) {
                 const today = new Date();
                 const from = new Date(today);
                 from.setDate(from.getDate() - 29);
-                setRangeFrom(dateInput(from));
-                setRangeTo(dateInput(today));
+                updateFilters({ time: value, from: dateInput(from), to: dateInput(today) });
+              } else {
+                updateFilters({ time: value === 'all' ? '' : value });
               }
-              setTime(next);
             }}
             ariaLabel={t('history.filterTime')}
             wrapperClassName="shrink-0"
@@ -271,7 +310,7 @@ export function HistoryPage() {
             <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 sm:flex sm:w-auto sm:flex-none">
               <DatePicker
                 value={rangeFrom}
-                onChange={setRangeFrom}
+                onChange={(value) => updateFilters({ from: value })}
                 max={rangeTo || undefined}
                 ariaLabel={t('history.rangeFrom')}
                 wrapperClassName="min-w-0 sm:w-[122px] sm:shrink-0"
@@ -280,7 +319,7 @@ export function HistoryPage() {
               <span className="text-[11px] text-text-3">–</span>
               <DatePicker
                 value={rangeTo}
-                onChange={setRangeTo}
+                onChange={(value) => updateFilters({ to: value })}
                 min={rangeFrom || undefined}
                 ariaLabel={t('history.rangeTo')}
                 wrapperClassName="min-w-0 sm:w-[122px] sm:shrink-0"
@@ -297,7 +336,7 @@ export function HistoryPage() {
             ariaLabel={t('history.refereeView')}
             value={refereeTab}
             onChange={(next) => {
-              setRefereeTab(next);
+              updateFilters({ view: next === 'events' ? 'events' : '' });
               setViewSwitched(true);
             }}
             size="md"
@@ -344,7 +383,7 @@ export function HistoryPage() {
                 <button
                   type="button"
                   className="btn-primary"
-                  onClick={() => navigate('/add')}
+                  onClick={() => navigate(sport === 'referee' ? '/add/referee?kind=race' : '/add')}
                 >
                   {t('history.emptyAction')}
                 </button>
@@ -359,14 +398,7 @@ export function HistoryPage() {
                 <button
                   type="button"
                   className="btn-secondary"
-                  onClick={() => {
-                    setSearch('');
-                    setSport('all');
-                    setKind('all');
-                    setTime('all');
-                    setRangeFrom('');
-                    setRangeTo('');
-                  }}
+                  onClick={() => updateFilters({ q: '', tag: '', sport: '', kind: '', time: '', from: '', to: '', view: '' })}
                 >
                   {t('history.clearFilters')}
                 </button>
@@ -390,6 +422,7 @@ export function HistoryPage() {
                     <div key={activity.id}>
                       <ActivityRow
                         activity={activity}
+                        refereeEventName={linkedEvents.get(activity.id)?.name}
                         onClick={() =>
                           navigate(
                             activity.kind === 'race'
@@ -403,8 +436,8 @@ export function HistoryPage() {
                           <span className="micro shrink-0">{t('refereeEvents.eventLabel')}</span>
                           <Select
                             size="sm"
-                            value={eventForActivity(events, activity.id)?.id ?? ''}
-                            onChange={(value) => assignEvent(activity.id, value)}
+                            value={linkedEvents.get(activity.id)?.id ?? ''}
+                            onChange={(value) => assignEvent(activity, value)}
                             ariaLabel={t('refereeEvents.eventLabel')}
                             options={eventOptions}
                             wrapperClassName="min-w-0 flex-1 max-w-[220px]"
@@ -434,6 +467,20 @@ export function HistoryPage() {
             reloadEvents();
             setEventSheet(null);
           }}
+        />
+      )}
+      {pendingAssignment && (
+        <ConfirmDialog
+          open
+          title={t('refereeEvents.assignmentWarningTitle')}
+          description={t(`refereeEvents.${pendingAssignment.warning}`)}
+          confirmLabel={t('refereeEvents.confirmAssignment')}
+          tone="default"
+          onConfirm={() => {
+            commitAssignment(pendingAssignment.activityId, pendingAssignment.eventId);
+            setPendingAssignment(null);
+          }}
+          onCancel={() => setPendingAssignment(null)}
         />
       )}
     </div>
