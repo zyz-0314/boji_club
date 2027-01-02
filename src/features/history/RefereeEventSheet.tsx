@@ -23,7 +23,12 @@ import {
   renameLinkedEventActivities,
   renameSavedEventActivities,
 } from '@/core/dev/savedActivities';
-import { renameRaceShortcut } from '@/core/dev/raceShortcuts';
+import {
+  refereeDivisionSettingsForEvent,
+  refereeDivisionShortcutGroups,
+  renameRaceShortcut,
+  saveRefereeDivisionShortcut,
+} from '@/core/dev/raceShortcuts';
 import { Chip } from '@/shared/components/Chip';
 import { DatePicker } from '@/shared/components/DatePicker';
 import { EventNameCombobox } from '@/shared/components/EventNameCombobox';
@@ -96,9 +101,11 @@ export function RefereeEventSheet({
   const [startDate, setStartDate] = useState(event?.startDate ?? '');
   const [endDate, setEndDate] = useState(event?.endDate ?? '');
   const [settingsInput, setSettingsInput] = useState(() => matchSettingsInput(event ?? { format: '11v11' }));
+  const shortcutGroup = useMemo(() => event
+    ? refereeDivisionShortcutGroups(events, activities).find((group) => group.eventId === event.id)
+    : undefined, [event, events, activities]);
   const [divisionInputs, setDivisionInputs] = useState<DivisionInput[]>(() =>
-    event ? refereeDivisionsForEvent(event, activities).map(divisionInput) : [],
-  );
+    refereeDivisionSettingsForEvent(event, activities, shortcutGroup).map(divisionInput));
   const [divisionName, setDivisionName] = useState('');
   const [openDivision, setOpenDivision] = useState<string>();
   const [manualTotal, setManualTotal] = useState(feeInput(event?.manualTotal));
@@ -243,6 +250,14 @@ export function RefereeEventSheet({
     const affectedActivityIds = new Set([...selectedIds, ...(event?.activityIds ?? [])]);
     preserveLegacyRefereeDivisions(affectedActivityIds, (activityId) => linkedEvents.get(activityId)?.name ?? name.trim());
     const savedEvent = saveRefereeEvent(draft);
+    if (shortcutGroup) {
+      const savedNames = new Set(divisions.map((division) => division.name));
+      for (const entry of shortcutGroup.entries) {
+        if (entry.eventKey && !savedNames.has(entry.name)) {
+          saveRefereeDivisionShortcut(shortcutGroup, entry.name, { hidden: true });
+        }
+      }
+    }
     if (event && event.name.trim() !== savedEvent.name) {
       renameLinkedEventActivities(event.activityIds, savedEvent.name, event.name);
       renameSavedEventActivities('referee', event.name, savedEvent.name);

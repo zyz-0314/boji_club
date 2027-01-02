@@ -133,6 +133,16 @@ export function loadRefereeEvents(): RefereeEvent[] {
   return readAllEvents().filter((event) => !event.deletedAt);
 }
 
+export function saveRefereeEventDivisions(eventId: string, divisions: RefereeEventDivision[]): void {
+  const events = readAllEvents();
+  const event = events.find((entry) => entry.id === eventId && !entry.deletedAt);
+  if (!event) return;
+  const updatedAt = new Date().toISOString();
+  writeEvents(events.map((entry) => entry === event
+    ? { ...entry, divisions: readDivisions(divisions), updatedAt }
+    : entry));
+}
+
 /** 新建或更新赛事；写入时把 activityIds 从其他赛事移出，保证一条记录最多属于一个赛事。 */
 export function saveRefereeEvent(input: RefereeEventDraft): RefereeEvent {
   const events = readAllEvents();
@@ -219,24 +229,6 @@ export function assignActivityToEvent(activityId: string, eventId: string | null
     };
   });
   if (changed) writeEvents(next);
-}
-
-export function renameRefereeEventDivision(eventId: string, oldName: string, newName: string): void {
-  const now = new Date().toISOString();
-  let changed = false;
-  const events = readAllEvents().map((event) => {
-    if (event.id !== eventId) return event;
-    const source = event.divisions?.find((division) => division.name === oldName);
-    if (event.deletedAt || !source || !event.divisions) return event;
-    const target = event.divisions.find((division) => division.name === newName);
-    const merged = { ...source, ...target, name: newName, fees: { ...source.fees, ...target?.fees } };
-    const divisions = readDivisions(event.divisions.map((division) =>
-      division === source || division === target ? merged : division,
-    ));
-    changed = true;
-    return { ...event, divisions, updatedAt: now };
-  });
-  if (changed) writeEvents(events);
 }
 
 export function eventForActivity(

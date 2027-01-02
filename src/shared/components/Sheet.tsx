@@ -43,16 +43,16 @@ export function Sheet({ open, onClose, title, children, footer }: SheetProps) {
       />
       <div
         className={cn(
-          'relative w-full max-w-lg overflow-hidden rounded-t-[2px] border border-border pb-[env(safe-area-inset-bottom,0px)] sm:rounded-[2px] sm:pb-0',
+          'relative flex max-h-[100dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[2px] border border-border pb-[env(safe-area-inset-bottom,0px)] sm:max-h-[calc(100dvh_-_2.5rem)] sm:rounded-[2px] sm:pb-0',
           'bg-[var(--glass)] shadow-sheet backdrop-blur-[20px] backdrop-saturate-150',
           'sm:rounded-[2px]',
           'animate-[sheet-in_150ms_cubic-bezier(0.2,0,0,1)]',
         )}
       >
-        <div className="flex justify-center pt-2 sm:hidden">
+        <div className="flex shrink-0 justify-center pt-2 sm:hidden">
           <div className="h-[3px] w-8 rounded-full bg-border" />
         </div>
-        <div className="flex items-center justify-between border-b border-border-soft px-4 py-2.5">
+        <div className="flex shrink-0 items-center justify-between border-b border-border-soft px-4 py-2.5">
           <h2 className="text-[13.5px] font-semibold text-text">{title}</h2>
           <button
             type="button"
@@ -63,8 +63,8 @@ export function Sheet({ open, onClose, title, children, footer }: SheetProps) {
             <X size={16} strokeWidth={1.8} />
           </button>
         </div>
-        <div className="max-h-[70vh] overflow-y-auto px-4 py-3">{children}</div>
-        {footer && <div className="border-t border-border-soft px-4 py-2.5">{footer}</div>}
+        <div className="min-h-0 max-h-[70vh] overflow-y-auto px-4 py-3">{children}</div>
+        {footer && <div className="shrink-0 border-t border-border-soft px-4 py-2.5">{footer}</div>}
       </div>
       <style>{`@keyframes sheet-in { from { transform: translateY(8px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }`}</style>
     </div>

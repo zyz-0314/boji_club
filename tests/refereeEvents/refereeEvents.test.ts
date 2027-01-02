@@ -2,13 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Activity, RefereeRole } from '../../src/core/models/activity';
 import type { RefereeEvent } from '../../src/core/refereeEvents/types';
 import { loadSavedActivities, preserveLegacyRefereeDivisions, renameLinkedEventActivities, saveActivity } from '../../src/core/dev/savedActivities';
+import { refereeDivisionShortcutGroups, saveRefereeDivisionSettings } from '../../src/core/dev/raceShortcuts';
 import {
   assignActivityToEvent,
   eventForActivity,
   indexRefereeEventsByActivity,
   loadRefereeEvents,
   removeRefereeEvent,
-  renameRefereeEventDivision,
   saveRefereeEvent,
 } from '../../src/core/refereeEvents/store';
 import {
@@ -200,7 +200,8 @@ describe('referee event divisions', () => {
       matchFirstHalfSec: 2400,
       divisions: [{ name: ' 甲组 ', format: '8v8', fees: { main: 0 }, matchSecondHalfSec: 1800 }, { name: '乙组' }],
     }));
-    renameRefereeEventDivision(event.id, '甲组', '甲级');
+    const [group] = refereeDivisionShortcutGroups([event], []);
+    expect(saveRefereeDivisionSettings(group, '甲级', { previousName: '甲组' })).toBe(true);
     const loaded = loadRefereeEvents()[0];
     expect(loaded.id).toBe(event.id);
     expect(loaded.divisions).toEqual([

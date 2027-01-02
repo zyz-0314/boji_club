@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 import type { PlanSession, SessionStatus } from '@/core/models';
+import { formatDistance } from '@/core/utils/format';
 
 type SessionLabelInput = Pick<PlanSession, 'sessionType' | 'focus'>;
 
@@ -17,6 +18,14 @@ export function sessionTypeLabel(session: SessionLabelInput, t: TFunction): stri
     return focus.map((key) => t(`plans.sessionFocus.${key}`)).join(' / ');
   }
   return t(`plans.sessionTypes.${session.sessionType}`);
+}
+
+export function sessionVolumeLabel(target: PlanSession['target'], t: TFunction): string {
+  const distance = target?.distanceM ? formatDistance(target.distanceM) : '';
+  const duration = target?.durationSec
+    ? `${Number((target.durationSec / 60).toFixed(2))} ${t('common.minutes')}`
+    : '';
+  return [distance, duration].filter(Boolean).join(' · ');
 }
 
 export function sessionStatusChipClass(status: SessionStatus): string {

@@ -4,13 +4,17 @@ import { Layers, MapPin, Pencil, Pin, Plus, Trash2, Trophy, Users } from 'lucide
 import type { SportType } from '@/core/models';
 import { useUiStore } from '@/core/theme/theme';
 import { allActivities } from '@/core/dev/savedActivities';
+import { refereeMatchDefaults } from '@/core/refereeEvents/calc';
 import { loadRefereeEvents } from '@/core/refereeEvents/store';
+import type { RefereeMatchDefaults } from '@/core/refereeEvents/types';
 import {
   addRaceShortcut,
   allRaceShortcuts,
+  refereeDivisionSettingsForEvent,
   refereeDivisionShortcutGroups,
   removeRaceShortcut,
   renameRaceShortcut,
+  saveRefereeDivisionSettings,
   saveRefereeDivisionShortcut,
   toggleRaceShortcutPin,
   type RaceShortcutEntry,
@@ -23,6 +27,11 @@ import { Field, TextInput } from '@/shared/components/Field';
 import { Select } from '@/shared/components/Select';
 import { SegmentedControl } from '@/shared/components/SegmentedControl';
 import { cn } from '@/shared/cn';
+import {
+  matchSettingsInput,
+  parseMatchSettingsInput,
+  RefereeMatchSettingsFields,
+} from '@/features/history/RefereeMatchSettingsFields';
 
 type EntryField = Extract<ShortcutField, 'events' | 'venues' | 'teams' | 'subEvents'>;
 
@@ -119,16 +128,30 @@ export function RaceManagePage({ onBack }: { onBack: () => void }) {
   const [draftField, setDraftField] = useState<EntryField>('events');
   const [draftName, setDraftName] = useState('');
   const [draftEventKey, setDraftEventKey] = useState('');
+  const [draftSettings, setDraftSettings] = useState(() => matchSettingsInput());
+  const [divisionError, setDivisionError] = useState<string | null>(null);
 
-  const { groups, divisionGroups } = useMemo(() => {
-    const divisionGroups = refereeDivisionShortcutGroups(loadRefereeEvents(), allActivities());
+  const { groups, divisionGroups, events, activities } = useMemo(() => {
+    const events = loadRefereeEvents();
+    const activities = allActivities();
+    const divisionGroups = refereeDivisionShortcutGroups(events, activities);
     const groups = allRaceShortcuts().filter((group) => group.events.length || group.venues.length || group.teams.length);
     if (divisionGroups.some((group) => group.entries.length) && !groups.some((group) => group.sport === 'referee')) {
       groups.push({ sport: 'referee', events: [], venues: [], teams: [], matchTimes: [], subEvents: [] });
     }
-    return { groups, divisionGroups };
+    return { groups, divisionGroups, events, activities };
   }, [tick]);
   const chosenEvent = divisionGroups.find((group) => group.key === draftEventKey);
+  const selectedConfiguration = events.find((event) => event.id === chosenEvent?.eventId);
+  const divisions = useMemo(() => refereeDivisionSettingsForEvent(selectedConfiguration, activities, chosenEvent),
+    [selectedConfiguration, activities, chosenEvent]);
+  const previousDivision = editor?.mode === 'edit' && editor.field === 'subEvents' ? editor.name : undefined;
+  const firstDivision = divisions[0];
+  const inheritsFrom = firstDivision?.name !== previousDivision ? firstDivision : undefined;
+  const parentDefaults: RefereeMatchDefaults = selectedConfiguration ?? { format: '11v11', fees: {} };
+  const inherited = inheritsFrom ? refereeMatchDefaults({ ...parentDefaults, divisions }, inheritsFrom.name) : parentDefaults;
+  const configuredEventNames = new Set(divisionGroups.filter((group) => group.eventId).map((group) => group.eventName));
+  const divisionEventOptions = divisionGroups.filter((group) => group.eventId || !configuredEventNames.has(group.eventName));
   const canSave = draftName.trim() && (draftField !== 'subEvents' || chosenEvent);
 
   const fieldLabel = (field: EntryField) => {
@@ -145,6 +168,8 @@ export function RaceManagePage({ onBack }: { onBack: () => void }) {
     setDraftField('events');
     setDraftName('');
     setDraftEventKey('');
+    setDraftSettings(matchSettingsInput());
+    setDivisionError(null);
     setEditor({ mode: 'add' });
   };
 
@@ -158,6 +183,10 @@ export function RaceManagePage({ onBack }: { onBack: () => void }) {
     setDraftField(field);
     setDraftName(entry.name);
     setDraftEventKey(eventKey ?? '');
+    const parent = divisionGroups.find((group) => group.key === eventKey);
+    const event = events.find((item) => item.id === parent?.eventId);
+    setDraftSettings(matchSettingsInput(event?.divisions?.find((division) => division.name === entry.name)));
+    setDivisionError(null);
     setEditor({ mode: 'edit', sport, field, name: entry.name });
   };
 
@@ -167,7 +196,21 @@ export function RaceManagePage({ onBack }: { onBack: () => void }) {
     if (!editor || !canSave) return;
     const name = draftName.trim();
     if (draftField === 'subEvents' && chosenEvent) {
-      saveRefereeDivisionShortcut(chosenEvent, name, { previousName: editor.mode === 'edit' ? editor.name : undefined });
+      if (name !== previousDivision && (
+        divisions.some((division) => division.name === name) || chosenEvent.entries.some((entry) => entry.name === name)
+      )) {
+        setDivisionError(t('refereeEvents.errorDivisionExists'));
+        return;
+      }
+      const { settings, error } = parseMatchSettingsInput(draftSettings, draftSettings.format || inherited.format);
+      if (error) {
+        setDivisionError(t(`refereeEvents.${error}`));
+        return;
+      }
+      if (!saveRefereeDivisionSettings(chosenEvent, name, { previousName: previousDivision, settings })) {
+        setDivisionError(t('refereeEvents.errorDivisionChanged'));
+        return;
+      }
     } else if (editor.mode === 'edit') {
       renameRaceShortcut(editor.sport, editor.field, editor.name, name);
     } else {
@@ -315,18 +358,18 @@ export function RaceManagePage({ onBack }: { onBack: () => void }) {
         onClose={closeEditor}
         title={editor?.mode === 'edit' ? t('settings.editRaceEntry') : t('settings.addRaceEntry')}
         footer={
-          <div className="flex justify-end gap-2">
-            <button type="button" className="btn-ghost" onClick={closeEditor}>
-              {t('common.cancel')}
-            </button>
-            <button
-              type="button"
-              className="btn-primary"
-              disabled={!canSave}
-              onClick={save}
-            >
-              {t('common.save')}
-            </button>
+          <div className="space-y-2">
+            {draftField === 'subEvents' && divisionError && (
+              <p role="alert" className="text-[11.5px] text-danger">{divisionError}</p>
+            )}
+            <div className="flex justify-end gap-2">
+              <button type="button" className="btn-ghost" onClick={closeEditor}>
+                {t('common.cancel')}
+              </button>
+              <button type="button" className="btn-primary" disabled={!canSave} onClick={save}>
+                {t('common.save')}
+              </button>
+            </div>
           </div>
         }
       >
@@ -366,10 +409,13 @@ export function RaceManagePage({ onBack }: { onBack: () => void }) {
                 <Field label={t('settings.divisionEvent')} hint={divisionGroups.length ? undefined : t('settings.divisionEventEmpty')}>
                   <Select
                     value={draftEventKey}
-                    onChange={setDraftEventKey}
+                    onChange={(key) => {
+                      setDraftEventKey(key);
+                      setDivisionError(null);
+                    }}
                     ariaLabel={t('settings.divisionEvent')}
                     placeholder={t('settings.chooseDivisionEvent')}
-                    options={divisionGroups.map((event) => ({ value: event.key, label: event.eventName }))}
+                    options={divisionEventOptions.map((event) => ({ value: event.key, label: event.eventName }))}
                   />
                 </Field>
               )}
@@ -388,12 +434,33 @@ export function RaceManagePage({ onBack }: { onBack: () => void }) {
                       ? t('settings.teamNamePlaceholder')
                       : t('settings.subEventNamePlaceholder')
               }
-              onChange={(event) => setDraftName(event.target.value)}
+              onChange={(event) => {
+                setDraftName(event.target.value);
+                setDivisionError(null);
+              }}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' && !event.nativeEvent.isComposing) save();
               }}
             />
           </Field>
+          {draftField === 'subEvents' && chosenEvent && (
+            <fieldset className="min-w-0 space-y-2 border-t border-border-soft pt-2">
+              <legend className="field-label pr-2">{t('refereeEvents.divisions')}</legend>
+              <p className="text-[11px] text-text-3">
+                {inheritsFrom
+                  ? t('refereeEvents.inheritDivision', { name: inheritsFrom.name })
+                  : t('refereeEvents.inheritParent')}
+              </p>
+              <RefereeMatchSettingsFields
+                value={draftSettings}
+                inherited={inherited}
+                onChange={(next) => {
+                  setDraftSettings(next);
+                  setDivisionError(null);
+                }}
+              />
+            </fieldset>
+          )}
         </div>
       </Sheet>
     </div>

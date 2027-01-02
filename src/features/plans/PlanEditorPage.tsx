@@ -27,7 +27,7 @@ import { Select } from '@/shared/components/Select';
 import { SessionIcon } from '@/shared/components/SessionIcon';
 import { cn } from '@/shared/cn';
 import { SessionEditorSheet, type SessionDraftValue } from './SessionEditorSheet';
-import { sessionTypeLabel } from './sessionLabels';
+import { sessionTypeLabel, sessionVolumeLabel } from './sessionLabels';
 
 function shiftDate(date: string, days: number): string {
   const [year, month, day] = date.split('-').map(Number);
@@ -110,7 +110,7 @@ export function PlanEditorPage() {
     setEditor({ session: null, date });
   }
 
-  function saveSession(value: SessionDraftValue) {
+  function saveSession(value: SessionDraftValue, continueAdding = false) {
     const timestamp = new Date().toISOString();
     if (editor?.session) {
       const editingId = editor.session.id;
@@ -130,23 +130,22 @@ export function PlanEditorPage() {
       setSessions((current) => [
         ...current,
         {
+          ...value,
           id: uuidv4(),
           planId: '',
-          date: value.date,
           order: nextOrderForDate(current, value.date),
-          sport: value.sport,
-          sessionType: value.sessionType,
-          focus: value.focus,
-          title: value.title,
-          description: value.description,
-          items: value.items,
           status: 'planned',
           createdAt: timestamp,
           updatedAt: timestamp,
         },
       ]);
     }
-    setEditor(null);
+    if (!continueAdding) setEditor(null);
+  }
+
+  function saveAndAddSession(value: SessionDraftValue) {
+    saveSession(value, true);
+    return value.date < endDate ? shiftDate(value.date, 1) : value.date;
   }
 
   async function savePlan() {
@@ -238,74 +237,80 @@ export function PlanEditorPage() {
           <h2 className="block-title">{t('plans.schedule')}</h2>
           <span className="block-meta">{sessions.filter((s) => s.sessionType !== 'rest').length}</span>
         </div>
-        <div className="divide-y divide-border-soft px-3 py-1">
+        <ol className="divide-y divide-border-soft">
           {days.map((date) => {
             const daySessions = sessions
               .filter((session) => session.date === date)
               .sort((a, b) => a.order - b.order);
             const isToday = date === today;
+            const dayLabel = formatWeekday(date, i18n.language);
             return (
-              <div key={date} className="py-2">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
+              <li key={date}>
+                <div className="flex min-h-11 items-center gap-2 px-3">
+                  <div className="flex min-w-0 flex-1 items-center gap-1.5">
                     <span
                       className={cn(
-                        'text-[12px] font-medium num',
+                        'truncate text-[12px] font-medium num',
                         isToday ? 'text-accent-text' : 'text-text-2',
                       )}
                     >
-                      {formatWeekday(date, i18n.language)}
+                      {dayLabel}
                     </span>
                     {isToday && (
-                      <span className="rounded-[3px] bg-accent-muted px-1.5 py-px text-[11px] text-accent-text">
+                      <span className="shrink-0 rounded-[2px] bg-accent-muted px-1.5 py-px text-[11px] text-accent-text">
                         {t('common.today')}
                       </span>
                     )}
                   </div>
+                  {daySessions.length === 0 && (
+                    <span className="shrink-0 text-[12px] text-text-3">{t('plans.restDay')}</span>
+                  )}
                   <button
                     type="button"
-                    className="btn-ghost h-7 px-1.5 text-[11px]"
+                    className="btn-ghost min-h-11 min-w-11 shrink-0 gap-1 px-1.5 text-[12px] md:min-h-8"
+                    aria-label={t('plans.addSessionOn', { date: dayLabel })}
                     onClick={() => openCreate(date)}
                   >
-                    <Plus size={12} strokeWidth={1.8} />
-                    {t('plans.addSession')}
+                    <Plus size={15} strokeWidth={1.8} aria-hidden="true" />
+                    <span className="hidden min-[360px]:inline">{t('plans.addSession')}</span>
                   </button>
                 </div>
 
-                {daySessions.length === 0 ? (
-                  <p className="mt-1 text-[11px] text-text-3">{t('plans.restDay')}</p>
-                ) : (
-                  <div className="mt-1.5 flex flex-col gap-1.5">
-                    {daySessions.map((session) => (
-                      <div
-                        key={session.id}
-                        className="flex items-center gap-2.5 rounded border border-border-soft px-2.5 py-2"
-                      >
-                        <SessionIcon sport={session.sport} sessionType={session.sessionType} />
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate text-[13px] font-medium text-text">
-                            {session.title || t(`plans.sessionTypes.${session.sessionType}`)}
-                          </div>
-                          <div className="truncate text-[11px] text-text-3">
-                            {t(`sports.${session.sport}`)} · {sessionTypeLabel(session, t)}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          aria-label={t('plans.editSession')}
-                          className="touch-target flex h-8 w-8 shrink-0 items-center justify-center rounded text-text-3 hover:bg-surface-2 hover:text-text"
-                          onClick={() => setEditor({ session, date })}
-                        >
-                          <Pencil size={14} strokeWidth={1.8} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
+                {daySessions.length > 0 && (
+                  <ul className="divide-y divide-border-soft border-t border-border-soft bg-surface-raised">
+                    {daySessions.map((session) => {
+                      const sportLabel = t(`sports.${session.sport}`);
+                      const typeLabel = sessionTypeLabel(session, t);
+                      const title = session.title || typeLabel;
+                      const volume = sessionVolumeLabel(session.target, t);
+                      const meta = volume || (title === typeLabel ? sportLabel : `${sportLabel} · ${typeLabel}`);
+
+                      return (
+                        <li key={session.id}>
+                          <button
+                            type="button"
+                            aria-description={t('plans.editSession')}
+                            className="flex min-h-11 w-full items-center gap-2.5 px-3 py-1.5 text-left hover:bg-surface-2"
+                            onClick={() => setEditor({ session, date })}
+                          >
+                            <SessionIcon sport={session.sport} sessionType={session.sessionType} />
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-[13px] font-medium text-text">{title}</span>
+                              <span className={cn('block truncate text-[11px] text-text-3', volume && 'num')}>
+                                {meta}
+                              </span>
+                            </span>
+                            <Pencil size={14} strokeWidth={1.8} className="shrink-0 text-text-3" aria-hidden="true" />
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 )}
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ol>
       </section>
 
       {(review.warnings.length > 0 || review.blocking.length > 0) && (
@@ -376,6 +381,7 @@ export function PlanEditorPage() {
           maxDate={endDate}
           onClose={() => setEditor(null)}
           onSave={saveSession}
+          onSaveAndAdd={editor.session ? undefined : saveAndAddSession}
           onDelete={
             editor.session
               ? () => {

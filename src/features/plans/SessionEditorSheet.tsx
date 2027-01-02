@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2 } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
@@ -6,6 +6,7 @@ import type {
   PlanItem,
   PlanSession,
   SessionFocus,
+  SessionTarget,
   SessionType,
   SportType,
   StrengthBodyPart,
@@ -22,8 +23,10 @@ import {
   defaultSessionType,
   focusOptionsForSport,
   isMultiFocusSport,
+  parseTargetAmount,
   sessionTypesForSport,
 } from '@/core/plans/draft';
+import { formatWeekday } from '@/core/utils/format';
 import { Chip } from '@/shared/components/Chip';
 import { DatePicker } from '@/shared/components/DatePicker';
 import { Field, TextArea, TextInput } from '@/shared/components/Field';
@@ -38,6 +41,7 @@ export interface SessionDraftValue {
   focus?: SessionFocus[];
   title: string;
   description?: string;
+  target?: SessionTarget;
   items?: PlanItem[];
 }
 
@@ -49,6 +53,7 @@ interface SessionEditorSheetProps {
   maxDate: string;
   onClose: () => void;
   onSave: (value: SessionDraftValue) => void;
+  onSaveAndAdd?: (value: SessionDraftValue) => string;
   onDelete?: () => void;
 }
 
@@ -103,10 +108,12 @@ export function SessionEditorSheet({
   maxDate,
   onClose,
   onSave,
+  onSaveAndAdd,
   onDelete,
 }: SessionEditorSheetProps) {
   const { t, i18n } = useTranslation();
-  const [customs] = useState<CustomExercise[]>(() => loadCustomExercises());
+  const [customs, setCustoms] = useState<CustomExercise[]>(() => loadCustomExercises());
+  const targetErrorId = useId();
 
   const initSport: SportType = initial?.sport ?? 'running';
   const initAllowedTypes = sessionTypesForSport(initSport);
@@ -138,10 +145,29 @@ export function SessionEditorSheet({
     initial?.title ?? autoTitle(initSport, initSessionType, initFocus),
   );
   const [description, setDescription] = useState(initial?.description ?? '');
+  const initialRunningTarget = initial?.sport === 'running' ? initial.target : undefined;
+  const initialDistance = initialRunningTarget?.distanceM
+    ? String(initialRunningTarget.distanceM / 1000)
+    : '';
+  const initialDuration = initialRunningTarget?.durationSec
+    ? String(Number((initialRunningTarget.durationSec / 60).toFixed(2)))
+    : '';
+  const [distanceKm, setDistanceKm] = useState(initialDistance);
+  const [durationMin, setDurationMin] = useState(initialDuration);
   const [items, setItems] = useState<ItemDraft[]>(() =>
     (initial?.items ?? []).map((item) => toItemDraft(item, customs)),
   );
   const [error, setError] = useState('');
+  const [showTargetError, setShowTargetError] = useState(false);
+  const [lastSaved, setLastSaved] = useState<{ title: string; date: string } | null>(null);
+  const distanceM = distanceKm === initialDistance
+    ? initialRunningTarget?.distanceM
+    : parseTargetAmount(distanceKm, 1000);
+  const durationSec = durationMin === initialDuration
+    ? initialRunningTarget?.durationSec
+    : parseTargetAmount(durationMin, 60);
+  const invalidDistance = showTargetError && distanceM === null;
+  const invalidDuration = showTargetError && durationSec === null;
 
   const sportChips = PLAN_SESSION_SPORTS.map((value) => ({
     value,
@@ -271,11 +297,23 @@ export function SessionEditorSheet({
     return resolved;
   }
 
-  function save() {
+  function save(continueAdding = false) {
     setError('');
     if (!title.trim()) {
       setError(t('plans.sessionTitleRequired'));
       return;
+    }
+
+    let target = initial?.sport === sport ? initial.target : undefined;
+    if (sport === 'running') {
+      if (distanceM === null || durationSec === null) {
+        setShowTargetError(true);
+        return;
+      }
+      const runningTarget = { ...target, distanceM, durationSec };
+      target = Object.values(runningTarget).some((value) => value !== undefined)
+        ? runningTarget
+        : undefined;
     }
 
     let resolved: PlanItem[] | undefined;
@@ -285,15 +323,35 @@ export function SessionEditorSheet({
       resolved = nextItems;
     }
 
-    onSave({
+    const value: SessionDraftValue = {
       date,
       sport,
       sessionType,
       focus: focus.length > 0 ? focus : undefined,
       title: title.trim(),
       description: description.trim() || undefined,
+      target,
       items: resolved,
-    });
+    };
+
+    if (!continueAdding || !onSaveAndAdd) {
+      onSave(value);
+      return;
+    }
+
+    setDate(onSaveAndAdd(value));
+    const nextType = defaultSessionType(sport);
+    const nextFocus = defaultFocusForSport(sport);
+    setSessionType(nextType);
+    setFocus(nextFocus);
+    setTitle(autoTitle(sport, nextType, nextFocus));
+    setDescription('');
+    setDistanceKm('');
+    setDurationMin('');
+    setItems([]);
+    setShowTargetError(false);
+    setLastSaved({ title: value.title, date });
+    if (sport === 'strength') setCustoms(loadCustomExercises());
   }
 
   return (
@@ -302,20 +360,33 @@ export function SessionEditorSheet({
       onClose={onClose}
       title={mode === 'create' ? t('plans.addSession') : t('plans.editSession')}
       footer={
-        <div className="flex items-center gap-1.5">
-          {onDelete && (
-            <button type="button" className="btn-danger mr-auto" onClick={onDelete}>
-              <Trash2 size={13} strokeWidth={1.8} />
-              {t('plans.deleteSession')}
+        <>
+          <p role="status" className={lastSaved ? 'mb-1.5 break-words text-[12px] text-text-2' : 'sr-only'}>
+            {lastSaved && t('plans.sessionAdded', {
+              title: lastSaved.title,
+              date: formatWeekday(lastSaved.date, i18n.language),
+            })}
+          </p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {onDelete && (
+              <button type="button" className="btn-danger mr-auto min-h-11 md:min-h-8" onClick={onDelete}>
+                <Trash2 size={13} strokeWidth={1.8} />
+                {t('plans.deleteSession')}
+              </button>
+            )}
+            <button type="button" className="btn-ghost ml-auto min-h-11 md:min-h-8" onClick={onClose}>
+              {t('common.cancel')}
             </button>
-          )}
-          <button type="button" className="btn-secondary" onClick={onClose}>
-            {t('common.cancel')}
-          </button>
-          <button type="button" className="btn-primary" onClick={save}>
-            {t('plans.saveSession')}
-          </button>
-        </div>
+            {onSaveAndAdd && (
+              <button type="button" className="btn-secondary min-h-11 md:min-h-8" onClick={() => save(true)}>
+                {t('plans.saveAndAddSession')}
+              </button>
+            )}
+            <button type="button" className="btn-primary min-h-11 md:min-h-8" onClick={() => save()}>
+              {t('plans.saveSession')}
+            </button>
+          </div>
+        </>
       }
     >
       <div className="flex flex-col gap-3">
@@ -384,6 +455,34 @@ export function SessionEditorSheet({
             maxLength={60}
           />
         </Field>
+
+        {sport === 'running' && (
+          <div className="grid grid-cols-2 gap-x-2 gap-y-1">
+            <Field label={t('plans.runningDistance')} optional optionalLabel={t('common.optional')}>
+              <TextInput
+                inputMode="decimal"
+                value={distanceKm}
+                onChange={(event) => setDistanceKm(event.target.value)}
+                aria-invalid={invalidDistance || undefined}
+                aria-describedby={invalidDistance ? targetErrorId : undefined}
+              />
+            </Field>
+            <Field label={t('plans.runningDuration')} optional optionalLabel={t('common.optional')}>
+              <TextInput
+                inputMode="decimal"
+                value={durationMin}
+                onChange={(event) => setDurationMin(event.target.value)}
+                aria-invalid={invalidDuration || undefined}
+                aria-describedby={invalidDuration ? targetErrorId : undefined}
+              />
+            </Field>
+            {(invalidDistance || invalidDuration) && (
+              <p id={targetErrorId} role="alert" className="col-span-2 text-[12px] text-danger">
+                {t('plans.runningTargetInvalid')}
+              </p>
+            )}
+          </div>
+        )}
 
         <Field label={t('plans.sessionDescription')} optional optionalLabel={t('common.optional')}>
           <TextArea

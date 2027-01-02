@@ -2,11 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
-  CalendarClock,
   CalendarRange,
   Check,
-  Circle,
-  Pencil,
   Plus,
   Sparkles,
   Trash2,
@@ -18,7 +15,7 @@ import { applySessionDate, datesBetween, nextOrderForDate } from '@/core/plans/d
 import { planStore } from '@/core/plans/localStore';
 import { planProgress, sessionCompletionAction } from '@/core/plans/progress';
 import { todayKey } from '@/core/profile/validation';
-import { formatDistance, formatPace, formatWeekday } from '@/core/utils/format';
+import { formatPace, formatWeekday } from '@/core/utils/format';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { DatePicker } from '@/shared/components/DatePicker';
 import { EmptyState } from '@/shared/components/EmptyState';
@@ -28,12 +25,14 @@ import { SessionIcon } from '@/shared/components/SessionIcon';
 import { Sheet } from '@/shared/components/Sheet';
 import { StatTile } from '@/shared/components/StatTile';
 import { cn } from '@/shared/cn';
+import { SessionActionsMenu, type SessionAction } from './SessionActionsMenu';
 import { SessionEditorSheet, type SessionDraftValue } from './SessionEditorSheet';
 import {
   planSessionAnchor,
   sessionStatusChipClass,
   sessionStatusKey,
   sessionTypeLabel,
+  sessionVolumeLabel,
 } from './sessionLabels';
 
 export function PlanDetailPage() {
@@ -134,7 +133,8 @@ export function PlanDetailPage() {
     const target = session.target;
     if (!target) return '';
     const parts: string[] = [];
-    if (target.distanceM) parts.push(formatDistance(target.distanceM));
+    const volume = sessionVolumeLabel(target, t);
+    if (volume) parts.push(volume);
     if (target.paceRangeSecPerKm) {
       parts.push(
         `${formatPace(target.paceRangeSecPerKm[0]).replace('/km', '')}–${formatPace(
@@ -144,9 +144,6 @@ export function PlanDetailPage() {
     }
     if (target.hrZone) parts.push(`Z${target.hrZone}`);
     if (target.rpeRange) parts.push(`RPE ${target.rpeRange[0]}–${target.rpeRange[1]}`);
-    if (target.durationSec) {
-      parts.push(`${Math.round(target.durationSec / 60)} ${t('common.minutes')}`);
-    }
     return parts.join(' · ');
   }
 
@@ -155,33 +152,40 @@ export function PlanDetailPage() {
     await load();
   }
 
+  function runSessionAction(session: PlanSession, action: SessionAction) {
+    switch (action) {
+      case 'skip':
+        void planStore.updateSession(session.id, { status: 'skipped' }).then(load);
+        break;
+      case 'move':
+        setMoveDate(session.date);
+        setMoveTarget(session);
+        break;
+      case 'edit':
+        setEditor({ session, date: session.date });
+        break;
+      case 'delete':
+        setDeleteTarget(session);
+        break;
+    }
+  }
+
   async function saveSession(value: SessionDraftValue) {
     if (editor?.session) {
       const original = editor.session;
       const datePatch =
         original.date !== value.date ? applySessionDate(original, value.date, sessions) : {};
       await planStore.updateSession(original.id, {
+        ...value,
         ...datePatch,
-        sport: value.sport,
-        sessionType: value.sessionType,
-        focus: value.focus,
-        title: value.title,
-        description: value.description,
-        items: value.items,
       });
     } else {
       const timestamp = new Date().toISOString();
       await planStore.addSession({
+        ...value,
         id: uuidv4(),
         planId,
-        date: value.date,
         order: nextOrderForDate(sessions, value.date),
-        sport: value.sport,
-        sessionType: value.sessionType,
-        focus: value.focus,
-        title: value.title,
-        description: value.description,
-        items: value.items,
         status: 'planned',
         createdAt: timestamp,
         updatedAt: timestamp,
@@ -255,177 +259,148 @@ export function PlanDetailPage() {
           {t('plans.emptySchedule')}
         </div>
       ) : (
-        <div className="flex flex-col gap-3">
-          {planDates.map((date) => {
-            const daySessions = sessions
-              .filter((session) => session.date === date)
-              .sort((a, b) => a.order - b.order);
-            const isToday = date === today;
-            const dayActive = daySessions.filter(
-              (session) => session.sessionType !== 'rest',
-            ).length;
-            return (
-              <section key={date} className="block">
-                <div className="block-head">
-                  <div className="flex items-center gap-2">
-                    <h2 className={cn('block-title', isToday && 'text-accent-text')}>
-                      {formatWeekday(date, i18n.language)}
-                    </h2>
-                    {isToday && (
-                      <span className="rounded-[3px] bg-accent-muted px-1.5 py-px text-[11px] text-accent-text">
-                        {t('common.today')}
+        <section className="panel">
+          <div className="block-head">
+            <h2 className="block-title">{t('plans.schedule')}</h2>
+          </div>
+          <ol className="divide-y divide-border-soft">
+            {planDates.map((date) => {
+              const daySessions = sessions
+                .filter((session) => session.date === date)
+                .sort((a, b) => a.order - b.order);
+              const isToday = date === today;
+              const dayLabel = formatWeekday(date, i18n.language);
+              const hasTraining = daySessions.some((session) => session.sessionType !== 'rest');
+              const onlySession = daySessions.length === 1 ? daySessions[0] : undefined;
+              const inlineRest = onlySession?.sessionType === 'rest'
+                && !onlySession.description && !onlySession.target && !onlySession.rescheduledFrom
+                ? onlySession
+                : undefined;
+
+              return (
+                <li key={date}>
+                  <div
+                    id={inlineRest ? planSessionAnchor(inlineRest.id) : undefined}
+                    tabIndex={inlineRest ? -1 : undefined}
+                    className="flex min-h-11 scroll-mt-4 items-center gap-2 px-3"
+                  >
+                    <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                      <h3 className={cn('truncate text-[12px] font-medium num', isToday ? 'text-text' : 'text-text-2')}>
+                        {dayLabel}
+                      </h3>
+                      {isToday && (
+                        <span className="shrink-0 rounded-[2px] bg-accent-muted px-1.5 py-px text-[11px] text-accent-text">
+                          {t('common.today')}
+                        </span>
+                      )}
+                    </div>
+                    {!hasTraining && (
+                      <span className="min-w-0 truncate text-[12px] text-text-3" title={inlineRest?.title}>
+                        {inlineRest?.title || t('plans.restDay')}
                       </span>
                     )}
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    {dayActive > 0 && <span className="block-meta">{dayActive}</span>}
+                    {!readOnly && inlineRest && (
+                      inlineRest.status === 'planned' || inlineRest.status === 'rescheduled'
+                    ) && (
+                      <SessionActionsMenu
+                        title={inlineRest.title || t('plans.restDay')}
+                        onAction={(action) => runSessionAction(inlineRest, action)}
+                      />
+                    )}
                     {!readOnly && (
                       <button
                         type="button"
-                        aria-label={t('plans.addSession')}
+                        aria-label={t('plans.addSessionOn', { date: dayLabel })}
                         title={t('plans.addSession')}
-                        className="touch-target flex h-7 w-7 items-center justify-center rounded text-text-3 hover:bg-surface-2 hover:text-text"
+                        className="btn-ghost min-h-11 min-w-11 shrink-0 px-1 text-text-3 md:min-h-8"
                         onClick={() => setEditor({ session: null, date })}
                       >
-                        <Plus size={14} strokeWidth={1.8} />
+                        <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
                       </button>
                     )}
                   </div>
-                </div>
-                <div className="px-3 py-1">
-                  <div className="divide-y divide-border-soft">
-                    {daySessions.map((session) => {
-                      const done = session.status === 'completed';
-                      const isRest = session.sessionType === 'rest';
-                      const canAct =
-                        !readOnly &&
-                        (session.status === 'planned' || session.status === 'rescheduled');
-                      const completionAction = readOnly ? null : sessionCompletionAction(session);
-                      const isUndo = completionAction === 'undo';
-                      const CompletionIcon = isUndo ? Undo2 : Check;
-                      return (
-                        <div
-                          key={session.id}
-                          id={planSessionAnchor(session.id)}
-                          tabIndex={-1}
-                          className={cn(
-                            'flex scroll-mt-4 gap-2.5 py-2.5',
-                            done && !isRest && !isUndo && 'opacity-60',
-                          )}
-                        >
-                          <SessionIcon sport={session.sport} sessionType={session.sessionType} />
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5">
-                              <span className="truncate text-[13px] font-medium text-text">
-                                {session.title}
-                              </span>
-                              {!isRest && (
-                                <span
-                                  className={cn(
-                                    'shrink-0 rounded-[3px] px-1.5 py-px text-[11px] font-medium',
-                                    sessionStatusChipClass(session.status),
-                                  )}
-                                >
-                                  {t(sessionStatusKey(session.status))}
+
+                  {!inlineRest && daySessions.length > 0 && (
+                    <ul className="divide-y divide-border-soft border-t border-border-soft bg-surface-raised">
+                      {daySessions.map((session) => {
+                        const editable = !readOnly
+                          && (session.status === 'planned' || session.status === 'rescheduled');
+                        const completionAction = readOnly ? null : sessionCompletionAction(session);
+                        const isUndo = completionAction === 'undo';
+                        const CompletionIcon = isUndo ? Undo2 : Check;
+                        const typeLabel = sessionTypeLabel(session, t);
+                        const sportLabel = t(`sports.${session.sport}`);
+                        const title = session.title || typeLabel;
+                        const target = targetText(session);
+
+                        return (
+                          <li
+                            key={session.id}
+                            id={planSessionAnchor(session.id)}
+                            tabIndex={-1}
+                            className="flex min-h-[52px] scroll-mt-4 items-start gap-2 px-3 py-1"
+                          >
+                            <div className="mt-1.5">
+                              <SessionIcon sport={session.sport} sessionType={session.sessionType} />
+                            </div>
+                            <div className="min-w-0 flex-1 py-1">
+                              <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                                <span className="line-clamp-2 min-w-0 break-words text-[13px] font-semibold text-text">
+                                  {title}
                                 </span>
+                                {session.sessionType !== 'rest' && (
+                                  <span
+                                    className={cn(
+                                      'shrink-0 rounded-[2px] px-1.5 text-[11px] font-medium',
+                                      sessionStatusChipClass(session.status),
+                                    )}
+                                  >
+                                    {t(sessionStatusKey(session.status))}
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-[11px] text-text-3">
+                                {title === typeLabel ? sportLabel : sportLabel + ' · ' + typeLabel}
+                              </p>
+                              {target && <p className="text-[11px] text-text-3 num">{target}</p>}
+                              {session.description && (
+                                <p className="break-words text-[12px] leading-relaxed text-text-2">
+                                  {session.description}
+                                </p>
+                              )}
+                              {session.rescheduledFrom && (
+                                <p className="text-[11px] text-text-3 num">
+                                  {t('plans.movedFrom', { from: session.rescheduledFrom, to: session.date })}
+                                </p>
                               )}
                             </div>
-                            <p className="mt-0.5 text-[11px] text-text-3">
-                              {t(`sports.${session.sport}`)} · {sessionTypeLabel(session, t)}
-                            </p>
-                            {session.description && (
-                              <p className="mt-0.5 text-[11.5px] leading-relaxed text-text-2">
-                                {session.description}
-                              </p>
-                            )}
-                            {targetText(session) && (
-                              <p className="mt-0.5 text-[11px] text-text-3 num">
-                                {targetText(session)}
-                              </p>
-                            )}
-                            {session.rescheduledFrom && (
-                              <p className="mt-0.5 text-[11px] text-text-3 num">
-                                {t('plans.movedFrom', {
-                                  from: session.rescheduledFrom,
-                                  to: session.date,
-                                })}
-                              </p>
-                            )}
-                            {(canAct || completionAction) && (
-                              <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                            {(completionAction || editable) && (
+                              <div className="flex shrink-0 items-center gap-1">
                                 {completionAction && (
                                   <button
                                     type="button"
-                                    className="btn-secondary min-h-11 gap-1 px-2 text-[12px] md:min-h-8"
+                                    className="btn-secondary min-h-11 min-w-11 gap-1 px-2 text-[12px] md:min-h-8"
                                     onClick={() => void updateCompletion(session, completionAction)}
                                   >
                                     <CompletionIcon size={14} aria-hidden="true" />
                                     {t(isUndo ? 'plans.undoCompletion' : 'plans.sessionDone')}
                                   </button>
                                 )}
-                                {canAct && (
-                                  <>
-                                    <button
-                                      type="button"
-                                      className="btn-ghost h-7 gap-1 px-1.5 text-[11px]"
-                                      onClick={async () => {
-                                        await planStore.updateSession(session.id, { status: 'skipped' });
-                                        await load();
-                                      }}
-                                    >
-                                      <Circle size={12} strokeWidth={1.8} />
-                                      {t('plans.sessionSkip')}
-                                    </button>
-                                    <button
-                                      type="button"
-                                      aria-label={t('plans.sessionReschedule')}
-                                      title={t('plans.sessionReschedule')}
-                                      className="touch-target flex h-7 w-7 items-center justify-center rounded text-text-3 hover:bg-surface-2 hover:text-text"
-                                      onClick={() => {
-                                        setMoveTarget(session);
-                                        setMoveDate(session.date);
-                                      }}
-                                    >
-                                      <CalendarClock size={14} strokeWidth={1.8} />
-                                    </button>
-                                    <button
-                                      type="button"
-                                      aria-label={t('plans.editSession')}
-                                      title={t('plans.editSession')}
-                                      className="touch-target flex h-7 w-7 items-center justify-center rounded text-text-3 hover:bg-surface-2 hover:text-text"
-                                      onClick={() => setEditor({ session, date: session.date })}
-                                    >
-                                      <Pencil size={14} strokeWidth={1.8} />
-                                    </button>
-                                    <button
-                                      type="button"
-                                      aria-label={t('plans.deleteSession')}
-                                      title={t('plans.deleteSession')}
-                                      className="touch-target flex h-7 w-7 items-center justify-center rounded text-text-3 hover:bg-surface-2 hover:text-danger"
-                                      onClick={() => setDeleteTarget(session)}
-                                    >
-                                      <Trash2 size={14} strokeWidth={1.8} />
-                                    </button>
-                                  </>
+                                {editable && (
+                                  <SessionActionsMenu title={title} onAction={(action) => runSessionAction(session, action)} />
                                 )}
                               </div>
                             )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                    {daySessions.length === 0 && (
-                      <div className="flex min-h-[40px] items-center gap-2.5 py-2">
-                        <SessionIcon sport="running" sessionType="rest" />
-                        <span className="text-[11px] text-text-3">{t('plans.restDay')}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </section>
-            );
-          })}
-        </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
       )}
 
       <div className="mt-4 flex flex-col gap-1.5">
@@ -466,14 +441,6 @@ export function PlanDetailPage() {
           maxDate={plan.endDate}
           onClose={() => setEditor(null)}
           onSave={(value) => void saveSession(value)}
-          onDelete={
-            editor.session
-              ? () => {
-                  setDeleteTarget(editor.session);
-                  setEditor(null);
-                }
-              : undefined
-          }
         />
       )}
 

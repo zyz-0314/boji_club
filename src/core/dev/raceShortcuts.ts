@@ -1,9 +1,15 @@
 import type { SportType } from '@/core/models';
 import type { Activity } from '../models/activity';
-import { refereeMatchDisplay } from '../refereeEvents/calc';
-import type { RefereeEvent } from '../refereeEvents/types';
-import { renameRefereeEventDivision, renameRefereeEvents } from '../refereeEvents/store';
+import { refereeDivisionsForEvent, refereeMatchDisplay } from '../refereeEvents/calc';
+import type { RefereeEvent, RefereeEventDivision, RefereeMatchDefaults } from '../refereeEvents/types';
 import {
+  loadRefereeEvents,
+  renameRefereeEvents,
+  saveRefereeEvent,
+  saveRefereeEventDivisions,
+} from '../refereeEvents/store';
+import {
+  allActivities,
   renameSavedEventActivities,
   renameSavedRefereeDivisionActivities,
   renameSavedTeamActivities,
@@ -179,10 +185,73 @@ export function saveRefereeDivisionShortcut(
   if (renaming) {
     next.push({ ...updated, name: previousName, hidden: true });
     renameSavedRefereeDivisionActivities(group, previousName, trimmed);
-    if (group.eventId) renameRefereeEventDivision(group.eventId, previousName, trimmed);
   }
   store.referee = { ...referee, subEvents: [...next, updated] };
   writeStore(store);
+}
+
+export function refereeDivisionSettingsForEvent(
+  event: RefereeEvent | undefined,
+  activities: Activity[],
+  group: RefereeDivisionGroup | undefined,
+): RefereeEventDivision[] {
+  const divisions = event ? refereeDivisionsForEvent(event, activities) : [];
+  const configured = new Set(divisions.map((division) => division.name));
+  const shortcuts = (group?.entries ?? [])
+    .filter((entry) => (!event || entry.eventKey) && !configured.has(entry.name))
+    .sort((a, b) => a.lastUsedAt.localeCompare(b.lastUsedAt))
+    .map(({ name }) => ({ name }));
+  return [...divisions, ...shortcuts];
+}
+
+export function saveRefereeDivisionSettings(
+  group: RefereeDivisionGroup,
+  name: string,
+  options: { previousName?: string; settings?: Partial<RefereeMatchDefaults> } = {},
+): boolean {
+  const trimmed = name.trim();
+  if (!trimmed || !group.eventName.trim()) return false;
+  const events = loadRefereeEvents();
+  const matches = events.filter((event) => event.name.trim() === group.eventName);
+  let event = group.eventId ? events.find((entry) => entry.id === group.eventId) : matches[0];
+  if (group.eventId ? !event : matches.length > 1) return false;
+
+  const activities = allActivities();
+  const eventKey = refereeDivisionEventKey(group.eventName, event?.id);
+  const latestGroup = refereeDivisionShortcutGroups(events, activities).find((entry) => entry.key === eventKey);
+  if (!latestGroup) return false;
+  const divisions = refereeDivisionSettingsForEvent(event, activities, latestGroup);
+  const { previousName, settings } = options;
+  if (trimmed !== previousName && latestGroup.entries.some((entry) => entry.name === trimmed)) return false;
+  if (trimmed !== previousName && divisions.some((division) => division.name === trimmed)) return false;
+
+  const index = divisions.findIndex((division) => division.name === previousName);
+  if (previousName && index < 0 && !latestGroup.entries.some((entry) => entry.name === previousName)) return false;
+  const division = { ...(settings ?? divisions[index]), name: trimmed };
+  if (index < 0) divisions.push(division);
+  else divisions[index] = division;
+
+  if (event) {
+    const configured = event.divisions ?? [];
+    const updated = configured.some((entry) => entry.name === previousName)
+      ? configured.map((entry) => entry.name === previousName ? division : entry)
+      : divisions;
+    saveRefereeEventDivisions(event.id, updated);
+  } else {
+    event = saveRefereeEvent({
+      name: group.eventName,
+      format: '11v11',
+      fees: {},
+      activityIds: [],
+      divisions,
+    });
+  }
+  saveRefereeDivisionShortcut({
+    ...latestGroup,
+    eventId: event.id,
+    key: refereeDivisionEventKey(event.name, event.id),
+  }, trimmed, { previousName });
+  return true;
 }
 
 function upsertEntry(entries: RaceShortcutEntry[], name: string, now: string, eventKey?: string) {

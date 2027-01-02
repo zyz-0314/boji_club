@@ -7,6 +7,7 @@ import {
   refereeDivisionShortcutGroups,
   removeRaceShortcut,
   renameRaceShortcut,
+  saveRefereeDivisionSettings,
   saveRefereeDivisionShortcut,
   toggleRaceShortcutPin,
 } from '../../src/core/dev/raceShortcuts';
@@ -143,7 +144,7 @@ describe('race shortcuts', () => {
     renameRaceShortcut('referee', 'venues', '旧球场', '新球场');
     renameRaceShortcut('referee', 'teams', '城东 FC', '城东联队');
     const [group] = refereeDivisionShortcutGroups(loadRefereeEvents(), loadSavedActivities());
-    saveRefereeDivisionShortcut(group, '乙超', { previousName: '甲超' });
+    expect(saveRefereeDivisionSettings(group, '乙超', { previousName: '甲超' })).toBe(true);
 
     const activities = JSON.parse(localStorage.getItem('boji.activities.v1') ?? '[]') as Array<{
       id: string;
@@ -184,12 +185,63 @@ describe('race shortcuts', () => {
     expect(names()).toEqual({ 十二码元旦: ['U9 30min', 'U9 50min'], 西湖联赛: ['U9 30min'], 自填赛事: ['甲组'] });
 
     const group = refereeDivisionShortcutGroups(loadRefereeEvents(), loadSavedActivities()).find(({ eventId }) => eventId === first.id)!;
-    saveRefereeDivisionShortcut(group, '改名分项', { previousName: 'U9 30min', pinned: true });
+    expect(saveRefereeDivisionSettings(group, '改名分项', { previousName: 'U9 30min' })).toBe(true);
     saveRefereeDivisionShortcut(group, 'U9 50min', { hidden: true });
     expect(names()).toEqual({ 十二码元旦: ['改名分项'], 西湖联赛: ['U9 30min'], 自填赛事: ['甲组'] });
     expect(loadRefereeEvents().find(({ id }) => id === first.id)?.divisions).toEqual([{ name: '改名分项', matchFirstHalfSec: 1800 }]);
     expect(loadRefereeEvents().find(({ id }) => id === second.id)?.divisions).toEqual([{ name: 'U9 30min', matchFirstHalfSec: 900 }]);
     expect(loadSavedActivities().find(({ id }) => id === 'b')?.sportData.data).toMatchObject({ subEvent: 'U9 30min' });
     expect(loadSavedActivities().find(({ id }) => id === 'a')?.sportData.data).toMatchObject({ subEvent: 'U9 50min' });
+  });
+
+  it('registers a managed division with the right event before there are any match records', () => {
+    const existingDivision = { name: 'U9', format: '5v5' as const, matchFirstHalfSec: 1800, fees: { single: 80 } };
+    const target = saveRefereeEvent({ name: '十二码元旦', format: '8v8', fees: {}, activityIds: [], divisions: [existingDivision] });
+    const other = saveRefereeEvent({ name: '西湖联赛', format: '11v11', fees: {}, activityIds: [] });
+    const group = refereeDivisionShortcutGroups(loadRefereeEvents(), []).find(({ eventId }) => eventId === target.id)!;
+
+    const initialSettings = { format: '11v11' as const, matchFirstHalfSec: 1800, matchSecondHalfSec: 0, fees: { main: 100 } };
+    expect(saveRefereeDivisionSettings(group, ' U11 ', { settings: initialSettings })).toBe(true);
+    const saved = loadRefereeEvents().find(({ id }) => id === target.id)!;
+    expect(saved.divisions).toEqual([existingDivision, { name: 'U11', ...initialSettings }]);
+    expect(loadRefereeEvents().find(({ id }) => id === other.id)?.divisions).toBeUndefined();
+    expect(loadSavedActivities()).toEqual([]);
+
+    const configuredDivision = { name: 'U11', format: '11v11' as const, matchFirstHalfSec: 1500, fees: { main: 120 } };
+    saveRefereeEvent({ ...saved, divisions: [existingDivision, configuredDivision] });
+    expect(saveRefereeDivisionSettings(group, 'U11')).toBe(false);
+    expect(loadRefereeEvents().find(({ id }) => id === target.id)?.divisions).toEqual([existingDivision, configuredDivision]);
+
+    expect(saveRefereeDivisionSettings(group, 'U11', {
+      previousName: 'U11',
+      settings: { matchSecondHalfSec: 0, fees: { main: 0 } },
+    })).toBe(true);
+    expect(loadRefereeEvents().find(({ id }) => id === target.id)?.divisions).toEqual([
+      existingDivision,
+      { name: 'U11', matchSecondHalfSec: 0, fees: { main: 0 } },
+    ]);
+  });
+
+  it('creates one empty event when adding a division to an event name shortcut', () => {
+    addRaceShortcut('referee', 'events', '十二码元旦');
+    const [group] = refereeDivisionShortcutGroups([], []);
+    saveRefereeDivisionShortcut(group, 'U9 30min');
+    const [oldGroup] = refereeDivisionShortcutGroups([], []);
+
+    expect(saveRefereeDivisionSettings(oldGroup, 'U9 50min', {
+      settings: { format: '8v8', matchFirstHalfSec: 1500, fees: { main: 80 } },
+    })).toBe(true);
+    expect(saveRefereeDivisionSettings(oldGroup, 'U9 50min')).toBe(false);
+
+    const events = loadRefereeEvents();
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({
+      name: '十二码元旦',
+      activityIds: [],
+      divisions: [
+        { name: 'U9 30min' },
+        { name: 'U9 50min', format: '8v8', matchFirstHalfSec: 1500, fees: { main: 80 } },
+      ],
+    });
   });
 });

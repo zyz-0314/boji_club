@@ -11,6 +11,7 @@ import {
   isMultiFocusSport,
   isPlanRangeValid,
   nextOrderForDate,
+  parseTargetAmount,
   planDayCount,
   reviewDraft,
   sessionTypesForSport,
@@ -63,6 +64,15 @@ describe('plan draft helpers', () => {
     expect(defaultSessionType('football')).toBe('football');
     expect(defaultSessionType('hiking')).toBe('cross_training');
     expect(defaultSessionType('other')).toBe('cross_training');
+  });
+
+  it('converts optional running targets into meters and seconds', () => {
+    expect(parseTargetAmount(' 5.25 ', 1000)).toBe(5250);
+    expect(parseTargetAmount('32,5', 60)).toBe(1950);
+    expect(parseTargetAmount('', 60)).toBeUndefined();
+    expect(parseTargetAmount('0', 1000)).toBeNull();
+    expect(parseTargetAmount('-8', 60)).toBeNull();
+    expect(parseTargetAmount('12 km', 1000)).toBeNull();
   });
 
   it('offers sport-specific options', () => {

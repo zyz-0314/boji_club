@@ -98,6 +98,15 @@ export function datesBetween(startDate: string, endDate: string): string[] {
   return Array.from({ length: days }, (_, index) => toDateKey(start + index * DAY_MS));
 }
 
+export function parseTargetAmount(input: string, unitsPerInput: number): number | null | undefined {
+  const text = input.trim().replace(',', '.');
+  if (!text) return undefined;
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)) return null;
+
+  const amount = Math.round(Number(text) * unitsPerInput);
+  return Number.isSafeInteger(amount) && amount > 0 ? amount : null;
+}
+
 export function defaultSessionType(sport: SportType): SessionType {
   return DEFAULT_SESSION_TYPE[sport] ?? 'cross_training';
 }
