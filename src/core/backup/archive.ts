@@ -502,9 +502,10 @@ function mergeShortcuts(
       const map = new Map<string, JsonRecord>();
       for (const entry of [...currentEntries, ...entries]) {
         if (!isRecord(entry) || typeof entry.name !== 'string') continue;
-        const prior = map.get(entry.name);
+        const key = JSON.stringify([entry.eventKey, entry.name]);
+        const prior = map.get(key);
         if (!prior || timeOf(entry.lastUsedAt) >= timeOf(prior.lastUsedAt)) {
-          map.set(entry.name, entry);
+          map.set(key, entry);
         }
       }
       merged[field] = [...map.values()];

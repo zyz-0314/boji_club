@@ -31,7 +31,6 @@ import {
   REFEREE_ROLES_STANDARD,
   eventTeamNames,
   isSameRefereeTeam,
-  refereeDivisionsForEvent,
   refereeEventTitle,
   refereeHalfMinutesText,
   refereeMatchDefaults,
@@ -74,6 +73,8 @@ import {
 import {
   raceShortcutsFor,
   recordRaceShortcut,
+  refereeDivisionEventKey,
+  refereeDivisionShortcutGroups,
   toggleRaceShortcutPin,
   type RaceShortcutEntry,
 } from '@/core/dev/raceShortcuts';
@@ -124,7 +125,7 @@ interface ExerciseDraft {
   sets: ExerciseSetDraft[];
 }
 
-type ShortcutField = 'events' | 'venues' | 'matchTimes' | 'teams' | 'subEvents';
+type ShortcutField = 'events' | 'venues' | 'matchTimes' | 'teams';
 
 const EXERCISE_FEELINGS: ExerciseFeeling[] = ['easy', 'challenging', 'hard', 'pain'];
 
@@ -283,10 +284,6 @@ export function AddActivityPage() {
   const [halvesEdited, setHalvesEdited] = useState<[boolean, boolean]>([Boolean(editing), Boolean(editing)]);
   const [eventId, setEventId] = useState<string>(() => linkedEditingEvent?.id ?? '');
   const selectedEvent = events.find((event) => event.id === eventId);
-  const divisions = useMemo(
-    () => selectedEvent ? refereeDivisionsForEvent(selectedEvent, allActivities()) : [],
-    [selectedEvent],
-  );
   const matchDefaults = selectedEvent ? refereeMatchDefaults(selectedEvent, subEvent) : undefined;
   const refereeFormat = raceType.replace('referee_', '') as NonNullable<RefereeData['format']>;
   const feeWarning = isRefereeRace && matchDefaults
@@ -377,6 +374,10 @@ export function AddActivityPage() {
   );
   const [shortcutTick, setShortcutTick] = useState(0);
   const [shortcutEdit, setShortcutEdit] = useState<ShortcutField | null>(null);
+  const divisionGroups = useMemo(() => refereeDivisionShortcutGroups(events, allActivities()), [events, shortcutTick]);
+  const nameMatches = events.filter((event) => event.name.trim() === raceName.trim());
+  const divisionEventKey = refereeDivisionEventKey(raceName, eventId || (nameMatches.length === 1 ? nameMatches[0].id : undefined));
+  const divisionOptions = divisionGroups.find((group) => group.key === divisionEventKey)?.entries ?? [];
   const shortcuts = useMemo(
     () =>
       isRace
@@ -533,11 +534,14 @@ export function AddActivityPage() {
     const matched = selectedEvent?.name.trim() === value.trim()
       ? selectedEvent
       : events.find((entry) => entry.name.trim() === value.trim());
-    if ((matched?.id ?? '') !== eventId) {
-      const options = matched ? refereeDivisionsForEvent(matched, allActivities()) : [];
-      const division = options.length === 1 && !subEvent.trim() ? options[0].name : subEvent;
+    const nextKey = refereeDivisionEventKey(value, matched?.id);
+    if (nextKey !== divisionEventKey) {
+      const options = divisionGroups.find((group) => group.key === nextKey)?.entries ?? [];
+      const division = options.length === 1 ? options[0].name : '';
       setSubEvent(division);
       applyRefereeDefaults(matched, division, true);
+    } else if (matched && matched.id !== eventId) {
+      applyRefereeDefaults(matched, subEvent, true);
     }
     setEventId(matched?.id ?? '');
   }
@@ -1002,6 +1006,7 @@ export function AddActivityPage() {
       if (raceType) recordRaceTypeSelection(sport, raceType);
       recordRaceShortcut(sport, {
         eventName: isRefereeRace ? mainEventName : raceName,
+        eventId: effectiveEventId || undefined,
         venue,
         matchTime:
           sport === 'referee' && matchFirstHalfSec != null && matchSecondHalfSec != null
@@ -1162,15 +1167,18 @@ export function AddActivityPage() {
               <div className="sm:col-span-2">
                 <Field
                   label={t('add.subEvent')}
-                  hint={t(selectedEvent ? 'add.linkedDivisionHint' : 'add.subEventHint')}
+                  hint={t(raceName.trim()
+                    ? selectedEvent ? 'add.linkedDivisionHint' : 'add.subEventHint'
+                    : 'add.divisionNeedsEvent')}
                   optional
                   optionalLabel={t('common.optional')}
                 >
-                  {selectedEvent ? (
+                  {raceName.trim() ? (
                     <EventNameCombobox
+                      key={divisionEventKey}
                       value={subEvent}
                       onChange={selectDivision}
-                      suggestions={divisions.map((division) => division.name)}
+                      suggestions={divisionOptions.map((division) => division.name)}
                       suggestionsLabel={t('add.showDivisions')}
                       emptyText={t('add.noDivisions')}
                       placeholder={t('add.subEventPlaceholder')}
@@ -1179,12 +1187,11 @@ export function AddActivityPage() {
                   ) : (
                     <TextInput
                       value={subEvent}
-                      onChange={(e) => selectDivision(e.target.value)}
+                      disabled
                       placeholder={t('add.subEventPlaceholder')}
                     />
                   )}
                 </Field>
-                {!selectedEvent && renderShortcuts('subEvents', shortcuts.subEvents, selectDivision, subEvent)}
               </div>
             )}
             {sport === 'referee' && (

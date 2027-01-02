@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 import type { Plan, PlanSession } from '../models/plan';
+import { sessionCompletionAction } from './progress';
 
 const STORAGE_KEY = 'boji.plans.v1';
 
@@ -16,6 +17,7 @@ export interface PlanStore {
   sessions(planId: string): Promise<PlanSession[]>;
   create(plan: Plan, sessions: PlanSession[]): Promise<Plan>;
   updateSession(id: string, patch: Partial<PlanSession>): Promise<PlanSession>;
+  setSessionCompletion(id: string, action: 'complete' | 'undo'): Promise<void>;
   addSession(session: PlanSession): Promise<PlanSession>;
   deleteSession(id: string): Promise<void>;
   archive(id: string): Promise<void>;
@@ -75,7 +77,7 @@ function nextOrder(sessions: PlanSession[], date: string): number {
 }
 
 export function createPlanStore(storage: PlanStoreStorage | null = browserStorage()): PlanStore {
-  return {
+  const store: PlanStore = {
     snapshot() {
       const data = readData(storage);
       const plans = data.plans.filter((plan) => !plan.deletedAt);
@@ -177,6 +179,17 @@ export function createPlanStore(storage: PlanStoreStorage | null = browserStorag
       return next;
     },
 
+    async setSessionCompletion(id, action) {
+      const { plans, sessions } = store.snapshot();
+      const session = sessions.find((entry) => entry.id === id);
+      if (!session || sessionCompletionAction(session) !== action) return;
+      if (!plans.some((plan) => plan.id === session.planId && plan.status === 'active')) return;
+
+      const scheduledStatus = session.rescheduledFrom ? 'rescheduled' : 'planned';
+      const status = action === 'complete' ? 'completed' : scheduledStatus;
+      await store.updateSession(id, { status });
+    },
+
     async addSession(session) {
       const data = readData(storage);
       const timestamp = nowIso();
@@ -227,6 +240,7 @@ export function createPlanStore(storage: PlanStoreStorage | null = browserStorag
       writeData(storage, { plans, sessions: data.sessions });
     },
   };
+  return store;
 }
 
 export const planStore = createPlanStore();

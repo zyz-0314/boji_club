@@ -1,8 +1,11 @@
 import type { SportType } from '@/core/models';
-import { renameRefereeEventDivisions, renameRefereeEvents } from '../refereeEvents/store';
+import type { Activity } from '../models/activity';
+import { refereeMatchDisplay } from '../refereeEvents/calc';
+import type { RefereeEvent } from '../refereeEvents/types';
+import { renameRefereeEventDivision, renameRefereeEvents } from '../refereeEvents/store';
 import {
   renameSavedEventActivities,
-  renameSavedSubEventActivities,
+  renameSavedRefereeDivisionActivities,
   renameSavedTeamActivities,
   renameSavedVenueActivities,
 } from './savedActivities';
@@ -11,6 +14,16 @@ export interface RaceShortcutEntry {
   name: string;
   lastUsedAt: string;
   pinned: boolean;
+  eventKey?: string;
+  hidden?: boolean;
+}
+
+export interface RefereeDivisionGroup {
+  key: string;
+  eventId?: string;
+  eventName: string;
+  activityIds: Set<string>;
+  entries: RaceShortcutEntry[];
 }
 
 export interface RaceShortcutSet {
@@ -69,15 +82,119 @@ function sortEntries(entries: RaceShortcutEntry[]): RaceShortcutEntry[] {
   );
 }
 
-function upsertEntry(entries: RaceShortcutEntry[], name: string, now: string) {
+export function refereeDivisionEventKey(eventName: string, eventId?: string): string {
+  return eventId ? `id:${eventId}` : `name:${eventName.trim()}`;
+}
+
+export function refereeDivisionShortcutGroups(events: RefereeEvent[], activities: Activity[]): RefereeDivisionGroup[] {
+  const groups = new Map<string, RefereeDivisionGroup>();
+  const eventKeyByActivity = new Map<string, string>();
+  const eventsByName = new Map<string, RefereeEvent[]>();
+  const shortcuts = raceShortcutsFor('referee');
+
+  function ensureGroup(eventName: string, eventId?: string) {
+    const key = refereeDivisionEventKey(eventName, eventId);
+    const existing = groups.get(key);
+    if (existing) return existing;
+    const group: RefereeDivisionGroup = { key, eventId, eventName, activityIds: new Set(), entries: [] };
+    groups.set(key, group);
+    return group;
+  }
+
+  function groupByName(name: string) {
+    const matches = eventsByName.get(name);
+    return ensureGroup(name, matches?.length === 1 ? matches[0].id : undefined);
+  }
+
+  for (const event of events) {
+    const name = event.name.trim();
+    eventsByName.set(name, [...(eventsByName.get(name) ?? []), event]);
+    const group = ensureGroup(name, event.id);
+    for (const id of event.activityIds) {
+      if (!eventKeyByActivity.has(id)) eventKeyByActivity.set(id, group.key);
+    }
+    group.entries = (event.divisions ?? []).map(({ name: division }) => ({
+      name: division, pinned: false, lastUsedAt: event.createdAt,
+    }));
+  }
+  for (const entry of shortcuts.events) {
+    if (!eventsByName.has(entry.name)) groupByName(entry.name);
+  }
+  for (const activity of activities) {
+    if (activity.kind !== 'race' || activity.sport !== 'referee' || activity.deletedAt) continue;
+    const linkedGroup = groups.get(eventKeyByActivity.get(activity.id) ?? '');
+    const match = refereeMatchDisplay(activity, linkedGroup?.eventName);
+    if (!match.eventName) continue;
+    const group = linkedGroup ?? groupByName(match.eventName);
+    group.activityIds.add(activity.id);
+    if (!match.subEvent) continue;
+    const existing = group.entries.find((entry) => entry.name === match.subEvent);
+    const lastUsedAt = activity.createdAt || activity.startAt || '';
+    if (!existing) group.entries.push({ name: match.subEvent, lastUsedAt, pinned: false });
+    else if (lastUsedAt > existing.lastUsedAt) existing.lastUsedAt = lastUsedAt;
+  }
+
+  // Name-scoped entries can predate the creation of the matching referee event.
+  for (const scoped of [false, true]) {
+    for (const entry of shortcuts.subEvents) {
+      const key = entry.eventKey;
+      if (!key || key.startsWith('id:') !== scoped) continue;
+      const group = key.startsWith('name:') ? groupByName(key.slice(5)) : groups.get(key);
+      if (!group) continue;
+      group.entries = group.entries.filter((item) => item.name !== entry.name);
+      group.entries.push(entry);
+    }
+  }
+  return [...groups.values()].map((group) => ({
+    ...group,
+    entries: sortEntries(group.entries.filter((entry) => !entry.hidden)),
+  }));
+}
+
+export function saveRefereeDivisionShortcut(
+  group: RefereeDivisionGroup,
+  name: string,
+  options: { previousName?: string; pinned?: boolean; hidden?: boolean } = {},
+): void {
+  const trimmed = name.trim();
+  if (!trimmed) return;
+  const { previousName, hidden = false } = options;
+  const store = readStore();
+  const referee = store.referee ?? {};
+  const entries = referee.subEvents ?? [];
+  const source = group.entries.find((entry) => entry.name === (previousName ?? trimmed));
+  const target = group.entries.find((entry) => entry.name === trimmed);
+  const now = new Date().toISOString();
+  const updated = {
+    name: trimmed,
+    eventKey: group.key,
+    pinned: options.pinned ?? (Boolean(source?.pinned) || Boolean(target?.pinned)),
+    lastUsedAt: now,
+    hidden,
+  };
+  const renaming = previousName != null && previousName !== trimmed;
+  const next = entries.filter((entry) => entry.eventKey !== group.key || (
+    entry.name !== trimmed && (!renaming || entry.name !== previousName)
+  ));
+  if (renaming) {
+    next.push({ ...updated, name: previousName, hidden: true });
+    renameSavedRefereeDivisionActivities(group, previousName, trimmed);
+    if (group.eventId) renameRefereeEventDivision(group.eventId, previousName, trimmed);
+  }
+  store.referee = { ...referee, subEvents: [...next, updated] };
+  writeStore(store);
+}
+
+function upsertEntry(entries: RaceShortcutEntry[], name: string, now: string, eventKey?: string) {
   const trimmed = name.trim();
   if (!trimmed) return entries;
-  if (entries.some((entry) => entry.name === trimmed)) {
+  const matches = (entry: RaceShortcutEntry) => entry.name === trimmed && entry.eventKey === eventKey;
+  if (entries.some(matches)) {
     return entries.map((entry) =>
-      entry.name === trimmed ? { ...entry, lastUsedAt: now } : entry,
+      matches(entry) ? { ...entry, lastUsedAt: now, ...(eventKey ? { hidden: false } : {}) } : entry,
     );
   }
-  return [...entries, { name: trimmed, lastUsedAt: now, pinned: false }];
+  return [...entries, { name: trimmed, lastUsedAt: now, pinned: false, ...(eventKey ? { eventKey } : {}) }];
 }
 
 export function raceShortcutsFor(sport: SportType): RaceShortcutSet {
@@ -140,15 +257,14 @@ export function renameRaceShortcut(
   newName: string,
 ) {
   const trimmed = newName.trim();
-  if (!trimmed || trimmed === oldName) return;
+  if (!trimmed || trimmed === oldName || field === 'subEvents') return;
   const store = readStore();
-  const sportStore = store[sport];
-  if (!sportStore) return;
+  const sportStore = store[sport] ?? {};
   const list = sportStore[field] ?? [];
   const source = list.find((entry) => entry.name === oldName);
-  if (!source) return;
+  if (!source && !(sport === 'referee' && field === 'events')) return;
   const target = list.find((entry) => entry.name === trimmed);
-  const next = target
+  const next = source && target
     ? list
         .filter((entry) => entry.name !== oldName)
         .map((entry) =>
@@ -156,24 +272,34 @@ export function renameRaceShortcut(
         )
     : list.map((entry) => (entry === source ? { ...entry, name: trimmed } : entry));
   store[sport] = { ...sportStore, [field]: next };
-  writeStore(store);
   if (field === 'events') {
     renameSavedEventActivities(sport, oldName, trimmed);
-    if (sport === 'referee') renameRefereeEvents(oldName, trimmed);
+    if (sport === 'referee') {
+      renameRefereeEvents(oldName, trimmed);
+      const from = refereeDivisionEventKey(oldName);
+      const to = refereeDivisionEventKey(trimmed);
+      const divisions = new Map<string, RaceShortcutEntry>();
+      for (const entry of sportStore.subEvents ?? []) {
+        const moved = entry.eventKey === from ? { ...entry, eventKey: to } : entry;
+        const key = JSON.stringify([moved.eventKey, moved.name]);
+        const existing = divisions.get(key);
+        if (!existing || moved.lastUsedAt >= existing.lastUsedAt) divisions.set(key, moved);
+      }
+      store.referee = { ...store.referee, subEvents: [...divisions.values()] };
+    }
   } else if (field === 'venues') {
     renameSavedVenueActivities(sport, oldName, trimmed);
   } else if (field === 'teams') {
     renameSavedTeamActivities(sport, oldName, trimmed);
-  } else if (field === 'subEvents') {
-    renameSavedSubEventActivities(sport, oldName, trimmed);
-    if (sport === 'referee') renameRefereeEventDivisions(oldName, trimmed);
   }
+  writeStore(store);
 }
 
 export function recordRaceShortcut(
   sport: SportType,
   values: {
     eventName?: string;
+    eventId?: string;
     venue?: string;
     matchTime?: string;
     teams?: string[];
@@ -183,6 +309,9 @@ export function recordRaceShortcut(
   const store = readStore();
   const sportStore = store[sport] ?? {};
   const now = new Date().toISOString();
+  const divisionEventKey = sport === 'referee' && values.eventName?.trim()
+    ? refereeDivisionEventKey(values.eventName, values.eventId)
+    : undefined;
   const teams = (values.teams ?? []).reduce(
     (entries, team) => upsertEntry(entries, team, now),
     sportStore.teams ?? [],
@@ -192,7 +321,9 @@ export function recordRaceShortcut(
     venues: upsertEntry(sportStore.venues ?? [], values.venue ?? '', now),
     matchTimes: upsertEntry(sportStore.matchTimes ?? [], values.matchTime ?? '', now),
     teams,
-    subEvents: upsertEntry(sportStore.subEvents ?? [], values.subEvent ?? '', now),
+    subEvents: divisionEventKey
+      ? upsertEntry(sportStore.subEvents ?? [], values.subEvent ?? '', now, divisionEventKey)
+      : sportStore.subEvents ?? [],
   };
   writeStore(store);
 }

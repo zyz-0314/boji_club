@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   CalendarClock,
   CalendarRange,
@@ -10,12 +10,13 @@ import {
   Plus,
   Sparkles,
   Trash2,
+  Undo2,
 } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
-import type { Plan, PlanSession, SessionStatus } from '@/core/models';
-import { completionRate } from '@/core/models';
+import type { Plan, PlanSession } from '@/core/models';
 import { applySessionDate, datesBetween, nextOrderForDate } from '@/core/plans/draft';
 import { planStore } from '@/core/plans/localStore';
+import { planProgress, sessionCompletionAction } from '@/core/plans/progress';
 import { todayKey } from '@/core/profile/validation';
 import { formatDistance, formatPace, formatWeekday } from '@/core/utils/format';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
@@ -28,16 +29,18 @@ import { Sheet } from '@/shared/components/Sheet';
 import { StatTile } from '@/shared/components/StatTile';
 import { cn } from '@/shared/cn';
 import { SessionEditorSheet, type SessionDraftValue } from './SessionEditorSheet';
-import { sessionStatusChipClass, sessionTypeLabel } from './sessionLabels';
-
-function statusKey(status: SessionStatus): string {
-  return `plans.status${status.charAt(0).toUpperCase()}${status.slice(1)}`;
-}
+import {
+  planSessionAnchor,
+  sessionStatusChipClass,
+  sessionStatusKey,
+  sessionTypeLabel,
+} from './sessionLabels';
 
 export function PlanDetailPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { id } = useParams();
+  const { hash } = useLocation();
   const today = todayKey();
 
   const [plan, setPlan] = useState<Plan | null | undefined>(undefined);
@@ -67,6 +70,18 @@ export function PlanDetailPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const loadedPlanId = plan?.id;
+  useLayoutEffect(() => {
+    if (loadedPlanId !== id) return;
+    const sessionRow = hash ? document.getElementById(hash.slice(1)) : null;
+    if (sessionRow) {
+      sessionRow.scrollIntoView({ block: 'start' });
+      sessionRow.focus({ preventScroll: true });
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [hash, id, loadedPlanId]);
 
   if (plan === undefined) {
     return (
@@ -104,13 +119,13 @@ export function PlanDetailPage() {
 
   const planId = plan.id;
   const readOnly = plan.status !== 'active';
-  const rate = Math.round(completionRate(sessions, today) * 100);
+  const progress = planProgress(sessions);
+  const rate = progress.total > 0 ? (progress.completed / progress.total) * 100 : 0;
   const planDates = [
     ...new Set([...datesBetween(plan.startDate, plan.endDate), ...sessions.map((s) => s.date)]),
   ].sort();
   const activeSessions = sessions.filter((session) => session.sessionType !== 'rest');
   const restCount = sessions.length - activeSessions.length;
-  const completed = activeSessions.filter((session) => session.status === 'completed').length;
   const partial = activeSessions.filter((session) => session.status === 'partial').length;
   const missed = activeSessions.filter((session) => session.status === 'missed').length;
   const skipped = activeSessions.filter((session) => session.status === 'skipped').length;
@@ -135,8 +150,8 @@ export function PlanDetailPage() {
     return parts.join(' · ');
   }
 
-  async function updateStatus(session: PlanSession, status: SessionStatus) {
-    await planStore.updateSession(session.id, { status });
+  async function updateCompletion(session: PlanSession, action: 'complete' | 'undo') {
+    await planStore.setSessionCompletion(session.id, action);
     await load();
   }
 
@@ -199,8 +214,10 @@ export function PlanDetailPage() {
 
       <section className="panel mb-3">
         <div className="block-head">
-          <h2 className="block-title">{t('plans.completion')}</h2>
-          <span className="text-[14px] font-semibold text-text num">{rate}%</span>
+          <h2 className="block-title">{t('plans.progress')}</h2>
+          <span aria-live="polite" className="text-[14px] font-semibold text-text num">
+            {t('plans.completed')} {t('plans.progressCount', progress)}
+          </span>
         </div>
         <div className="px-4 py-3">
           <div className="h-[3px] overflow-hidden rounded-full bg-surface-2">
@@ -213,17 +230,11 @@ export function PlanDetailPage() {
             <span>
               {t('plans.style')}: {t(`coachStyles.${plan.style}`)}
             </span>
-            <span>
-              {restCount > 0
-                ? t('plans.sessionsWithRest', {
-                    active: activeSessions.length,
-                    rest: restCount,
-                  })
-                : t('plans.sessions', { count: activeSessions.length })}
-            </span>
+            {restCount > 0 && (
+              <span>{t('plans.sessionsWithRest', { active: progress.total, rest: restCount })}</span>
+            )}
           </div>
-          <div className="mt-3 grid grid-cols-4 gap-2 border-t border-border-soft pt-3">
-            <StatTile label={t('plans.completed')} value={`${completed}`} />
+          <div className="mt-3 grid grid-cols-3 gap-2 border-t border-border-soft pt-3">
             <StatTile
               label={t('plans.sessionPartial')}
               value={`${partial}`}
@@ -289,12 +300,17 @@ export function PlanDetailPage() {
                       const canAct =
                         !readOnly &&
                         (session.status === 'planned' || session.status === 'rescheduled');
+                      const completionAction = readOnly ? null : sessionCompletionAction(session);
+                      const isUndo = completionAction === 'undo';
+                      const CompletionIcon = isUndo ? Undo2 : Check;
                       return (
                         <div
                           key={session.id}
+                          id={planSessionAnchor(session.id)}
+                          tabIndex={-1}
                           className={cn(
-                            'flex gap-2.5 py-2.5',
-                            done && !isRest && 'opacity-60',
+                            'flex scroll-mt-4 gap-2.5 py-2.5',
+                            done && !isRest && !isUndo && 'opacity-60',
                           )}
                         >
                           <SessionIcon sport={session.sport} sessionType={session.sessionType} />
@@ -310,7 +326,7 @@ export function PlanDetailPage() {
                                     sessionStatusChipClass(session.status),
                                   )}
                                 >
-                                  {t(statusKey(session.status))}
+                                  {t(sessionStatusKey(session.status))}
                                 </span>
                               )}
                             </div>
@@ -335,54 +351,63 @@ export function PlanDetailPage() {
                                 })}
                               </p>
                             )}
-                            {canAct && (
+                            {(canAct || completionAction) && (
                               <div className="mt-1.5 flex flex-wrap items-center gap-1">
-                                <button
-                                  type="button"
-                                  className="btn-secondary h-7 gap-1 px-1.5 text-[11px]"
-                                  onClick={() => void updateStatus(session, 'completed')}
-                                >
-                                  <Check size={12} strokeWidth={1.8} />
-                                  {t('plans.sessionDone')}
-                                </button>
-                                <button
-                                  type="button"
-                                  className="btn-ghost h-7 gap-1 px-1.5 text-[11px]"
-                                  onClick={() => void updateStatus(session, 'skipped')}
-                                >
-                                  <Circle size={12} strokeWidth={1.8} />
-                                  {t('plans.sessionSkip')}
-                                </button>
-                                <button
-                                  type="button"
-                                  aria-label={t('plans.sessionReschedule')}
-                                  title={t('plans.sessionReschedule')}
-                                  className="touch-target flex h-7 w-7 items-center justify-center rounded text-text-3 hover:bg-surface-2 hover:text-text"
-                                  onClick={() => {
-                                    setMoveTarget(session);
-                                    setMoveDate(session.date);
-                                  }}
-                                >
-                                  <CalendarClock size={14} strokeWidth={1.8} />
-                                </button>
-                                <button
-                                  type="button"
-                                  aria-label={t('plans.editSession')}
-                                  title={t('plans.editSession')}
-                                  className="touch-target flex h-7 w-7 items-center justify-center rounded text-text-3 hover:bg-surface-2 hover:text-text"
-                                  onClick={() => setEditor({ session, date: session.date })}
-                                >
-                                  <Pencil size={14} strokeWidth={1.8} />
-                                </button>
-                                <button
-                                  type="button"
-                                  aria-label={t('plans.deleteSession')}
-                                  title={t('plans.deleteSession')}
-                                  className="touch-target flex h-7 w-7 items-center justify-center rounded text-text-3 hover:bg-surface-2 hover:text-danger"
-                                  onClick={() => setDeleteTarget(session)}
-                                >
-                                  <Trash2 size={14} strokeWidth={1.8} />
-                                </button>
+                                {completionAction && (
+                                  <button
+                                    type="button"
+                                    className="btn-secondary min-h-11 gap-1 px-2 text-[12px] md:min-h-8"
+                                    onClick={() => void updateCompletion(session, completionAction)}
+                                  >
+                                    <CompletionIcon size={14} aria-hidden="true" />
+                                    {t(isUndo ? 'plans.undoCompletion' : 'plans.sessionDone')}
+                                  </button>
+                                )}
+                                {canAct && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      className="btn-ghost h-7 gap-1 px-1.5 text-[11px]"
+                                      onClick={async () => {
+                                        await planStore.updateSession(session.id, { status: 'skipped' });
+                                        await load();
+                                      }}
+                                    >
+                                      <Circle size={12} strokeWidth={1.8} />
+                                      {t('plans.sessionSkip')}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      aria-label={t('plans.sessionReschedule')}
+                                      title={t('plans.sessionReschedule')}
+                                      className="touch-target flex h-7 w-7 items-center justify-center rounded text-text-3 hover:bg-surface-2 hover:text-text"
+                                      onClick={() => {
+                                        setMoveTarget(session);
+                                        setMoveDate(session.date);
+                                      }}
+                                    >
+                                      <CalendarClock size={14} strokeWidth={1.8} />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      aria-label={t('plans.editSession')}
+                                      title={t('plans.editSession')}
+                                      className="touch-target flex h-7 w-7 items-center justify-center rounded text-text-3 hover:bg-surface-2 hover:text-text"
+                                      onClick={() => setEditor({ session, date: session.date })}
+                                    >
+                                      <Pencil size={14} strokeWidth={1.8} />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      aria-label={t('plans.deleteSession')}
+                                      title={t('plans.deleteSession')}
+                                      className="touch-target flex h-7 w-7 items-center justify-center rounded text-text-3 hover:bg-surface-2 hover:text-danger"
+                                      onClick={() => setDeleteTarget(session)}
+                                    >
+                                      <Trash2 size={14} strokeWidth={1.8} />
+                                    </button>
+                                  </>
+                                )}
                               </div>
                             )}
                           </div>

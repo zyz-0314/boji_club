@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { MessageCircle, Moon } from 'lucide-react';
+import { CalendarRange, MessageCircle, Moon } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import type { Activity, Plan, PlanSession } from '@/core/models';
 import { applySessionDate, nextOrderForDate } from '@/core/plans/draft';
@@ -396,7 +396,7 @@ export function HomePage() {
               {now.getFullYear()}.{pad2(now.getMonth() + 1)}.{pad2(now.getDate())} · W{isoWeek(now)}
             </span>
           </div>
-          <h1 className="mt-2 text-[30px] font-semibold leading-none tracking-[-0.01em] text-text">
+          <h1 className="mt-2 break-words text-[30px] font-semibold leading-none tracking-[-0.01em] text-text">
             {t(greetingKey(), { name: profile.nickname?.trim() || t('profile.you') })}
           </h1>
           <p className="mt-2 text-[12px] text-text-2">
@@ -408,10 +408,16 @@ export function HomePage() {
               : t('home.weekSummaryEmpty')}
           </p>
         </div>
-        <Link to="/chat" className="btn-secondary h-8 shrink-0 gap-1.5 px-2.5 text-[12px]">
-          <MessageCircle size={14} strokeWidth={1.8} />
-          {t('nav.coach')}
-        </Link>
+        <div className="flex shrink-0 gap-1">
+          <Link to="/plans" className="btn-secondary min-h-11 gap-1 px-2 text-[12px] lg:hidden">
+            <CalendarRange size={14} strokeWidth={1.8} aria-hidden="true" />
+            {t('plans.viewPlans')}
+          </Link>
+          <Link to="/chat" className="btn-secondary min-h-11 gap-1.5 px-2.5 text-[12px] lg:min-h-8">
+            <MessageCircle size={14} strokeWidth={1.8} aria-hidden="true" />
+            {t('nav.coach')}
+          </Link>
+        </div>
       </header>
 
       <section className="grid grid-cols-3 border-y border-border">

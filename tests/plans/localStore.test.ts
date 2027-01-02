@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createPlanStore, type PlanStoreStorage } from '../../src/core/plans/localStore';
 import type { Plan, PlanSession } from '../../src/core/models/plan';
+import { planProgress } from '../../src/core/plans/progress';
 
 class MemoryStorage implements PlanStoreStorage {
   private data = new Map<string, string>();
@@ -118,6 +119,53 @@ describe('plan local store', () => {
 
     const stored = await store.sessions('plan-1');
     expect(stored.find((s) => s.id === 'session-2')?.order).toBe(1);
+  });
+
+  it('counts all training sessions and restores the moved status when completion is undone', async () => {
+    const storage = new MemoryStorage();
+    const store = createPlanStore(storage);
+    const moved = makeSession({
+      id: 'moved',
+      status: 'rescheduled',
+      date: '2026-12-15',
+      rescheduledFrom: '2026-12-14',
+    });
+    await store.create(makePlan(), [
+      moved,
+      makeSession(),
+      makeSession({ id: 'future', date: '2026-12-18' }),
+      makeSession({ id: 'rest', sessionType: 'rest', status: 'completed' }),
+    ]);
+
+    await store.setSessionCompletion('moved', 'complete');
+    const reopened = createPlanStore(storage);
+    expect(planProgress(await reopened.sessions('plan-1'))).toEqual({ completed: 1, total: 3 });
+
+    await reopened.setSessionCompletion('moved', 'undo');
+    const sessions = await reopened.sessions('plan-1');
+    expect(planProgress(sessions)).toEqual({ completed: 0, total: 3 });
+    expect(sessions.find((session) => session.id === 'moved')).toMatchObject({
+      date: moved.date,
+      status: 'rescheduled',
+      rescheduledFrom: moved.rescheduledFrom,
+    });
+  });
+
+  it('preserves a linked activity and prevents status changes on archived plans', async () => {
+    const store = createPlanStore(new MemoryStorage());
+    await store.create(makePlan(), [
+      makeSession(),
+      makeSession({ id: 'linked', status: 'completed', activityId: 'activity-1' }),
+    ]);
+
+    await store.setSessionCompletion('linked', 'undo');
+    await store.archive('plan-1');
+    await store.setSessionCompletion('session-1', 'complete');
+
+    expect(await store.sessions('plan-1')).toMatchObject([
+      { id: 'session-1', status: 'planned' },
+      { id: 'linked', status: 'completed', activityId: 'activity-1' },
+    ]);
   });
 
   it('deletes a session and archives a plan', async () => {

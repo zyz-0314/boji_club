@@ -3,6 +3,14 @@ import type { PlanSession, SessionStatus } from '@/core/models';
 
 type SessionLabelInput = Pick<PlanSession, 'sessionType' | 'focus'>;
 
+export function sessionStatusKey(status: SessionStatus) {
+  return `plans.status${status.charAt(0).toUpperCase()}${status.slice(1)}`;
+}
+
+export function planSessionAnchor(sessionId: string) {
+  return `session-${sessionId}`;
+}
+
 export function sessionTypeLabel(session: SessionLabelInput, t: TFunction): string {
   const focus = session.focus ?? [];
   if (focus.length > 0) {

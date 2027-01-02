@@ -154,20 +154,21 @@ export function renameSavedVenueActivities(
   });
 }
 
-export function renameSavedSubEventActivities(
-  sport: SportType,
+export function renameSavedRefereeDivisionActivities(
+  scope: { activityIds: ReadonlySet<string>; eventName: string },
   oldName: string,
   newName: string,
 ): void {
   const now = new Date().toISOString();
   updateSavedActivities((activity) => {
-    if (activity.sport !== sport || activity.sportData.sport !== 'referee') return activity;
+    if (!scope.activityIds.has(activity.id) || activity.sportData.sport !== 'referee') return activity;
     const data = activity.sportData.data;
-    if (data.subEvent !== oldName) return activity;
+    if (refereeMatchDisplay(activity, scope.eventName).subEvent !== oldName) return activity;
     const eventName = activity.race?.eventName ?? '';
     const oldDisplay = refereeEventTitle(eventName, oldName);
-    const nextDisplay = refereeEventTitle(eventName, newName);
-    const titleFollowsSubEvent = activity.title == null || activity.title === oldDisplay;
+    const nextDisplay = refereeEventTitle(scope.eventName, newName);
+    const titleFollowsSubEvent = activity.title == null || activity.title === oldDisplay ||
+      activity.title === refereeEventTitle(scope.eventName, oldName);
     return {
       ...activity,
       title: titleFollowsSubEvent ? nextDisplay : activity.title,

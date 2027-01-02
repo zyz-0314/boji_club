@@ -8,7 +8,7 @@ import {
   indexRefereeEventsByActivity,
   loadRefereeEvents,
   removeRefereeEvent,
-  renameRefereeEventDivisions,
+  renameRefereeEventDivision,
   saveRefereeEvent,
 } from '../../src/core/refereeEvents/store';
 import {
@@ -200,7 +200,7 @@ describe('referee event divisions', () => {
       matchFirstHalfSec: 2400,
       divisions: [{ name: ' 甲组 ', format: '8v8', fees: { main: 0 }, matchSecondHalfSec: 1800 }, { name: '乙组' }],
     }));
-    renameRefereeEventDivisions('甲组', '甲级');
+    renameRefereeEventDivision(event.id, '甲组', '甲级');
     const loaded = loadRefereeEvents()[0];
     expect(loaded.id).toBe(event.id);
     expect(loaded.divisions).toEqual([

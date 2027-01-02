@@ -30,7 +30,9 @@ import { COACH_PROMPT_VERSION } from '@/core/ai/prompts/coach.v1';
 import { testConnection, type TestResult } from '@/core/ai/testConnection';
 import { avatarLabel } from '@/core/profile/display';
 import { loadProfile } from '@/core/profile/store';
-import { allRaceShortcuts } from '@/core/dev/raceShortcuts';
+import { allRaceShortcuts, refereeDivisionShortcutGroups } from '@/core/dev/raceShortcuts';
+import { allActivities } from '@/core/dev/savedActivities';
+import { loadRefereeEvents } from '@/core/refereeEvents/store';
 import { listRecordTags } from '@/core/dev/recordTags';
 import { resetRaceTypeOrder } from '@/core/raceTypes/store';
 import { PageHeader } from '@/shared/components/PageHeader';
@@ -236,9 +238,10 @@ function SettingsOverview() {
       total +
       group.events.length +
       group.venues.length +
-      group.teams.length +
-      group.subEvents.length,
+      group.teams.length,
     0,
+  ) + refereeDivisionShortcutGroups(loadRefereeEvents(), allActivities()).reduce(
+    (total, event) => total + event.entries.length, 0,
   );
   const tagCount = listRecordTags().length;
   const pwaInstalled = usePwaInstall((s) => s.installed);

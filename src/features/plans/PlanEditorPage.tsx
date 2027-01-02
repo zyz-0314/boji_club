@@ -154,7 +154,7 @@ export function PlanEditorPage() {
     setSaving(true);
     const built = buildPlanFromDraft(meta, sessions);
     await planStore.create(built.plan, built.sessions);
-    navigate(`/plans/${built.plan.id}`);
+    navigate(`/plans/${built.plan.id}`, { replace: true });
   }
 
   return (

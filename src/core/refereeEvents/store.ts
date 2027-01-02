@@ -221,10 +221,11 @@ export function assignActivityToEvent(activityId: string, eventId: string | null
   if (changed) writeEvents(next);
 }
 
-export function renameRefereeEventDivisions(oldName: string, newName: string): void {
+export function renameRefereeEventDivision(eventId: string, oldName: string, newName: string): void {
   const now = new Date().toISOString();
   let changed = false;
   const events = readAllEvents().map((event) => {
+    if (event.id !== eventId) return event;
     const source = event.divisions?.find((division) => division.name === oldName);
     if (event.deletedAt || !source || !event.divisions) return event;
     const target = event.divisions.find((division) => division.name === newName);

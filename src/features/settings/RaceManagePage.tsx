@@ -3,11 +3,15 @@ import { useTranslation } from 'react-i18next';
 import { Layers, MapPin, Pencil, Pin, Plus, Trash2, Trophy, Users } from 'lucide-react';
 import type { SportType } from '@/core/models';
 import { useUiStore } from '@/core/theme/theme';
+import { allActivities } from '@/core/dev/savedActivities';
+import { loadRefereeEvents } from '@/core/refereeEvents/store';
 import {
   addRaceShortcut,
   allRaceShortcuts,
+  refereeDivisionShortcutGroups,
   removeRaceShortcut,
   renameRaceShortcut,
+  saveRefereeDivisionShortcut,
   toggleRaceShortcutPin,
   type RaceShortcutEntry,
   type ShortcutField,
@@ -37,10 +41,12 @@ type EditorState =
   | null;
 
 function formatShortDate(iso: string, language: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
   return new Intl.DateTimeFormat(language === 'zh' ? 'zh-CN' : 'en-US', {
     month: 'numeric',
     day: 'numeric',
-  }).format(new Date(iso));
+  }).format(date);
 }
 
 function EntryRow({
@@ -58,14 +64,16 @@ function EntryRow({
 }) {
   const { t } = useTranslation();
   const pinLabel = entry.pinned ? t('settings.unpin') : t('settings.pin');
+  const lastUsed = formatShortDate(entry.lastUsedAt, language);
   return (
     <div className="flex min-h-[44px] items-center gap-1 py-1.5">
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[12.5px] font-medium text-text">{entry.name}</span>
-        <span className="mt-0.5 block text-[11px] text-text-3">
-          {entry.pinned && `${t('settings.pinned')} · `}
-          {t('settings.lastUsedOn', { date: formatShortDate(entry.lastUsedAt, language) })}
-        </span>
+        {(entry.pinned || lastUsed) && (
+          <span className="mt-0.5 block text-[11px] text-text-3">
+            {[entry.pinned && t('settings.pinned'), lastUsed && t('settings.lastUsedOn', { date: lastUsed })].filter(Boolean).join(' · ')}
+          </span>
+        )}
       </span>
       <button
         type="button"
@@ -110,18 +118,18 @@ export function RaceManagePage({ onBack }: { onBack: () => void }) {
   const [draftSport, setDraftSport] = useState<SportType>('running');
   const [draftField, setDraftField] = useState<EntryField>('events');
   const [draftName, setDraftName] = useState('');
+  const [draftEventKey, setDraftEventKey] = useState('');
 
-  const groups = useMemo(
-    () =>
-      allRaceShortcuts().filter(
-        (group) =>
-          group.events.length ||
-          group.venues.length ||
-          group.teams.length ||
-          group.subEvents.length,
-      ),
-    [tick],
-  );
+  const { groups, divisionGroups } = useMemo(() => {
+    const divisionGroups = refereeDivisionShortcutGroups(loadRefereeEvents(), allActivities());
+    const groups = allRaceShortcuts().filter((group) => group.events.length || group.venues.length || group.teams.length);
+    if (divisionGroups.some((group) => group.entries.length) && !groups.some((group) => group.sport === 'referee')) {
+      groups.push({ sport: 'referee', events: [], venues: [], teams: [], matchTimes: [], subEvents: [] });
+    }
+    return { groups, divisionGroups };
+  }, [tick]);
+  const chosenEvent = divisionGroups.find((group) => group.key === draftEventKey);
+  const canSave = draftName.trim() && (draftField !== 'subEvents' || chosenEvent);
 
   const fieldLabel = (field: EntryField) => {
     if (field === 'events') return t('settings.raceEvents');
@@ -136,6 +144,7 @@ export function RaceManagePage({ onBack }: { onBack: () => void }) {
     setDraftSport('running');
     setDraftField('events');
     setDraftName('');
+    setDraftEventKey('');
     setEditor({ mode: 'add' });
   };
 
@@ -144,20 +153,22 @@ export function RaceManagePage({ onBack }: { onBack: () => void }) {
     if (!entryFieldsFor(next).includes(draftField)) setDraftField('events');
   };
 
-  const openEdit = (sport: SportType, field: EntryField, entry: RaceShortcutEntry) => {
+  const openEdit = (sport: SportType, field: EntryField, entry: RaceShortcutEntry, eventKey?: string) => {
     setDraftSport(sport);
     setDraftField(field);
     setDraftName(entry.name);
+    setDraftEventKey(eventKey ?? '');
     setEditor({ mode: 'edit', sport, field, name: entry.name });
   };
 
   const closeEditor = () => setEditor(null);
 
   const save = () => {
-    if (!editor) return;
+    if (!editor || !canSave) return;
     const name = draftName.trim();
-    if (!name) return;
-    if (editor.mode === 'edit') {
+    if (draftField === 'subEvents' && chosenEvent) {
+      saveRefereeDivisionShortcut(chosenEvent, name, { previousName: editor.mode === 'edit' ? editor.name : undefined });
+    } else if (editor.mode === 'edit') {
       renameRaceShortcut(editor.sport, editor.field, editor.name, name);
     } else {
       addRaceShortcut(draftSport, draftField, name);
@@ -264,21 +275,32 @@ export function RaceManagePage({ onBack }: { onBack: () => void }) {
                     ))}
                   </div>
                 )}
-                {group.subEvents.length > 0 && (
+                {group.sport === 'referee' && divisionGroups.some((event) => event.entries.length) && (
                   <div className="py-1">
                     <div className="micro flex items-center gap-1.5 pt-2 pb-1">
                       <Layers size={11} strokeWidth={1.8} aria-hidden />
                       {t('settings.raceSubEvents')}
                     </div>
-                    {group.subEvents.map((entry) => (
-                      <EntryRow
-                        key={entry.name}
-                        entry={entry}
-                        language={language}
-                        onEdit={() => openEdit(group.sport, 'subEvents', entry)}
-                        onTogglePin={() => updatePin(group.sport, 'subEvents', entry.name)}
-                        onRemove={() => remove(group.sport, 'subEvents', entry.name)}
-                      />
+                    {divisionGroups.filter((event) => event.entries.length).map((event) => (
+                      <div key={event.key} className="border-t border-border-soft py-1">
+                        <h3 className="py-1 text-[12px] font-medium text-text-2">{event.eventName}</h3>
+                        {event.entries.map((entry) => (
+                          <EntryRow
+                            key={entry.name}
+                            entry={entry}
+                            language={language}
+                            onEdit={() => openEdit(group.sport, 'subEvents', entry, event.key)}
+                            onTogglePin={() => {
+                              saveRefereeDivisionShortcut(event, entry.name, { pinned: !entry.pinned });
+                              refresh();
+                            }}
+                            onRemove={() => {
+                              saveRefereeDivisionShortcut(event, entry.name, { hidden: true });
+                              refresh();
+                            }}
+                          />
+                        ))}
+                      </div>
                     ))}
                   </div>
                 )}
@@ -300,7 +322,7 @@ export function RaceManagePage({ onBack }: { onBack: () => void }) {
             <button
               type="button"
               className="btn-primary"
-              disabled={!draftName.trim()}
+              disabled={!canSave}
               onClick={save}
             >
               {t('common.save')}
@@ -314,6 +336,7 @@ export function RaceManagePage({ onBack }: { onBack: () => void }) {
               {t(`sports.${editor.sport}`)}
               {' · '}
               {fieldLabel(editor.field)}
+              {chosenEvent && ` · ${chosenEvent.eventName}`}
             </p>
           ) : (
             <>
@@ -339,6 +362,17 @@ export function RaceManagePage({ onBack }: { onBack: () => void }) {
                   }))}
                 />
               </Field>
+              {draftField === 'subEvents' && (
+                <Field label={t('settings.divisionEvent')} hint={divisionGroups.length ? undefined : t('settings.divisionEventEmpty')}>
+                  <Select
+                    value={draftEventKey}
+                    onChange={setDraftEventKey}
+                    ariaLabel={t('settings.divisionEvent')}
+                    placeholder={t('settings.chooseDivisionEvent')}
+                    options={divisionGroups.map((event) => ({ value: event.key, label: event.eventName }))}
+                  />
+                </Field>
+              )}
             </>
           )}
           <Field label={t('settings.raceEntryName')}>

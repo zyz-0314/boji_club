@@ -4,10 +4,15 @@ import {
   allRaceShortcuts,
   raceShortcutsFor,
   recordRaceShortcut,
+  refereeDivisionShortcutGroups,
   removeRaceShortcut,
   renameRaceShortcut,
+  saveRefereeDivisionShortcut,
   toggleRaceShortcutPin,
 } from '../../src/core/dev/raceShortcuts';
+import { loadSavedActivities } from '../../src/core/dev/savedActivities';
+import { loadRefereeEvents, saveRefereeEvent } from '../../src/core/refereeEvents/store';
+import type { Activity } from '../../src/core/models/activity';
 
 class MemoryStorage {
   private store = new Map<string, string>();
@@ -80,6 +85,8 @@ describe('race shortcuts', () => {
       '城东 FC',
     ]);
     expect(raceShortcutsFor('referee').subEvents.map((entry) => entry.name)).toEqual(['甲超']);
+    expect(refereeDivisionShortcutGroups([], []).map(({ eventName, entries }) => [eventName, entries.map(({ name }) => name)]))
+      .toEqual([['城东联赛', ['甲超']]]);
     expect(allRaceShortcuts()).toHaveLength(1);
     toggleRaceShortcutPin('referee', 'teams', '北岸');
     expect(raceShortcutsFor('referee').teams[0]).toMatchObject({ name: '北岸', pinned: true });
@@ -131,12 +138,12 @@ describe('race shortcuts', () => {
     addRaceShortcut('referee', 'events', '旧赛事');
     addRaceShortcut('referee', 'venues', '旧球场');
     addRaceShortcut('referee', 'teams', '城东 FC');
-    addRaceShortcut('referee', 'subEvents', '甲超');
 
     renameRaceShortcut('referee', 'events', '旧赛事', '新赛事');
     renameRaceShortcut('referee', 'venues', '旧球场', '新球场');
     renameRaceShortcut('referee', 'teams', '城东 FC', '城东联队');
-    renameRaceShortcut('referee', 'subEvents', '甲超', '乙超');
+    const [group] = refereeDivisionShortcutGroups(loadRefereeEvents(), loadSavedActivities());
+    saveRefereeDivisionShortcut(group, '乙超', { previousName: '甲超' });
 
     const activities = JSON.parse(localStorage.getItem('boji.activities.v1') ?? '[]') as Array<{
       id: string;
@@ -160,5 +167,29 @@ describe('race shortcuts', () => {
       name: string;
     }>;
     expect(events[0].name).toBe('新赛事');
+  });
+
+  it('isolates same-name divisions and recovers only divisions with a known owner', () => {
+    const first = saveRefereeEvent({ name: '十二码元旦', format: '8v8', fees: {}, activityIds: ['a'], divisions: [{ name: 'U9 30min', matchFirstHalfSec: 1800 }] });
+    const second = saveRefereeEvent({ name: '西湖联赛', format: '8v8', fees: {}, activityIds: ['b'], divisions: [{ name: 'U9 30min', matchFirstHalfSec: 900 }] });
+    const records = [
+      { id: 'a', race: { eventName: '旧名' }, sportData: { sport: 'referee', data: { subEvent: 'U9 50min' } } },
+      { id: 'b', race: { eventName: '十二码元旦' }, sportData: { sport: 'referee', data: { subEvent: 'U9 30min' } } },
+      { id: 'c', race: { eventName: '自填赛事' }, sportData: { sport: 'referee', data: { subEvent: '甲组' } } },
+    ].map((activity) => ({ ...activity, kind: 'race', sport: 'referee', createdAt: '2027-01-02' })) as Activity[];
+    localStorage.setItem('boji.activities.v1', JSON.stringify(records));
+    addRaceShortcut('referee', 'subEvents', '无归属旧分项');
+    const names = () => Object.fromEntries(refereeDivisionShortcutGroups(loadRefereeEvents(), loadSavedActivities())
+      .map(({ eventName, entries }) => [eventName, entries.map(({ name }) => name).sort()]));
+    expect(names()).toEqual({ 十二码元旦: ['U9 30min', 'U9 50min'], 西湖联赛: ['U9 30min'], 自填赛事: ['甲组'] });
+
+    const group = refereeDivisionShortcutGroups(loadRefereeEvents(), loadSavedActivities()).find(({ eventId }) => eventId === first.id)!;
+    saveRefereeDivisionShortcut(group, '改名分项', { previousName: 'U9 30min', pinned: true });
+    saveRefereeDivisionShortcut(group, 'U9 50min', { hidden: true });
+    expect(names()).toEqual({ 十二码元旦: ['改名分项'], 西湖联赛: ['U9 30min'], 自填赛事: ['甲组'] });
+    expect(loadRefereeEvents().find(({ id }) => id === first.id)?.divisions).toEqual([{ name: '改名分项', matchFirstHalfSec: 1800 }]);
+    expect(loadRefereeEvents().find(({ id }) => id === second.id)?.divisions).toEqual([{ name: 'U9 30min', matchFirstHalfSec: 900 }]);
+    expect(loadSavedActivities().find(({ id }) => id === 'b')?.sportData.data).toMatchObject({ subEvent: 'U9 30min' });
+    expect(loadSavedActivities().find(({ id }) => id === 'a')?.sportData.data).toMatchObject({ subEvent: 'U9 50min' });
   });
 });
