@@ -165,6 +165,10 @@ export function refereeMatchDefaults(
   };
 }
 
+export function refereeHalfMinutesText(seconds?: number): string {
+  return seconds == null ? '' : String(Number((seconds / 60).toFixed(4)));
+}
+
 /** 裁判记录展示标题：有分项时拼成「赛事 - 分项」。 */
 export function refereeEventTitle(eventName: string, subEvent?: string): string {
   const main = eventName.trim();

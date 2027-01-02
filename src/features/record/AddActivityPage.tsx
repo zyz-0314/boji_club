@@ -33,6 +33,7 @@ import {
   isSameRefereeTeam,
   refereeDivisionsForEvent,
   refereeEventTitle,
+  refereeHalfMinutesText,
   refereeMatchDefaults,
   refereeMatchDisplay,
   refereeMatchFeeWarning,
@@ -210,13 +211,10 @@ function durationInput(totalSeconds: number): string {
     : `${minutes}:${String(seconds).padStart(2, '0')}`;
 }
 
-function minutesInput(totalSeconds?: number): string {
-  return totalSeconds != null && totalSeconds > 0 ? String(Number((totalSeconds / 60).toFixed(4))) : '';
-}
-
 function parseMinutes(input: string): number | undefined {
-  const value = Number.parseFloat(input.replace(/[^\d.]/g, ''));
-  return Number.isFinite(value) && value > 0 ? Math.round(value * 60) : undefined;
+  const value = Number.parseFloat(input.replace(/[^\d.\-]/g, ''));
+  const seconds = Math.round(value * 60);
+  return value >= 0 && Number.isSafeInteger(seconds) ? seconds : undefined;
 }
 
 const IMPROVEMENTS = [
@@ -272,10 +270,10 @@ export function AddActivityPage() {
     ? refereeRole
     : refereeRoleOptions[0];
   const [matchFirst, setMatchFirst] = useState<string>(() =>
-    minutesInput(editingReferee?.matchFirstHalfSec),
+    refereeHalfMinutesText(editingReferee?.matchFirstHalfSec),
   );
   const [matchSecond, setMatchSecond] = useState<string>(() =>
-    minutesInput(editingReferee?.matchSecondHalfSec),
+    refereeHalfMinutesText(editingReferee?.matchSecondHalfSec),
   );
   const [homeTeam, setHomeTeam] = useState(editingReferee?.homeTeam ?? '');
   const [awayTeam, setAwayTeam] = useState(editingReferee?.awayTeam ?? '');
@@ -523,8 +521,8 @@ export function AddActivityPage() {
     if (defaults && (eventChanged || defaults.format !== matchDefaults?.format)) {
       setRaceTypeKey(`referee_${defaults.format}`);
     }
-    const first = halvesEdited[0] ? matchFirst : minutesInput(defaults?.matchFirstHalfSec);
-    const second = halvesEdited[1] ? matchSecond : minutesInput(defaults?.matchSecondHalfSec);
+    const first = halvesEdited[0] ? matchFirst : refereeHalfMinutesText(defaults?.matchFirstHalfSec);
+    const second = halvesEdited[1] ? matchSecond : refereeHalfMinutesText(defaults?.matchSecondHalfSec);
     setMatchFirst(first);
     setMatchSecond(second);
     if (!editing) syncActualTime(first, second);
@@ -833,6 +831,8 @@ export function AddActivityPage() {
       ? refereeEventTitle(resolvedEventName, subEventValue)
       : resolvedEventName;
     const effectiveEventId = isRefereeRace ? (selectedEvent?.id ?? '') : '';
+    const matchFirstHalfSec = parseMinutes(matchFirst);
+    const matchSecondHalfSec = parseMinutes(matchSecond);
     const scoreParts = score.split(':').map((part) => Number.parseInt(part.trim(), 10));
     const hasScore = scoreParts.length === 2 && scoreParts.every(Number.isFinite);
 
@@ -921,8 +921,8 @@ export function AddActivityPage() {
                 data: {
                   format: refereeFormat,
                   role: refereeRoleValue,
-                  matchFirstHalfSec: parseMinutes(matchFirst),
-                  matchSecondHalfSec: parseMinutes(matchSecond),
+                  matchFirstHalfSec,
+                  matchSecondHalfSec,
                   homeTeam: homeTeam.trim() || undefined,
                   awayTeam: awayTeam.trim() || undefined,
                   subEvent: subEventValue || undefined,
@@ -1004,7 +1004,7 @@ export function AddActivityPage() {
         eventName: isRefereeRace ? mainEventName : raceName,
         venue,
         matchTime:
-          sport === 'referee' && parseMinutes(matchFirst) && parseMinutes(matchSecond)
+          sport === 'referee' && matchFirstHalfSec != null && matchSecondHalfSec != null
             ? `${matchFirst.trim()}+${matchSecond.trim()}`
             : undefined,
         teams:

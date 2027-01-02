@@ -165,7 +165,7 @@
     "divisionMatches_other": "{{count}} 场",
     "divisionMatchTime": "默认每场 {{time}}",
     "divisionRecordedTime": "已录比赛时长 {{time}}",
-    "errorHalfDuration": "半场时长需为大于 0 的分钟数",
+    "errorHalfDuration": "半场时长需为大于或等于 0 的分钟数",
     "divisionError": "请检查分项「{{name}}」。{{reason}}。",
     "formats": {
       "5v5": "五人制",

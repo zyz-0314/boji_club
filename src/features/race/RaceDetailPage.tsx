@@ -63,10 +63,9 @@ export function RaceDetailPage() {
       activity.sportData.sport === 'referee' ? activity.sportData.data : undefined;
     const linkedEvent = eventForActivity(loadRefereeEvents(), activity.id);
     const match = refereeMatchDisplay(activity, linkedEvent?.name);
-    const matchTimeLabel = referee?.matchFirstHalfSec
-      ? `${Math.round(referee.matchFirstHalfSec / 60)}' + ${Math.round(
-          (referee.matchSecondHalfSec ?? 0) / 60,
-        )}'`
+    const halves = [referee?.matchFirstHalfSec, referee?.matchSecondHalfSec];
+    const matchTimeLabel = halves.some((seconds) => seconds != null)
+      ? halves.map((seconds) => seconds != null ? `${Math.round(seconds / 60)}'` : '—').join(' + ')
       : '—';
     return (
       <div className="pb-6">

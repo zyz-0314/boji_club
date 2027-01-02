@@ -35,10 +35,10 @@ function readFees(value: unknown): RefereeEventFees {
 }
 
 function readHalves(record: { matchFirstHalfSec?: unknown; matchSecondHalfSec?: unknown }) {
-  const positiveSeconds = (value: unknown) =>
-    typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : undefined;
-  const first = positiveSeconds(record.matchFirstHalfSec);
-  const second = positiveSeconds(record.matchSecondHalfSec);
+  const wholeSeconds = (value: unknown) =>
+    typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined;
+  const first = wholeSeconds(record.matchFirstHalfSec);
+  const second = wholeSeconds(record.matchSecondHalfSec);
   return {
     ...(first != null ? { matchFirstHalfSec: first } : {}),
     ...(second != null ? { matchSecondHalfSec: second } : {}),

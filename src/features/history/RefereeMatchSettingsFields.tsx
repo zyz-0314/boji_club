@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { refereeHalfMinutesText } from '@/core/refereeEvents/calc';
 import { REFEREE_EVENT_FORMATS } from '@/core/refereeEvents/types';
 import type { RefereeEventFees, RefereeEventFormat, RefereeMatchDefaults } from '@/core/refereeEvents/types';
 import { Chip } from '@/shared/components/Chip';
@@ -15,15 +16,11 @@ export interface MatchSettingsInput {
   fees: Record<FeeKey, string>;
 }
 
-function minutesText(seconds?: number): string {
-  return seconds == null ? '' : String(Number((seconds / 60).toFixed(4)));
-}
-
 export function matchSettingsInput(settings?: Partial<RefereeMatchDefaults>): MatchSettingsInput {
   return {
     format: settings?.format ?? '',
-    firstHalf: minutesText(settings?.matchFirstHalfSec),
-    secondHalf: minutesText(settings?.matchSecondHalfSec),
+    firstHalf: refereeHalfMinutesText(settings?.matchFirstHalfSec),
+    secondHalf: refereeHalfMinutesText(settings?.matchSecondHalfSec),
     fees: {
       single: settings?.fees?.single?.toString() ?? '',
       main: settings?.fees?.main?.toString() ?? '',
@@ -49,8 +46,9 @@ export function parseMatchSettingsInput(input: MatchSettingsInput, effectiveForm
   }
   const readSeconds = (raw: string) => {
     if (!raw.trim()) return undefined;
-    const seconds = Math.round(Number(raw) * 60);
-    if (Number.isSafeInteger(seconds) && seconds > 0) return seconds;
+    const minutes = Number(raw);
+    const seconds = Math.round(minutes * 60);
+    if (minutes >= 0 && Number.isSafeInteger(seconds)) return seconds;
     error = 'errorHalfDuration';
     return undefined;
   };
@@ -102,7 +100,7 @@ export function RefereeMatchSettingsFields({
               value={value.firstHalf}
               onChange={(e) => onChange({ ...value, firstHalf: e.target.value })}
               inputMode="decimal"
-              placeholder={minutesText(inherited?.matchFirstHalfSec) || '—'}
+              placeholder={refereeHalfMinutesText(inherited?.matchFirstHalfSec) || '—'}
             />
           </Field>
           <Field label={t('add.secondHalf')}>
@@ -110,7 +108,7 @@ export function RefereeMatchSettingsFields({
               value={value.secondHalf}
               onChange={(e) => onChange({ ...value, secondHalf: e.target.value })}
               inputMode="decimal"
-              placeholder={minutesText(inherited?.matchSecondHalfSec) || '—'}
+              placeholder={refereeHalfMinutesText(inherited?.matchSecondHalfSec) || '—'}
             />
           </Field>
         </div>

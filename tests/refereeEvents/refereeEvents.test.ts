@@ -37,6 +37,7 @@ import {
   saveRefereeMatchDraft,
   type RefereeMatchDraft,
 } from '../../src/core/refereeEvents/matchDraft';
+import { matchSettingsInput, parseMatchSettingsInput } from '../../src/features/history/RefereeMatchSettingsFields';
 
 class MemoryStorage {
   private store = new Map<string, string>();
@@ -121,6 +122,25 @@ function makeEvent(overrides: Partial<RefereeEvent> = {}): RefereeEvent {
 }
 
 describe('referee event divisions', () => {
+  it('saves explicit zero half durations and inherits them without treating them as blank', () => {
+    const input = matchSettingsInput();
+    const main = parseMatchSettingsInput({ ...input, firstHalf: '0', secondHalf: '20' }, '8v8');
+    const division = parseMatchSettingsInput({ ...input, firstHalf: '30', secondHalf: '0' }, '8v8');
+    expect(main.error).toBeUndefined();
+    expect(division.error).toBeUndefined();
+
+    saveRefereeEvent(makeEvent({
+      ...main.settings,
+      divisions: [{ name: 'U9', ...division.settings }, { name: 'U10' }],
+    }));
+    const [event] = loadRefereeEvents();
+    expect(matchSettingsInput(event)).toMatchObject({ firstHalf: '0', secondHalf: '20' });
+    expect(matchSettingsInput(event.divisions?.[0])).toMatchObject({ firstHalf: '30', secondHalf: '0' });
+    expect(refereeMatchDefaults(event, 'U10')).toMatchObject({ matchFirstHalfSec: 1800, matchSecondHalfSec: 0 });
+    expect(parseMatchSettingsInput(input, '8v8').settings).not.toHaveProperty('matchSecondHalfSec');
+    expect(parseMatchSettingsInput({ ...input, secondHalf: '-0.001' }, '8v8').error).toBe('errorHalfDuration');
+  });
+
   it('inherits blank fields from the first division and keeps explicit zero rates', () => {
     const event = makeEvent({
       format: '11v11', fees: { main: 300, single: 100 }, matchFirstHalfSec: 2700,

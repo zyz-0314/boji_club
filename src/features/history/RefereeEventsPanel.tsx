@@ -47,10 +47,10 @@ function FeeBreakdown({ group, grouped }: { group: RefereeEventFeeGroup; grouped
           <span className="font-medium text-text num">{formatFeeAmount(group.autoTotal)}</span>
         </div>
       )}
-      {halves.some(Boolean) && (
+      {halves.some((seconds) => seconds != null) && (
         <p className="text-[11px] text-text-3 num">
           {t('refereeEvents.divisionMatchTime', {
-            time: halves.map((seconds) => seconds ? formatDuration(seconds) : '—').join(' + '),
+            time: halves.map((seconds) => seconds != null ? formatDuration(seconds) : '—').join(' + '),
           })}
         </p>
       )}

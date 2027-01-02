@@ -165,7 +165,7 @@
     "divisionMatches_other": "{{count}} matches",
     "divisionMatchTime": "Default per match {{time}}",
     "divisionRecordedTime": "Recorded match time {{time}}",
-    "errorHalfDuration": "Half duration must be a positive number of minutes",
+    "errorHalfDuration": "Half duration must be zero or more minutes",
     "divisionError": "Check the settings for {{name}}. {{reason}}.",
     "formats": {
       "5v5": "5-a-side",
